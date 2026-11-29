@@ -737,6 +737,10 @@ function nightFinalOrder(n){
   for(let i=0;i<N;i++){const cur=rk[i],L4=cur.length;
     const top=i===0?cur.slice(0,1):[rk[i-1][rk[i-1].length-1]], mid=cur.slice(1,L4-1), bot=i===N-1?cur.slice(L4-1):[rk[i+1][0]];
     next.push(...top,...mid,...bot)}
+  // Joueur parti dont la place a été comblée en ronde 2 : il n'est plus sur ce terrain; il se place juste derrière celui qui descend de ce terrain.
+  if(r===2)for(const [x,o] of Object.entries(n.left||{})){if(!o.fill||next.includes(x))continue;
+    const i=keys.indexOf(Number(o.fill.c));if(i<0){next.push(x);continue}
+    const down=i===N-1?rk[i][rk[i].length-1]:rk[i][rk[i].length-1], at=next.indexOf(down);next.splice(at<0?next.length:at+1,0,x)}
   return next;
 }
 function ladder(){
@@ -996,9 +1000,16 @@ function vSoiree(){
   h+='</div>';
   {const Rm=answers(n.id,'remplacant');if(S.admin&&n.status!=='fini'&&Rm.length)h+=`<div class="panel" style="margin-top:16px"><h2>Remplaçants disponibles</h2><p class="note">Une fois confirmé, le remplaçant passe en attente; échange-le ensuite avec « Déplacer des joueurs ».</p><ul class="list">${Rm.map(x=>`<li><span>${esc(name(x.player))}</span><button class="go" data-act="confSub" data-n="${esc(n.id)}" data-p="${esc(x.player)}">Confirmer sa place</button></li>`).join('')}</ul></div>`}
   if(S.admin&&(n.status==='r1'||n.status==='r2')){const here=Object.values(n['r'+r]||{}).flat().filter(x=>!(x in (n.left||{}))).sort((a,b)=>name(a).localeCompare(name(b),'fr')),lf=Object.keys(n.left||{});
-    h+=`<details class="panel" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Un joueur doit partir</summary><p class="note">Ses matchs restants comptent comme des défaites 21-0 pour lui seulement. Son partenaire n'est pas touché. Les 3 autres continuent en rotation, sans pointage. Il est classé dernier de son terrain et descend.</p>
+    h+=`<details class="panel" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Un joueur doit partir</summary><p class="note">Ses matchs restants comptent comme des défaites 21-0 pour lui seulement. Son partenaire n'est pas touché. Les 3 autres continuent en rotation, sans pointage. Il est classé dernier de son terrain et descend. En ronde 2, un administrateur peut combler sa place avec un joueur de la liste d'attente ou un remplaçant sur place; les matchs de ce terrain comptent alors normalement.</p>
     <div class="row" style="margin:6px 0"><select id="leftSel" aria-label="Joueur qui part"><option value="">Choisis le joueur</option>${here.map(x=>`<option value="${esc(x)}">${esc(name(x))}</option>`).join('')}</select><button class="warn" data-act="left" data-n="${esc(n.id)}" data-r="${r}">Confirmer son départ</button></div>
-    ${lf.length?`<ul class="list">${lf.map(x=>`<li><span>${esc(name(x))} est parti (ronde ${n.left[x].r})</span><button data-act="unleft" data-n="${esc(n.id)}" data-p="${esc(x)}">Annuler</button></li>`).join('')}</ul>`:''}</details>`;
+    ${lf.length?`<ul class="list">${lf.map(x=>`<li><span>${esc(name(x))} est parti (ronde ${n.left[x].r})${n.left[x].fill?`<br><small class="note">Place comblée en ronde 2 par ${esc(name(n.left[x].fill.p))}</small>`:''}</span>${n.left[x].fill?'':`<button data-act="unleft" data-n="${esc(n.id)}" data-p="${esc(x)}">Annuler</button>`}</li>`).join('')}</ul>`:''}</details>`;
+    if(n.status==='r2'){const inR=new Set([...Object.values(n.r1||{}).flat(),...Object.values(n.r2||{}).flat()]),
+      todo=lf.filter(x=>!n.left[x].fill&&Object.values(n.r2||{}).some(ids=>ids.includes(x))&&!(n.left[x].r===2&&(n.left[x].done||[]).length)),
+      filled=lf.filter(x=>n.left[x].fill),
+      cand=[...new Set([...(n.wait||[]),...answers(n.id,'remplacant').map(q=>q.player),...answers(n.id,'present').map(q=>q.player)])].filter(x=>S.players[x]&&S.players[x].active!==false&&!inR.has(x));
+      if(todo.length||filled.length){h+=`<div class="panel" style="margin-top:16px"><h2>Combler une place en ronde 2</h2><p class="note">Un joueur de la liste d'attente ou un remplaçant sur place peut prendre la place du joueur parti. Les matchs de ce terrain comptent alors normalement. S'il n'y a personne, les 3 autres jouent en rotation, sans pointage.</p>
+        ${todo.map(x=>`<div class="row" style="margin:6px 0"><span style="flex:1 1 100%">Place de ${esc(name(x))}</span>${cand.length?`<select id="fill_${esc(x)}" aria-label="Qui prend la place de ${esc(name(x))}"><option value="">Choisis le joueur</option>${cand.map(y=>`<option value="${esc(y)}">${esc(name(y))}${isReg(y)?'':' (remplaçant)'}</option>`).join('')}</select><button class="go" data-act="fill" data-n="${esc(n.id)}" data-p="${esc(x)}">Combler</button>`:`<small class="note">Personne en attente ni remplaçant sur place.</small>`}</div>`).join('')}
+        ${filled.length?`<ul class="list">${filled.map(x=>`<li><span>${esc(name(n.left[x].fill.p))} remplace ${esc(name(x))}</span><button data-act="unfill" data-n="${esc(n.id)}" data-p="${esc(x)}">Annuler le remplacement</button></li>`).join('')}</ul>`:''}</div>`}}
     if(n.status==='r1'){const subs=Object.values(n.r1||{}).flat().filter(x=>!isReg(x));if(subs.length){const so=startOrder(n.id,subs).note;h+=`<div class="panel" style="margin-top:16px"><h2>Placement des remplaçants</h2><p class="note">Suggestion de l'application. Ajuste au besoin avec « Déplacer des joueurs ».</p><ul class="list">${subs.map(x=>`<li><span>${esc(name(x))}</span><small class="note">${esc(so[x]||'')}</small></li>`).join('')}</ul></div>`}}}
   if(S.admin){const inN=new Set([...Object.values(n.r1||{}).flat(),...Object.values(n.r2||{}).flat()]),outs=[...inN].filter(x=>S.players[x]).sort((a,b)=>name(a).localeCompare(name(b),'fr')),ins=Object.entries(S.players).filter(([id])=>!inN.has(id)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
     h+=`<details class="panel" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Corriger un joueur pour toute la soirée</summary><p class="note">À utiliser quand une personne a joué à la place d'une autre dès le début (ou depuis un certain match). Tous les terrains et tous les pointages de cette soirée sont transférés au bon joueur, et les cotes sont recalculées.</p>
@@ -1108,7 +1119,7 @@ Le classement du terrain se fait par victoires, puis par différentiel de points
 Après la ronde 1, le 1er de chaque terrain monte d'un terrain et le 4e descend.
 
 ## Un joueur doit partir
-Ses matchs restants comptent comme des défaites 21-0 pour lui seulement; son partenaire n'est pas touché. Les 3 autres continuent en rotation, sans pointage. Il est classé dernier de son terrain et descend.
+Ses matchs restants comptent comme des défaites 21-0 pour lui seulement; son partenaire n'est pas touché. Les 3 autres continuent en rotation, sans pointage. Il est classé dernier de son terrain et descend. En ronde 2, un administrateur peut combler sa place avec un joueur de la liste d'attente ou un remplaçant sur place; les matchs de ce terrain comptent alors normalement.
 
 ## La cote
 Chaque joueur a une cote, un nombre qui mesure son niveau, comme aux échecs.
@@ -1283,6 +1294,7 @@ function render(){
   const keep={}, keepSel={}, openD=new Set();
   for(const e of document.querySelectorAll('#app input[id],#app textarea[id]')){if(e.type==='checkbox'||e.type==='radio')continue;if(e.value!==e.defaultValue)keep[e.id]=[e.value,e.defaultValue]}
   for(const id of KEEP_SEL){const e=$(id);if(e&&e.value)keepSel[id]=e.value}
+  for(const e of document.querySelectorAll('#app select[id^="fill_"]'))if(e.value)keepSel[e.id]=e.value;
   for(const e of document.querySelectorAll('#app details[open]>summary'))openD.add(e.textContent);
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===view);
   $('navAdmin').hidden=!S.admin; {const u=(S.comments||[]).filter(c=>!c.lu).length;$('navAdmin').textContent=u?`Admin (${u})`:'Admin'} $('nav').hidden=!code; $('logout').hidden=!code;
@@ -1367,8 +1379,13 @@ document.addEventListener('click',async e=>{
   if(a==='swap'){swapMode=!swapMode;swapSel=null;render()}
   if(a==='left'){const x=$('leftSel').value,r=Number(b.dataset.r);if(!x){toast('Choisis le joueur qui part');return}
     const done=Object.entries(n['r'+r]||{}).filter(([,ids])=>ids.includes(x)).flatMap(([c,ids])=>pairs(ids).map((_,i)=>skey(n.id,r,c,i+1))).filter(k=>{const q=S.scores[k];return q&&valid(q.sa,q.sb)});
-    if(!await ask(`${name(x)} doit partir? Ses ${(r===1?6:3)-done.length} match(s) restant(s) compteront comme des défaites 21-0 pour lui seulement, et il sera classé dernier de son terrain.`,'Confirmer le départ'))return;
+    if(!await ask(`${name(x)} doit partir? Ses ${(r===1?6:3)-done.length} match(s) restant(s) compteront comme des défaites 21-0 pour lui seulement, et il sera classé dernier de son terrain.${r===1?' En ronde 2, tu pourras combler sa place avec un joueur en attente ou un remplaçant : ses matchs de ronde 2 ne compteront alors plus contre lui.':''}`,'Confirmer le départ'))return;
     $('leftSel').value='';await act('admin_player_left',{p_night:n.id,p_player:x,p_round:r,p_done:done},'Départ enregistré');return}
+  if(a==='fill'){const sel=document.getElementById('fill_'+b.dataset.p),y=sel&&sel.value;if(!y){toast('Choisis le joueur qui prend la place');return}
+    if(!await ask(`${name(y)} prend la place de ${name(b.dataset.p)} en ronde 2? Les matchs de ce terrain compteront normalement.`,'Combler la place'))return;
+    await act('admin_fill_spot',{p_night:n.id,p_old:b.dataset.p,p_new:y},'Place comblée');return}
+  if(a==='unfill'){if(!await ask(`Annuler le remplacement? ${name(b.dataset.p)} revient sur le terrain comme joueur parti, et les 3 autres jouent en rotation, sans pointage.`))return;
+    await act('admin_fill_spot',{p_night:n.id,p_old:b.dataset.p,p_new:null},'Remplacement annulé');return}
   if(a==='unleft'){if(!await ask(`Annuler le départ de ${name(b.dataset.p)}? Ses matchs restants redeviennent normaux.`))return;await act('admin_player_left',{p_night:n.id,p_player:b.dataset.p,p_round:0,p_done:[]},'Départ annulé');return}
   if(a==='sv'){const r=Number(b.dataset.r),c=b.dataset.c,m=Number(b.dataset.m),[ta,tb]=pairs(n['r'+r][c])[m-1];await saveScore(n,r,c,m,ta,tb)}
   if(a==='ed'){const k=b.dataset.k,q=S.scores[k];drafts[k]={sa:q?String(q.sa):'',sb:q?String(q.sb):'',...(drafts[k]||{}),open:true};render()}
