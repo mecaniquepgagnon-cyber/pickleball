@@ -1197,6 +1197,9 @@ function usagePanel(){const u=S.usage||{};const keys=Object.keys(USAGE_LBL);
 // ---------- Inscriptions et paiements (version projet) ----------
 // Aucune information personnelle : seulement le nom déjà dans l'application, le statut et les initiales de l'administrateur.
 let paySeason=null;
+// Initiales de l'administrateur : la case, sinon la valeur gardée, sinon les initiales du nom choisi sous « Je suis ».
+function myInitials(){const f=$('payIni'),v=(f&&f.value.trim())||ls.get('pbinit')||'';if(v)return v.toUpperCase().slice(0,4);
+  const me=S.players[ls.get('pbme')];return me?me.name.split(/[\s-]+/).filter(Boolean).map(w=>w[0]).join('').toUpperCase().slice(0,4):''}
 const money=v=>v==null||v===''?'':Number(v).toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
 const thursdays=(a,b)=>{const out=[];let d=a;while(d<=b){if(isThu(d)&&!FERMES.includes(d))out.push(d);d=addD(d,1)}return out};
 function seasonNow(){const t=todayIso();return (BLOCS.find(b=>t<=b.last)||BLOCS[BLOCS.length-1]).first}
@@ -1204,7 +1207,7 @@ function prorata(){const k=seasonNow(),f=S.fees[k],b=BLOCS.find(x=>x.first===k);
   const all=thursdays(b.first,b.last),t=todayIso(),left=all.filter(d=>d>=t&&!(S.nights[d]&&S.nights[d].status==='fini')).length;
   return {season:k,total:all.length,left,amount:Math.round(Number(f.regular_amount)*left/Math.max(1,all.length)*100)/100}}
 function payPanel(){
-  const k=paySeason||seasonNow(), f=S.fees[k]||{}, b=BLOCS.find(x=>x.first===k), ini=ls.get('pbinit')||'', t=todayIso();
+  const k=paySeason||seasonNow(), f=S.fees[k]||{}, b=BLOCS.find(x=>x.first===k), ini=ls.get('pbinit')||myInitials(), t=todayIso();
   const regs=Object.entries(S.players).filter(([,p])=>p.active!==false).sort((a,c)=>(!!a[1].sub_only-!!c[1].sub_only)||a[1].name.localeCompare(c[1].name,'fr'));
   const R=id=>S.regs[k+'__'+id]||null, ins=regs.filter(([id])=>R(id)?.registered), paid=ins.filter(([id])=>R(id).paid), late=ins.filter(([id])=>!R(id).paid&&f.due&&t>f.due);
   const tot=ins.reduce((m,[id])=>m+Number(R(id).amount??f.regular_amount??0),0), got=paid.reduce((m,[id])=>m+Number(R(id).amount??f.regular_amount??0),0);
@@ -1212,7 +1215,7 @@ function payPanel(){
   const subRows=subN.flatMap(n=>[...new Set([...Object.values(n.r1||{}).flat(),...Object.values(n.r2||{}).flat()])].filter(x=>S.players[x]&&!isReg(x)).map(x=>[n.id,x]));
   let h=`<div class="panel banner"><h2 style="margin-top:0">Inscriptions et paiements <span class="pill">Version projet</span></h2>
   <p class="note">À tester et valider par les administrateurs. Aucune information personnelle : seulement le nom, le statut et les initiales de l'administrateur qui a reçu le paiement. Les joueurs ne voient rien tant que « Afficher aux joueurs » n'est pas coché.</p>
-  <div class="row"><label for="paySeasonSel">Saison</label><select id="paySeasonSel">${SAISONS.map(x=>`<option value="${esc(x.k)}"${x.k===k?' selected':''}>${esc(x.label)}</option>`).join('')}</select><label for="payIni">Tes initiales</label><input id="payIni" value="${esc(ini)}" maxlength="4" style="width:80px" placeholder="PG"></div>
+  <div class="row"><label for="paySeasonSel">Saison</label><select id="paySeasonSel">${SAISONS.map(x=>`<option value="${esc(x.k)}"${x.k===k?' selected':''}>${esc(x.label)}</option>`).join('')}</select><label for="payIni">Tes initiales</label><input id="payIni" value="${esc(ini)}" maxlength="4" style="width:80px" placeholder="ex. PG"></div>
   <h3 class="fh">Tarifs et modalités</h3>
   <div class="row" style="margin:6px 0"><label for="feeReg" style="min-width:190px">Régulier, pour la saison ($)</label><input id="feeReg" inputmode="decimal" style="width:110px" value="${esc(f.regular_amount??'')}"></div>
   <div class="row" style="margin:6px 0"><label for="feeDue" style="min-width:190px">Date limite des réguliers</label><input type="date" id="feeDue" value="${esc(f.due??'')}"></div>
@@ -1252,15 +1255,15 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='saisonSel'){saisonSel=t.value;ls.set('pbsaison',t.value);render()}
   if(t.id==='inSel'){inPick=t.value;swapSel=null;render()}
   if(t.id==='paySeasonSel'){paySeason=t.value;render();return}
-  if(t.id==='payIni'){ls.set('pbinit',t.value.trim().toUpperCase());return}
-  if(t.dataset.reg||t.dataset.regamt||t.dataset.regpaid){const k=paySeason||seasonNow(),id=t.dataset.reg||t.dataset.regamt||t.dataset.regpaid,r=S.regs[k+'__'+id]||{},f=S.fees[k]||{},ini=ls.get('pbinit')||'';
+  if(t.id==='payIni'){ls.set('pbinit',t.value.trim().toUpperCase());toast('Initiales enregistrées');return}
+  if(t.dataset.reg||t.dataset.regamt||t.dataset.regpaid){const k=paySeason||seasonNow(),id=t.dataset.reg||t.dataset.regamt||t.dataset.regpaid,r=S.regs[k+'__'+id]||{},f=S.fees[k]||{},ini=myInitials();
     const reg=t.dataset.reg?t.checked:!!r.registered, paid=t.dataset.regpaid?t.checked:(t.dataset.reg&&!t.checked?false:!!r.paid);
-    if(paid&&!r.paid&&!ini){toast('Entre d\'abord tes initiales en haut de la section');t.checked=false;return}
+    if(paid&&!r.paid&&!ini){t.checked=false;toast('Entre d\'abord tes initiales dans la case « Tes initiales », en haut de la section');const fi=$('payIni');if(fi){fi.scrollIntoView({block:'center'});fi.focus()}return}
     const amt=t.dataset.regamt?(t.value.trim()===''?null:Number(t.value.replace(',','.'))):(r.amount??(f.regular_amount??null));
     if(amt!=null&&!isFinite(amt)){toast('Montant invalide');return}
     await act('admin_reg_save',{p_season:k,p_player:id,p_registered:reg,p_amount:amt,p_paid:paid,p_by:paid?(r.paid?r.paid_by:ini):null,p_note:r.note||null},paid&&!r.paid?`Paiement de ${name(id)} noté`:'Enregistré');return}
-  if(t.dataset.subpay){const [nid,x]=t.dataset.subpay.split('|'),ini=ls.get('pbinit')||'',f=S.fees[paySeason||seasonNow()]||{};
-    if(t.checked&&!ini){toast('Entre d\'abord tes initiales en haut de la section');t.checked=false;return}
+  if(t.dataset.subpay){const [nid,x]=t.dataset.subpay.split('|'),ini=myInitials(),f=S.fees[paySeason||seasonNow()]||{};
+    if(t.checked&&!ini){t.checked=false;toast('Entre d\'abord tes initiales dans la case « Tes initiales », en haut de la section');const fi=$('payIni');if(fi){fi.scrollIntoView({block:'center'});fi.focus()}return}
     await act('admin_subpay_save',{p_night:nid,p_player:x,p_paid:t.checked,p_by:t.checked?ini:null,p_amount:f.sub_amount??null},t.checked?'Paiement noté':'Paiement retiré');return}
   if(t.dataset.so){await act('admin_set_sub_only',{p_id:t.dataset.so,p_flag:t.checked},t.checked?'Remplaçant seulement':'Joueur actif régulier')}
   if(t.dataset.adm){await act('admin_set_flag',{p_id:t.dataset.adm,p_flag:'is_admin',p_value:t.checked},t.checked?'Administrateur ajouté':'Administrateur retiré')}
