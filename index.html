@@ -310,7 +310,7 @@ const VAPID_PUBLIC='BCn_O8b4IIDGhoePWm5x6IMbdjBwN5kSnwRFwx_JWdUrPoKCd3dNoCWNQ6kg
 // ===========================================================
 const K=16, MAXC=8, SEED_TOP=1700, SEED_BOT=1300;
 const S={players:{},nights:{},rsvp:{},scores:{},pronos:{},admin:false,league:'',push:[],ready:0,ver:0};
-let ficheId=null, inPick='';
+let ficheId=null, inPick='', nightManual=false, lastPick=null, lastStage=null;
 let swReg=null, remindMsg='';
 let code=null, view='soiree', curNight=null, curRound=null, swapMode=false, swapSel=null, busy=false;
 const drafts={};
@@ -330,11 +330,31 @@ async function rpc(fn,args){
   if(!r.ok)throw new Error(j?.message||'Erreur réseau');
   return j;
 }
+// Petite mémoire locale (IndexedDB) pour l'archive des saisons terminées : si elle n'est pas disponible, tout fonctionne quand même.
+const idb={
+  open(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('ligue-pickleball',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})},
+  async get(k){try{const d=await this.open();return await new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}},
+  async set(k,v){try{const d=await this.open();await new Promise(ok=>{const t=d.transaction('kv','readwrite');v==null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok;t.onabort=ok})}catch(e){}}};
+// L'état de la ligue arrive en deux parties : l'archive des saisons terminées (gardée sur le téléphone, retéléchargée
+// seulement si elle a changé) et la saison en cours. Si la base de données n'a pas encore cette fonction, on revient à l'ancienne.
+let ARCH=null, archRead=false, oldApi=false;
+async function fetchState(){
+  if(!oldApi){
+    if(!archRead){archRead=true;const a=await idb.get('arch');if(a&&a.sig&&Array.isArray(a.nights)&&Array.isArray(a.scores)&&Array.isArray(a.rsvp))ARCH=a}
+    try{
+      let st=await rpc('get_state2',{p_code:code,p_have:ARCH?ARCH.sig:null});
+      if(!st.archive&&(!ARCH||ARCH.sig!==st.archive_sig))st=await rpc('get_state2',{p_code:code,p_have:null});
+      if(st.archive){ARCH={sig:st.archive_sig,nights:st.archive.nights||[],rsvp:st.archive.rsvp||[],scores:st.archive.scores||[]};idb.set('arch',ARCH)}
+      return {...st,nights:ARCH.nights.concat(st.nights),rsvp:ARCH.rsvp.concat(st.rsvp),scores:ARCH.scores.concat(st.scores)};
+    }catch(e){if(/get_state2|Could not find the function|does not exist/i.test(e.message))oldApi=true;else throw e}
+  }
+  return await rpc('get_state',{p_code:code});
+}
 async function load(){
   if(!code)return;
   try{
-    lastLoad=Date.now(); const st=await rpc('get_state',{p_code:code});
-    S.admin=!!st.admin; S.league=st.league_code||''; S.push=st.push_players||[]; S.season=st.season||{}; S.rules=st.rules||''; if(st.blocs&&st.blocs.length){BLOCS=st.blocs.map(b=>({first:String(b.first).slice(0,10),last:String(b.last).slice(0,10)})).sort((a,b)=>a.first.localeCompare(b.first));SAISONS=mkSaisons()} FERMES=st.fermes||[]; S.comments=st.comments||[]; S.usage=st.usage||{}; S.fees=Object.fromEntries((st.fees||[]).map(f=>[f.season,f])); S.regs=Object.fromEntries((st.regs||[]).map(r=>[r.season+'__'+r.player,r])); S.subpays=Object.fromEntries((st.subpays||[]).map(r=>[r.night+'__'+r.player,r])); S.myPay={};
+    lastLoad=Date.now(); const st=await fetchState();
+    S.admin=!!st.admin; S.league=st.league_code||''; S.push=st.push_players||[]; S.season=st.season||{}; S.rules=st.rules||''; if(st.blocs&&st.blocs.length){BLOCS=st.blocs.map(b=>({first:String(b.first).slice(0,10),last:String(b.last).slice(0,10)})).sort((a,b)=>a.first.localeCompare(b.first));SAISONS=mkSaisons()} FERMES=st.fermes||[]; S.comments=st.comments||[]; S.usage=st.usage||{}; S.spots=st.spots||null; S.fees=Object.fromEntries((st.fees||[]).map(f=>[f.season,f])); S.regs=Object.fromEntries((st.regs||[]).map(r=>[r.season+'__'+r.player,r])); S.subpays=Object.fromEntries((st.subpays||[]).map(r=>[r.night+'__'+r.player,r])); S.myPay={};
     S.players=Object.fromEntries(st.players.map(p=>[p.id,p]));
     S.nights=Object.fromEntries(st.nights.map(n=>[n.id,n]));
     S.rsvp=Object.fromEntries(st.rsvp.map(r=>[r.night+'__'+r.player,r]));
@@ -348,7 +368,7 @@ async function load(){
 }
 // Compteur anonyme d'utilisation des fonctions de motivation (une fois par fonction et par jour, sur cet appareil).
 function track(f){try{const k='pbtrk:'+f,d=isoLocal(new Date());if(ls.get(k)===d||!code)return;ls.set(k,d);rpc('track',{p_code:code,p_feature:f}).catch(()=>{})}catch(e){}}
-async function act(fn,args,ok){if(busy)return;busy=true;try{await rpc(fn,{p_code:code,...args});if(ok)toast(ok);await load()}catch(e){toast(e.message)}finally{busy=false}}
+async function act(fn,args,ok){if(busy)return false;busy=true;try{await rpc(fn,{p_code:code,...args});if(ok)toast(ok);await load();return true}catch(e){toast(e.message);return false}finally{busy=false}}
 
 // ---------- Cote Elo ----------
 // Cote Elo calibrée pour la montée-descente :
@@ -372,16 +392,18 @@ function scoreRows(){
         pairs(ids).forEach(([a,b],i)=>{const m=i+1,k=skey(n.id,r,c,m);if(r===o.r&&(o.done||[]).includes(k))return;
           gone.add(k);forf.push({id:k+'__f',key:k,night:n.id,round:r,court:Number(c),m,who:x,opp:a.includes(x)?b:a})})}}}
   const list=Object.values(S.scores).filter(s=>S.nights[s.night]&&valid(s.sa,s.sb)&&!gone.has(s.id)).sort((a,b)=>a.night.localeCompare(b.night)||a.round-b.round||a.court-b.court||a.m-b.m);
-  return scoreRows.v=S.ver,scoreRows.r={list,forf,gone};
+  const byNight={},forfBy={};for(const s of list)(byNight[s.night]=byNight[s.night]||[]).push(s);for(const f of forf)(forfBy[f.night]=forfBy[f.night]||[]).push(f);
+  return scoreRows.v=S.ver,scoreRows.r={list,forf,gone,byNight,forfBy};
 }
-function compute(until){
-  compute.c=compute.v===S.ver&&compute.c?compute.c:{};compute.v=S.ver;const ck=until||'*';if(compute.c[ck])return compute.c[ck];
-  const R={},st={},mi={},cnt={};
+function compute(){
+  if(compute.v===S.ver&&compute.r)return compute.r;
+  const R={},st={},mi={},cnt={},preBy={};
   for(const [id,p] of Object.entries(S.players)){R[id]=Number(p.seed)||1500;cnt[id]=isNew(p)?0:N_PROV;st[id]={w:0,l:0,pf:0,pa:0,nights:new Set(),last:0,lastNight:null,pre:{},byNight:{}}}
-  const SR=scoreRows(),cut=x=>!until||x.night<until,list=SR.list.filter(cut),forf=SR.forf.filter(cut);
-  const byN={};for(const s of list)(byN[s.night]=byN[s.night]||[]).push(s);for(const f of forf)(byN[f.night]=byN[f.night]||[]).push(f);
-  for(const nid of Object.keys(byN).sort()){
-    const pre={...R},c0={...cnt},delta={};
+  const SR=scoreRows(),byN={};
+  for(const k in SR.byNight)byN[k]=[...SR.byNight[k]];for(const k in SR.forfBy)byN[k]=(byN[k]||[]).concat(SR.forfBy[k]);
+  const order=Object.keys(byN).sort();
+  for(const nid of order){
+    const pre={...R},c0={...cnt},delta={};preBy[nid]=pre;
     for(const s of byN[nid]){
       if(s.who){const x=s.who;if(R[x]==null)continue;const O=s.opp.filter(y=>R[y]!=null),rb=O.length?mean(O.map(y=>pre[y])):pre[x],ea=1/(1+10**((rb-pre[x])/400)),M=0.6+0.4*Math.log(22)/Math.log(11),k=c0[x]<N_PROV?K_NEW:K_EST,dd=k*M*(0-ea);
         delta[x]=(delta[x]||0)+dd;cnt[x]++;const t=st[x];if(!(nid in t.pre))t.pre[nid]=pre[x];t.pa+=21;t.l++;t.nights.add(nid);if(t.lastNight!==nid){t.lastNight=nid;t.last=0}t.last+=dd;t.byNight[nid]=(t.byNight[nid]||0)+dd;continue}
@@ -395,7 +417,14 @@ function compute(until){
     for(const x in delta)R[x]+=delta[x];
   }
   for(const id in R){R[id]+=Number(S.players[id].adj)||0;st[id].fi=Math.min(1,cnt[id]/N_PROV);st[id].nm=Math.min(cnt[id],N_PROV)}
-  return compute.c[ck]={R,st,mi};
+  return compute.v=S.ver,compute.r={R,st,mi,preBy,order};
+}
+// Cotes telles qu'elles étaient juste avant une soirée (avec l'ajustement actuel de chaque joueur).
+function cotesAvant(nid){
+  const c=compute();cotesAvant.c=cotesAvant.v===S.ver&&cotesAvant.c?cotesAvant.c:{};cotesAvant.v=S.ver;if(cotesAvant.c[nid])return cotesAvant.c[nid];
+  const k=c.order.find(x=>x>=nid);if(!k)return cotesAvant.c[nid]=c.R;
+  const base=c.preBy[k],out={};for(const id in base)out[id]=base[id]+(Number(S.players[id]?.adj)||0);
+  return cotesAvant.c[nid]=out;
 }
 const valid=(a,b)=>Number.isInteger(a)&&Number.isInteger(b)&&Math.max(a,b)===21&&Math.min(a,b)>=0&&Math.min(a,b)<21;
 
@@ -407,7 +436,7 @@ const TROPH=[
 const mean=a=>a.length?a.reduce((t,x)=>t+x,0)/a.length:0;
 function trophies(nid,st){
   const night=S.nights[nid]; if(!night)return null; const N=Math.max(1,night.courts||1);
-  const ms=scoreRows().list.filter(s=>s.night===nid), P={};
+  const ms=scoreRows().byNight[nid]||[], P={};
   for(const s of ms)for(const [me,op,a,b] of [[s.a,s.b,s.sa,s.sb],[s.b,s.a,s.sb,s.sa]])for(const x of me)(P[x]=P[x]||[]).push({id:s.id,mates:me.filter(y=>y!==x),opp:op,my:a,op:b,court:Number(s.court)});
   const el=Object.keys(P).filter(x=>S.players[x]&&P[x].length>=4); if(el.length<3)return null;
   const pre=x=>st[x]?.pre?.[nid]??1500, sc={};
@@ -456,19 +485,22 @@ function deep(sk='all'){
       for(const y of me)if(y!==x){const q=o.mates[y]=o.mates[y]||{w:0,n:0};q.n++;if(won)q.w++}
       for(const y of op){const q=o.opps[y]=o.opps[y]||{w:0,n:0};q.n++;if(!won)q.w++}}}
   for(const f of FF){if(!S.players[f.who])continue;const o=d(f.who);o.l++;o.pa+=21;o.nset.add(f.night);o.streak=0}
-  const tro={},pal={};let run={};
+  const tro={},pal={};let run={};const SRb=scoreRows();
   for(const n of fins){
-    const played=new Set();for(const s of list)if(s.night===n.id)[...s.a,...s.b].forEach(x=>played.add(x));
-    for(const x of Object.keys(S.players)){if(played.has(x)){run[x]=(run[x]||0)+1;if(run[x]===5)give(x,'fidele');const o=d(x),pre=st[x]?.pre?.[n.id];if(pre!=null){let w=0,l=0;for(const s of list)if(s.night===n.id){const ia=s.a.includes(x),ib=s.b.includes(x);if(ia||ib){((ia&&s.sa>s.sb)||(ib&&s.sb>s.sa))?w++:l++}}l+=FF.filter(f=>f.night===n.id&&f.who===x).length;o.hist.push({n:n.id,pre,r:pre+(st[x].byNight[n.id]||0),w,l})}}else run[x]=0}
+    // Une seule lecture des matchs de la soirée : qui a joué, victoires et défaites de chacun.
+    const NL=SRb.byNight[n.id]||[], played=new Set(), wl={};
+    for(const s of NL){const aw=s.sa>s.sb;for(const x of s.a){played.add(x);const q=wl[x]=wl[x]||[0,0,0];q[aw?0:1]++;q[2]++}for(const x of s.b){played.add(x);const q=wl[x]=wl[x]||[0,0,0];q[aw?1:0]++;q[2]++}}
+    const ffl={};for(const f of SRb.forfBy[n.id]||[])ffl[f.who]=(ffl[f.who]||0)+1;
+    for(const x of Object.keys(S.players)){if(played.has(x)){run[x]=(run[x]||0)+1;if(run[x]===5)give(x,'fidele');const o=d(x),pre=st[x]?.pre?.[n.id];if(pre!=null)o.hist.push({n:n.id,pre,r:pre+(st[x].byNight[n.id]||0),w:wl[x][0],l:wl[x][1]+(ffl[x]||0)})}else run[x]=0}
     const firsts={};for(const r of [1,2])for(const [c,ids] of Object.entries(n['r'+r]||{})){const sd=standings(n.id,r,c,ids,R);if(sd.length&&sd[0].w>0)firsts[sd[0].id]=(firsts[sd[0].id]||0)+1}
     for(const [x,k] of Object.entries(firsts))if(k>=2&&S.players[x])give(x,'ascenseur');
-    for(const x of played){const L=list.filter(s=>s.night===n.id&&(s.a.includes(x)||s.b.includes(x)));if(L.length>=6&&S.players[x]&&L.every(s=>(s.a.includes(x)?s.sa>s.sb:s.sb>s.sa)))give(x,'parfait')}
+    for(const x of played){const q=wl[x];if(q[2]>=6&&q[0]===q[2]&&S.players[x])give(x,'parfait')}
     const t=trophies(n.id,st);if(t){tro[n.id]=t;for(const y of t){pal[y.who]=pal[y.who]||{ja:0,lb:0,mr:0};pal[y.who][y.k]++;give(y.who,'etoile')}
       for(const p of Object.values(S.pronos))if(p.night===n.id&&S.players[p.player]){const w=Object.fromEntries(t.map(y=>[y.k,y.who]));d(p.player).pts+=['ja','lb','mr'].filter(k=>p[k]&&p[k]===w[k]).length}}}
   for(const x in D){const h=D[x].hist;D[x].best=Math.max(Number(S.players[x]?.seed)||0,...h.map(q=>q.r))}
   return deep.c[sk]={R,st,mi,D,tro,pal,list,fins};
 }
-function faits(nid){const {mi,st,list}=deep(),L=list.filter(s=>s.night===nid);if(!L.length)return [];
+function faits(nid){const {mi,st}=deep(),L=scoreRows().byNight[nid]||[];if(!L.length)return [];
   const out=[];const nm=ids=>ids.map(name).join(' et ');
   const up=L.map(s=>{const m=mi[s.id],wa=s.sa>s.sb;return {s,p:wa?m.ea:1-m.ea,w:wa?s.a:s.b,l:wa?s.b:s.a}}).sort((a,b)=>a.p-b.p)[0];
   if(up&&up.p<0.45)out.push(['Plus grosse surprise',`${nm(up.w)} battent ${nm(up.l)} (${Math.max(up.s.sa,up.s.sb)}-${Math.min(up.s.sa,up.s.sb)}), avec seulement ${Math.round(up.p*100)} % de chances au départ.`]);
@@ -669,7 +701,7 @@ function standings(n,r,c,ids,R){
   return Object.values(t).sort((a,b)=>(a.id in lf)-(b.id in lf)||b.w-a.w||b.d-a.d||(sp[a.id]??99)-(sp[b.id]??99));
 }
 function roundDone(n,r){const cs=n['r'+r]||{},g=scoreRows().gone;return Object.keys(cs).length>0&&Object.keys(cs).every(c=>[1,2,3].every(m=>{const k=skey(n.id,r,c,m),s=S.scores[k];return g.has(k)||(s&&valid(s.sa,s.sb))}))}
-function answers(nid,st){return Object.values(S.rsvp).filter(x=>x.night===nid&&S.players[x.player]&&S.players[x.player].active!==false&&(!st||(x.status||'present')===st)).sort((a,b)=>a.ts-b.ts)}
+function answers(nid,st){return rsvpOf(nid).filter(x=>S.players[x.player]&&S.players[x.player].active!==false&&(!st||(x.status||'present')===st)).sort((a,b)=>a.ts-b.ts||(a.player<b.player?-1:1))}
 const confirmed=nid=>answers(nid,'present');
 // Seuls les présents jouent (ordre de confirmation). Un remplaçant joue seulement si un administrateur confirme sa place.
 function lineup(nid){const P0=answers(nid,'present'),blocked=P0.filter(x=>S.players[x.player]?.blocked).map(x=>x.player),P=P0.filter(x=>!S.players[x.player]?.blocked),Rm=answers(nid,'remplacant').filter(x=>!S.players[x.player]?.blocked),order=P.map(x=>x.player),play=Math.min(MAXC*4,Math.floor(order.length/4)*4),miss=order.length<MAXC*4&&order.length%4?4-order.length%4:0;return {P,Rm,order,play,miss,blocked,inn:new Set(order.slice(0,play))}}
@@ -684,19 +716,23 @@ const saveNight=(n,ok)=>act('admin_save_night',{p_night:n},ok);
 // et d'une place de plus s'il a annulé après la fermeture (mercredi 22 h) sans être remplacé.
 // Les remplaçants n'ont pas de rang : ils sont insérés le soir où ils jouent.
 const isReg=x=>{const p=S.players[x];return !!p&&p.active!==false&&!p.sub_only};
+// Date où un joueur entre dans l'échelle : le jour où il est devenu (ou redevenu) régulier, sinon le jour de son ajout.
+const dayOf=v=>{const d=new Date(v);return isNaN(d)?'':new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)};
+const joinDate=x=>{const p=S.players[x];if(!p)return '9999';const c=p.created?dayOf(p.created):'';return p.reg_since&&String(p.reg_since).slice(0,10)>c?String(p.reg_since).slice(0,10):c};
 const deadlineMs=nid=>{const [y,m,d]=nid.split('-').map(Number);return torontoMs(y,m,d-1,22)};
 const callMs=nid=>{const [y,m,d]=nid.split('-').map(Number);return torontoMs(y,m,d,15)};
 // Heure de Montréal convertie en millisecondes (tient compte de l'heure d'été).
 function torontoMs(y,m,d,h){const guess=Date.UTC(y,m-1,d,h);const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Toronto',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'}).formatToParts(new Date(guess)),g=k=>Number(f.find(q=>q.type===k).value);const loc=Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24);return guess-(loc-guess)}
 const saisonOf=nid=>(SAISONS.find(x=>nid>=x.from&&nid<=x.to)||{}).k||'';
+function rsvpOf(nid){if(rsvpOf.v!==S.ver){rsvpOf.v=S.ver;rsvpOf.m={};for(const x of Object.values(S.rsvp))(rsvpOf.m[x.night]=rsvpOf.m[x.night]||[]).push(x)}return rsvpOf.m[nid]||[]}
 function lateCancels(nid){
-  const dl=deadlineMs(nid), rs=Object.values(S.rsvp).filter(x=>x.night===nid);
-  const cancels=rs.filter(x=>x.status==='absent'&&Number(x.ts)>dl).sort((a,b)=>a.ts-b.ts), joins=rs.filter(x=>x.status==='present'&&Number(x.ts)>dl).sort((a,b)=>a.ts-b.ts), used=new Set(), out={};
+  const dl=deadlineMs(nid), rs=rsvpOf(nid);
+  const cancels=rs.filter(x=>x.status!=='present'&&x.late===true).sort((a,b)=>a.ts-b.ts), joins=rs.filter(x=>x.status==='present'&&Number(x.ts)>dl).sort((a,b)=>a.ts-b.ts), used=new Set(), out={};
   for(const c of cancels){const j=joins.find(q=>!used.has(q.player)&&Number(q.ts)>Number(c.ts));if(j){used.add(j.player);out[c.player]='remplacé'}else out[c.player]='non remplacé'}
   return out;
 }
 function nightFinalOrder(n){
-  const r=n.r2&&Object.keys(n.r2).length?2:1, cs=n['r'+r]||{}, keys=Object.keys(cs).map(Number).sort((a,b)=>a-b), N=keys.length, {R}=compute(n.id);
+  const r=n.r2&&Object.keys(n.r2).length?2:1, cs=n['r'+r]||{}, keys=Object.keys(cs).map(Number).sort((a,b)=>a-b), N=keys.length, R=cotesAvant(n.id);
   const rk=keys.map(c=>standings(n.id,r,c,cs[c],R).map(x=>x.id)), next=[];
   for(let i=0;i<N;i++){const cur=rk[i],L4=cur.length;
     const top=i===0?cur.slice(0,1):[rk[i-1][rk[i-1].length-1]], mid=cur.slice(1,L4-1), bot=i===N-1?cur.slice(L4-1):[rk[i+1][0]];
@@ -705,27 +741,28 @@ function nightFinalOrder(n){
 }
 function ladder(){
   if(ladder.v===S.ver&&ladder.r)return ladder.r;
-  let L=[], sk=null; const snap={}, why={};
+  let L=[], sk=null; const snap={}, why={}, regs=Object.keys(S.players).filter(isReg), jd=Object.fromEntries(regs.map(x=>[x,joinDate(x)]));
   const insertByCote=(x,R)=>{if(L.includes(x))return;let i=L.findIndex(y=>(R[y]??0)<(R[x]??0));if(i<0)i=L.length;L.splice(i,0,x)};
   const fins=Object.values(S.nights).filter(n=>n.status==='fini').sort((a,b)=>a.id.localeCompare(b.id));
   for(const n of fins){
-    const {R}=compute(n.id), k=saisonOf(n.id);
-    if(k!==sk){sk=k;L=Object.keys(S.players).filter(isReg).sort((a,b)=>(R[b]??0)-(R[a]??0)||name(a).localeCompare(name(b),'fr'))}
-    L=L.filter(isReg); for(const x of Object.keys(S.players).filter(isReg))insertByCote(x,R);
+    const R=cotesAvant(n.id), k=saisonOf(n.id);
+    const reg=regs.filter(x=>jd[x]<=n.id);
+    if(k!==sk){sk=k;L=[...reg].sort((a,b)=>(R[b]??0)-(R[a]??0)||name(a).localeCompare(name(b),'fr'))}
+    for(const x of reg)insertByCote(x,R);
     snap[n.id]=[...L];
     const played=new Set([...Object.values(n.r1||{}).flat(),...Object.values(n.r2||{}).flat()]), waited=new Set(n.wait||[]);
     const next=nightFinalOrder(n).filter(x=>isReg(x)&&L.includes(x));
     const slots=L.map((x,i)=>played.has(x)?i:-1).filter(i=>i>=0); slots.forEach((q,i)=>{if(next[i]!==undefined)L[q]=next[i]});
     const late=lateCancels(n.id), pen={};
-    for(const x of L)if(!played.has(x)&&!waited.has(x)){pen[x]=1+(late[x]==='non remplacé'?1:0);why[x]=n.id}
+    for(const x of L)if(!played.has(x)&&!waited.has(x)&&jd[x]<n.id){pen[x]=1+(late[x]==='non remplacé'?1:0);why[x]=n.id}
     for(let i=L.length-1;i>=0;i--){const x=L[i];if(!pen[x])continue;const to=Math.min(L.length-1,i+pen[x]);L.splice(i,1);L.splice(to,0,x)}
   }
   // Joueurs ajoutés depuis la dernière soirée : placés selon leur cote.
-  const nowR=compute().R; if(!sk){L=Object.keys(S.players).filter(isReg).sort((a,b)=>(nowR[b]??0)-(nowR[a]??0)||name(a).localeCompare(name(b),'fr'))}
-  L=L.filter(isReg); for(const x of Object.keys(S.players).filter(isReg))insertByCote(x,nowR);
+  const nowR=compute().R; if(!sk){L=[...regs].sort((a,b)=>(nowR[b]??0)-(nowR[a]??0)||name(a).localeCompare(name(b),'fr'))}
+  for(const x of regs)insertByCote(x,nowR);
   // Nouvelle saison pas encore commencée : l'échelle repart selon la cote.
   const upcoming=[...nightsSorted()].reverse().find(n=>n.status!=='fini'&&n.id>=todayIso());
-  if(upcoming&&sk&&saisonOf(upcoming.id)!==sk)L=[...L].sort((a,b)=>(nowR[b]??0)-(nowR[a]??0));
+  if(upcoming&&sk&&saisonOf(upcoming.id)!==sk)L=[...L].sort((a,b)=>(nowR[b]??0)-(nowR[a]??0)||name(a).localeCompare(name(b),'fr'));
   const pos=Object.fromEntries(L.map((x,i)=>[x,i+1]));
   return ladder.v=S.ver,ladder.r={L,pos,snap};
 }
@@ -828,10 +865,10 @@ function remindPanel(){
   return t+`<p>Reçois un rappel pour confirmer ta présence chaque semaine.</p><button class="go" data-act="pushOn"${me?'':' disabled'}>Activer les rappels</button>${me?'':'<p class="note">Choisis d\'abord ton nom dans « Je suis ».</p>'}</div>`;
 }
 function buildRemind(){
-  const n=[...nightsSorted()].reverse().find(x=>x.status==='inscription'); if(!n){toast('Crée d\'abord la soirée');return ''}
+  const n=presNight(); if(!n){toast('Aucune soirée en inscription');return ''}
   const L=lineup(n.id), miss=Object.entries(S.players).filter(([id,p])=>p.active!==false&&!p.sub_only&&!S.rsvp[n.id+'__'+id]).map(([,p])=>p.name).sort((a,b)=>a.localeCompare(b,'fr'));
   const url=location.origin+location.pathname;
-  return `Pickleball ${fmtDate(n.id)} : indique si tu seras présent, absent ou disponible pour remplacer ici ${url} (code de ligue : ${S.league}).\nDéjà ${L.P.length} confirmés${L.Rm.length?` et ${L.Rm.length} remplaçant(s)`:''}.${miss.length?`\nPas encore de réponse : ${miss.join(', ')}.`:''}`;
+  return `Pickleball ${fmtDate(n.id)} : indique si tu seras présent, absent ou disponible pour remplacer ici ${url} (code de ligue : ${S.league}). Réponds avant mercredi 22 h.\nDéjà ${L.P.length} confirmés.${miss.length?`\nPas encore de réponse : ${miss.join(', ')}.`:''}`;
 }
 
 // ---------- Calendrier des fêtes et animations ----------
@@ -916,14 +953,18 @@ function whoBar(){
 function vSoiree(){
   const ns=nightsSorted(); if(!ns.length)return `<p class="hero">Aucune soirée</p><p>${S.admin?'Crée la première soirée dans l\'onglet Admin.':'L\'organisateur n\'a pas encore créé de soirée.'}</p>`;
   // Soirée affichée par défaut : celle en cours; sinon la dernière terminée pendant 3 jours (trophées); sinon la prochaine.
-  const live=ns.find(x=>x.status==='r1'||x.status==='r2'), done=ns.find(x=>x.status==='fini'), next=[...ns].reverse().find(x=>x.status==='inscription');
+  const live=ns.find(x=>x.status==='r1'||x.status==='r2'), done=ns.find(x=>x.status==='fini'), next=presNight();
   const pick=live||(done&&isoLocal(new Date())<=addD(done.id,3)?done:null)||next||ns[0];
-  const n=S.nights[curNight]||pick; curNight=n.id;
+  // Un choix fait à la main dans le menu tient jusqu'à ce que la soirée « du moment » change (nouvelle soirée lancée, soirée terminée, etc.).
+  if(pick.id+':'+pick.status!==lastPick){lastPick=pick.id+':'+pick.status;nightManual=false}
+  const n=(nightManual&&S.nights[curNight])||pick; curNight=n.id;
+  // Quand la soirée change d'étape (ronde 2 lancée par quelqu'un d'autre), on affiche la ronde en cours.
+  if(n.id+':'+n.status!==lastStage){lastStage=n.id+':'+n.status;curRound=null}
   const {R}=compute(); let h=whoBar()+`<div class="bar"><select id="nightSel" aria-label="Soirée">${ns.map(x=>`<option value="${esc(x.id)}"${x.id===n.id?' selected':''}>${esc(fmtDate(x.id))}</option>`).join('')}</select>`;
   const lab={inscription:'Inscriptions ouvertes',r1:'Ronde 1 en cours',r2:'Ronde 2 en cours',fini:'Soirée terminée'}[n.status];
   h+=`<span class="pill${n.status==='r1'||n.status==='r2'?' live':''}">${lab}</span></div>`;
   if(n.status==='inscription'){const L=lineup(n.id),c=L.P.length,w=L.order.length-L.play;
-    return h+`<p class="hero">${c} confirmés</p><p>${L.play/4} terrain(s) complet(s)${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${L.miss} joueur(s) pour compléter un terrain de plus.`:''}${L.Rm.length?` ${L.Rm.length} remplaçant(s) disponible(s).`:''} Donne ta réponse dans l'onglet Présences.</p>`+(S.admin?`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
+    return h+`<p class="hero">${c} confirmés</p><p>${L.play/4} terrain(s) complet(s)${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${L.miss} joueur(s) pour compléter un terrain de plus.`:''}${S.admin&&L.Rm.length?` ${L.Rm.length} remplaçant(s) disponible(s).`:''} Donne ta réponse dans l'onglet Présences.</p>`+(S.admin?`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
   const r=curRound&&n['r'+curRound]&&Object.keys(n['r'+curRound]).length?curRound:(n.status==='r1'?1:2); curRound=r;
   const cs=n['r'+r]||{}, last=Object.keys(cs).length, mc=myCourt(n,r);
   if(n.status==='fini')h+=vTrophies(n.id);
@@ -937,7 +978,7 @@ function vSoiree(){
   h+=`<div class="courts${swapMode?' swap':''}">`;
   const order=Object.keys(cs).sort((a,b)=>a-b); if(mc&&mc!=='w')order.sort((a,b)=>(b===mc)-(a===mc));
   for(const c of order){
-    const p=cs[c], sd=standings(n.id,r,c,p,R), complete=[1,2,3].every(m=>{const s=S.scores[skey(n.id,r,c,m)];return s&&valid(s.sa,s.sb)});
+    const p=cs[c], sd=standings(n.id,r,c,p,R), complete=[1,2,3].every(m=>{const k=skey(n.id,r,c,m),s=S.scores[k];return scoreRows().gone.has(k)||(s&&valid(s.sa,s.sb))});
     const pos=id=>sd.findIndex(x=>x.id===id);
     h+=`<section class="court${c===mc?' me':''}"><h3>Terrain ${esc(c)}<span>${complete?'Terminé':'En jeu'}</span></h3><div class="ppl">${p.map((id,i)=>{const k=pos(id),cls=r===1&&complete?(k===0&&c>1?' up':k===3&&c<last?' down':''):'';const gone=id in (n.left||{});return `<div class="chip${cls}${gone?' gone':''}${swapSel&&swapSel[0]==c&&swapSel[1]==i?' sel':''}" data-sw="${esc(c)}:${i}">${esc(name(id))}<small>${gone?'Parti':Math.round(R[id]||0)}</small></div>`}).join('')}</div>`;
     pairs(p).forEach(([a,b],i)=>{const m=i+1,k=skey(n.id,r,c,m);
@@ -991,7 +1032,7 @@ function downloadIcs(nid){
 }
 // Places libres pour la soirée : complète le dernier terrain (32 joueurs au maximum).
 const presNight=()=>{const t0=todayIso();return [...nightsSorted()].reverse().find(x=>x.status==='inscription'&&x.id>=t0)||[...nightsSorted()].reverse().find(x=>x.status==='inscription')};
-const openSpots=nid=>{const P=lineup(nid).P.length;return P>=MAXC*4?0:(4-P%4)%4};
+const openSpots=nid=>{if(S.spots&&nid in S.spots)return Number(S.spots[nid])||0;const P=lineup(nid).P.length;return P>=MAXC*4?0:(4-P%4)%4};
 const fmtHeure=ms=>new Date(ms).toLocaleString('fr-CA',{weekday:'long',hour:'numeric',minute:'2-digit'});
 function vPresences(){
   const n=presNight();
@@ -1234,14 +1275,25 @@ function payPanel(){
   </div>`;
   return h;
 }
+// Champs et menus qu'une actualisation ne doit pas effacer pendant qu'on les remplit.
+const KEEP_SEL=['fixOut','fixIn','leftSel','comWho'];
 function render(){
   const f=document.activeElement, fid=f&&f.id, sel=f&&f.selectionStart;
+  // On garde ce que la personne a tapé sans l'avoir enregistré, et les panneaux qu'elle a ouverts.
+  const keep={}, keepSel={}, openD=new Set();
+  for(const e of document.querySelectorAll('#app input[id],#app textarea[id]')){if(e.type==='checkbox'||e.type==='radio')continue;if(e.value!==e.defaultValue)keep[e.id]=[e.value,e.defaultValue]}
+  for(const id of KEEP_SEL){const e=$(id);if(e&&e.value)keepSel[id]=e.value}
+  for(const e of document.querySelectorAll('#app details[open]>summary'))openD.add(e.textContent);
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===view);
   $('navAdmin').hidden=!S.admin; {const u=(S.comments||[]).filter(c=>!c.lu).length;$('navAdmin').textContent=u?`Admin (${u})`:'Admin'} $('nav').hidden=!code; $('logout').hidden=!code;
-  const n=nightsSorted()[0]; $('sub').textContent=code&&n?`Dernière soirée: ${fmtDate(n.id)}`:'8 terrains, montée et descente, cote Elo';
+  {const t0=todayIso(),ns=nightsSorted(),live=ns.find(x=>x.status==='r1'||x.status==='r2'),nx=[...ns].reverse().find(x=>x.status==='inscription'&&x.id>=t0),last=ns.find(x=>x.status==='fini');
+   $('sub').textContent=!code||!S.ready?'8 terrains, montée et descente, cote Elo':live?`Soirée en cours : ${fmtDate(live.id)}`:nx?`Prochaine soirée : ${fmtDate(nx.id)}`:last?`Dernière soirée : ${fmtDate(last.id)}`:'8 terrains, montée et descente, cote Elo'}
   if(!code){$('app').innerHTML=vLogin();return}
   if(!S.ready){$('app').innerHTML='<p class="note">Chargement de la ligue…</p>';return}
   $('app').innerHTML=banner()+{soiree:vSoiree,presences:vPresences,classement:vClassement,fiche:vFiche,ligue:vLigue,admin:vAdmin}[view]();
+  for(const id in keep){const e=$(id);if(e&&e.defaultValue===keep[id][1])e.value=keep[id][0]}
+  for(const id in keepSel){const e=$(id);if(e&&[...e.options].some(o=>o.value===keepSel[id]))e.value=keepSel[id]}
+  if(openD.size)for(const e of document.querySelectorAll('#app details>summary'))if(openD.has(e.textContent))e.parentElement.open=true;
   if(fid&&$(fid)){const e=$(fid);e.focus();try{e.setSelectionRange(sel,sel)}catch(x){}}
 }
 
@@ -1249,7 +1301,7 @@ function render(){
 document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const v=$('codeIn').value.trim();if(!v)return;code=v;ls.set('pbcode',v);S.ready=0;render();await load()});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&t.dataset.f){drafts[t.dataset.k]={...(drafts[t.dataset.k]||{}),[t.dataset.f]:t.value,open:true}}});
 document.addEventListener('change',async e=>{const t=e.target;
-  if(t.id==='nightSel'){curNight=t.value;curRound=null;swapMode=false;render()}
+  if(t.id==='nightSel'){curNight=t.value;nightManual=true;curRound=null;swapMode=false;render()}
   if(t.id==='meSel'||t.id==='bnMe'){ls.set('pbme',t.value||null);render()}
   if(t.id==='ficheSel'){ficheId=t.value||null;render()}
   if(t.id==='saisonSel'){saisonSel=t.value;ls.set('pbsaison',t.value);render()}
@@ -1279,7 +1331,7 @@ document.addEventListener('change',async e=>{const t=e.target;
 });
 document.addEventListener('click',async e=>{
   if(e.target.closest('nav a[data-v=fiche]'))ficheId=null;
-  if(e.target.id==='logout'){code=null;ls.set('pbcode',null);S.ready=0;S.admin=false;render();return}
+  if(e.target.id==='logout'){code=null;ls.set('pbcode',null);S.ready=0;S.admin=false;ARCH=null;idb.set('arch',null);render();return}
   const chip=e.target.closest('[data-sw]');
   if(chip&&swapMode){const [a,b]=chip.dataset.sw.split(':'),p=[a,Number(b)],n=S.nights[curNight];
     if(inPick&&p[0]!=='w'){const g=JSON.parse(JSON.stringify(n)),court=g['r'+curRound][p[0]],old=court[p[1]],nw=inPick;
@@ -1316,17 +1368,17 @@ document.addEventListener('click',async e=>{
   if(a==='left'){const x=$('leftSel').value,r=Number(b.dataset.r);if(!x){toast('Choisis le joueur qui part');return}
     const done=Object.entries(n['r'+r]||{}).filter(([,ids])=>ids.includes(x)).flatMap(([c,ids])=>pairs(ids).map((_,i)=>skey(n.id,r,c,i+1))).filter(k=>{const q=S.scores[k];return q&&valid(q.sa,q.sb)});
     if(!await ask(`${name(x)} doit partir? Ses ${(r===1?6:3)-done.length} match(s) restant(s) compteront comme des défaites 21-0 pour lui seulement, et il sera classé dernier de son terrain.`,'Confirmer le départ'))return;
-    await act('admin_player_left',{p_night:n.id,p_player:x,p_round:r,p_done:done},'Départ enregistré');return}
+    $('leftSel').value='';await act('admin_player_left',{p_night:n.id,p_player:x,p_round:r,p_done:done},'Départ enregistré');return}
   if(a==='unleft'){if(!await ask(`Annuler le départ de ${name(b.dataset.p)}? Ses matchs restants redeviennent normaux.`))return;await act('admin_player_left',{p_night:n.id,p_player:b.dataset.p,p_round:0,p_done:[]},'Départ annulé');return}
   if(a==='sv'){const r=Number(b.dataset.r),c=b.dataset.c,m=Number(b.dataset.m),[ta,tb]=pairs(n['r'+r][c])[m-1];await saveScore(n,r,c,m,ta,tb)}
-  if(a==='ed'){drafts[b.dataset.k]={...(drafts[b.dataset.k]||{}),open:true};render()}
+  if(a==='ed'){const k=b.dataset.k,q=S.scores[k];drafts[k]={sa:q?String(q.sa):'',sb:q?String(q.sb):'',...(drafts[k]||{}),open:true};render()}
   if(a==='r2'&&await ask('Passer à la ronde 2? Le 1er de chaque terrain monte, le 4e descend.'))await toRound2(n);
   if(a==='fin'&&await ask('Terminer la soirée? Les cotes et les trophées seront calculés.')){await act('advance',{p_night:n.id,p_status:'fini',p_r2:{}},'Soirée terminée');if(S.admin&&S.nights[n.id]?.status==='fini'){await announce(n.id)}}
   if(a==='annTroph'&&await ask('Envoyer une notification à tous avec les gagnants des trophées?'))await announce(b.dataset.n);
   if(a==='deco'){setDeco(b.dataset.d);return}
   if(a==='fixNight'){const o=$('fixOut').value,w=$('fixIn').value;if(!o||!w){toast('Choisis les deux joueurs');return}
     if(!await ask(`Attribuer à ${name(w)} toute la soirée de ${name(o)} (terrains et pointages)? ${name(o)} sera marqué absent.`))return;
-    await act('admin_replace_in_night',{p_night:b.dataset.n,p_old:o,p_new:w},'Soirée corrigée');return}
+    if(await act('admin_replace_in_night',{p_night:b.dataset.n,p_old:o,p_new:w},'Soirée corrigée')){for(const id of ['fixOut','fixIn']){const e=$(id);if(e)e.value=''}render()}return}
   if(a==='rulesEdit'){rulesEdit=true;render();return}
   if(a==='rulesCancel'){rulesEdit=false;render();return}
   if(a==='rulesSave'){rulesEdit=false;await act('admin_set_rules',{p_rules:$('rulesTxt').value},'Texte enregistré');return}
@@ -1347,7 +1399,7 @@ document.addEventListener('click',async e=>{
   if(a==='pres'||a==='cyc'){const ni=presNight();if(!ni)return;const cur=S.rsvp[ni.id+'__'+b.dataset.p]?.status||'';
     const s=a==='pres'?b.dataset.s:(S.players[b.dataset.p]?.sub_only?{'':'remplacant',present:'absent',remplacant:'absent',absent:''}:{'':'present',present:'remplacant',remplacant:'absent',absent:''})[cur];if(a==='pres'&&s===cur)return;
     await act('set_presence',{p_night:ni.id,p_player:b.dataset.p,p_status:s||null},s?presLabel(s)+' : réponse enregistrée':'Réponse effacée')}
-  if(a==='newNight'){const d=$('newDate').value;if(!d){toast('Choisis une date');return}if(S.nights[d]){toast('Cette soirée existe déjà');return}curNight=d;await saveNight({id:d,status:'inscription',r1:{},r2:{},wait:[],courts:0},'Soirée spéciale ajoutée')}
+  if(a==='newNight'){const d=$('newDate').value;if(!d){toast('Choisis une date');return}if(S.nights[d]){toast('Cette soirée existe déjà');return}curNight=d;nightManual=true;if(await saveNight({id:d,status:'inscription',r1:{},r2:{},wait:[],courts:0},'Soirée spéciale ajoutée')){const e=$('newDate');if(e)e.value=''}}
   if(a==='delNight'){const id=b.dataset.n,nb=Object.values(S.scores).filter(x=>x.night===id).length,auto=id>=todayIso()&&isThu(id)&&BLOCS.some(x=>id>=x.first&&id<=x.last)&&!FERMES.includes(id);
     const tip=auto?' Note : c\'est un jeudi de la saison, il sera recréé automatiquement. Pour annuler ce jeudi, ferme-le plutôt dans le Calendrier.':'';
     if(!await ask(`Supprimer la soirée du ${fmtDate(id)}?${nb?'':' Elle n\'a aucun pointage.'}${tip}`,'Supprimer'))return;
@@ -1360,7 +1412,7 @@ document.addEventListener('click',async e=>{
   if(a==='calDelBloc'){calRead();{const x=calEdit.blocs[Number(b.dataset.i)];if(x.first&&x.first<todayIso()&&!await ask('Retirer cette saison du calendrier? Ses soirées déjà jouées restent, mais leurs statistiques seront regroupées avec la saison précédente dans le Classement et Ma fiche.','Retirer'))return}calEdit.blocs.splice(Number(b.dataset.i),1);render()}
   if(a==='calDelFerme'){calRead();calEdit.fermes.splice(Number(b.dataset.i),1);render()}
   if(a==='calAddFerme'){calRead();const d=$('calFerme').value;if(!d){toast('Choisis une date');return}if(!isThu(d)){toast('Cette date n\'est pas un jeudi');return}
-    if(!calEdit.fermes.includes(d))calEdit.fermes=[...calEdit.fermes,d].sort();render()}
+    if(!calEdit.fermes.includes(d))calEdit.fermes=[...calEdit.fermes,d].sort();$('calFerme').value='';render()}
   if(a==='calSave'){calRead();const bl=calEdit.blocs.filter(x=>x.first||x.last);
     if(!bl.length){toast('Il faut au moins une saison');return}
     if(bl.some(x=>!x.first||!x.last)){toast('Chaque saison doit avoir une première et une dernière soirée');return}
@@ -1370,7 +1422,7 @@ document.addEventListener('click',async e=>{
     if(closing.length&&!await ask(`La soirée du ${closing.map(fmtDate).join(', ')} existe déjà. Si personne n'a encore joué, elle sera retirée avec les présences déjà reçues. Continuer?`))return;
     if(busy)return;busy=true;try{await rpc('admin_set_calendar',{p_code:code,p_blocs:bl,p_fermes:calEdit.fermes});calEdit=null;toast('Calendrier enregistré')}catch(x){toast(x.message)}finally{busy=false}await load()}
   if(a==='saveLeague'){await act('admin_set_league_code',{p_new:$('leagueSet').value},'Code de ligue changé')}
-  if(a==='addP'){const nm=$('newName').value.trim(),sd=Number($('newSeed').value);if(!nm||!isFinite(sd)){toast('Nom et cote requis');return}await act('admin_upsert_player',{p_id:null,p_name:nm,p_seed:sd,p_adj:0,p_active:true},nm+' ajouté')}
+  if(a==='addP'){const nm=$('newName').value.trim(),sd=Number($('newSeed').value);if(!nm||!isFinite(sd)){toast('Nom et cote requis');return}if(await act('admin_upsert_player',{p_id:null,p_name:nm,p_seed:sd,p_adj:0,p_active:true},nm+' ajouté')){const e=$('newName');if(e)e.value=''}}
   if(a==='bulk'){const lines=$('bulk').value.split('\n').map(s=>s.replace(/^\s*\d+[\.\)]\s*/,'').trim()).filter(Boolean);if(!lines.length)return;
     const rows=lines.map(l=>{const [nm,sd,fl]=l.split(';').map(x=>(x||'').trim());return {nm,sd:sd&&isFinite(Number(sd))?Number(sd):null,so:/^r/i.test(fl||''),fmt:l.includes(';')}}).filter(r=>r.nm);
     const plain=rows.filter(r=>r.sd==null);plain.forEach((r,i)=>r.sd=Math.round(plain.length>1?SEED_TOP-i*(SEED_TOP-SEED_BOT)/(plain.length-1):1500));
@@ -1379,7 +1431,7 @@ document.addEventListener('click',async e=>{
     busy=true;try{for(const r of rows){const ex=byName[r.nm.toLowerCase()],p=ex?S.players[ex]:null;
       const id=await rpc('admin_upsert_player',{p_code:code,p_id:ex||null,p_name:p?p.name:r.nm,p_seed:r.sd,p_adj:p?Number(p.adj)||0:0,p_active:p?p.active!==false:true});
       if(r.fmt)await rpc('admin_set_sub_only',{p_code:code,p_id:id||ex,p_flag:r.so})}
-      toast('Joueurs chargés')}catch(err){toast(err.message)}finally{busy=false}await load()}
+      toast('Joueurs chargés');const e=$('bulk');if(e)e.value=''}catch(err){toast(err.message)}finally{busy=false}await load()}
   if(a==='delP'&&await ask(`Retirer ${name(b.dataset.id)} de la ligue? Ses pointages passés seront ignorés dans les cotes.`))await act('admin_delete_player',{p_id:b.dataset.id},'Joueur retiré');
 });
 function route(){const h=location.hash.slice(1);view=['soiree','presences','classement','fiche','ligue','admin'].includes(h)?h:'soiree';render()}
