@@ -841,6 +841,14 @@ let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(code&&S.ready)render()});
 addEventListener('appinstalled',()=>{installEvt=null;toast('Application installée! Ouvre-la à partir de son icône.');render()});
 function pushIsOn(){const me=ls.get('pbme');return !!(me&&ls.get('pbpush')===me&&typeof Notification!=='undefined'&&Notification.permission==='granted')}
+// Offres de place à un remplaçant
+const fmtHM=ms=>new Date(ms).toLocaleTimeString('fr-CA',{hour:'numeric',minute:'2-digit'});
+function subRow(nid,x){const r=S.rsvp[nid+'__'+x];
+  if(r&&r.offer_ts)return `<li><span>${esc(name(x))}<br><small class="note">Place offerte à ${esc(fmtHM(Number(r.offer_ts)))} : en attente de sa confirmation${Date.now()-Number(r.offer_ts)>=3*3600e3?' (plus de 3 h)':''}</small></span><span class="row" style="gap:6px;justify-content:flex-end"><button data-act="withdrawOffer" data-n="${esc(nid)}" data-p="${esc(x)}">Retirer l'offre</button><button class="go" data-act="answerOfferAdm" data-n="${esc(nid)}" data-p="${esc(x)}">Confirmé en personne</button></span></li>`;
+  return `<li><span>${esc(name(x))}</span><button class="go" data-act="offerSub" data-n="${esc(nid)}" data-p="${esc(x)}">Offrir la place</button></li>`}
+const OFFER_NOTE='Touche « Offrir la place » : le remplaçant reçoit une notification et doit confirmer qu\'il est encore disponible. Tant qu\'il n\'a pas confirmé, la place n\'est pas comblée. Sans réponse après 3 h, les administrateurs sont avisés.';
+function myOffers(){const me=ls.get('pbme');if(!me)return [];return Object.values(S.rsvp).filter(r=>r.player===me&&r.offer_ts&&r.status==='remplacant'&&S.nights[r.night]&&S.nights[r.night].status!=='fini').sort((a,b)=>a.night.localeCompare(b.night))}
+function offerCard(){return myOffers().map(r=>`<div class="panel" style="margin-bottom:16px;border:2px solid var(--accent,#c6ff2e)"><h2>Une place t'est offerte!</h2><p>${esc(name(r.player))}, un administrateur t'offre une place ${esc(fmtDate(r.night))}. Es-tu encore disponible?</p><div class="row" style="gap:8px"><button class="go" data-act="offerYes" data-n="${esc(r.night)}">Je confirme</button><button class="warn" data-act="offerNo" data-n="${esc(r.night)}">Je ne peux plus</button></div></div>`).join('')}
 function banner(){
   if(!isMobile||Number(ls.get('pbbanner')||0)>Date.now())return '';
   const later='<button data-act="bannerLater">Plus tard</button>';
@@ -998,7 +1006,7 @@ function vSoiree(){
     h+=`<div class="stand">${sd.map((x,i)=>`${i+1}. ${esc(name(x.id))} ${x.w} V, ${x.d>0?'+':''}${x.d}`).join(' · ')}</div></section>`;
   }
   h+='</div>';
-  {const Rm=answers(n.id,'remplacant');if(S.admin&&n.status!=='fini'&&Rm.length)h+=`<div class="panel" style="margin-top:16px"><h2>Remplaçants disponibles</h2><p class="note">Une fois confirmé, le remplaçant passe en attente; échange-le ensuite avec « Déplacer des joueurs ».</p><ul class="list">${Rm.map(x=>`<li><span>${esc(name(x.player))}</span><button class="go" data-act="confSub" data-n="${esc(n.id)}" data-p="${esc(x.player)}">Confirmer sa place</button></li>`).join('')}</ul></div>`}
+  {const Rm=answers(n.id,'remplacant');if(S.admin&&n.status!=='fini'&&Rm.length)h+=`<div class="panel" style="margin-top:16px"><h2>Remplaçants disponibles</h2><p class="note">${OFFER_NOTE} Une fois confirmé pendant la soirée, le remplaçant passe en attente; échange-le ensuite avec « Déplacer des joueurs ».</p><ul class="list">${Rm.map(x=>subRow(n.id,x.player)).join('')}</ul></div>`}
   if(S.admin&&(n.status==='r1'||n.status==='r2')){const here=Object.values(n['r'+r]||{}).flat().filter(x=>!(x in (n.left||{}))).sort((a,b)=>name(a).localeCompare(name(b),'fr')),lf=Object.keys(n.left||{});
     h+=`<details class="panel" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Un joueur doit partir</summary><p class="note">Ses matchs restants comptent comme des défaites 21-0 pour lui seulement. Son partenaire n'est pas touché. Les 3 autres continuent en rotation, sans pointage. Il est classé dernier de son terrain et descend. En ronde 2, un administrateur peut combler sa place avec un joueur de la liste d'attente ou un remplaçant sur place; les matchs de ce terrain comptent alors normalement.</p>
     <div class="row" style="margin:6px 0"><select id="leftSel" aria-label="Joueur qui part"><option value="">Choisis le joueur</option>${here.map(x=>`<option value="${esc(x)}">${esc(name(x))}</option>`).join('')}</select><button class="warn" data-act="left" data-n="${esc(n.id)}" data-r="${r}">Confirmer son départ</button></div>
@@ -1066,13 +1074,13 @@ function vPresences(){
     }
   }
   if(st==='present')h+=calButton(n.id);
-  if(st==='remplacant')h+=`<p style="margin:10px 0 0"><b>Tu es en réserve.</b> Si une place se libère pour toi, tu recevras une notification.</p>`;
+  if(st==='remplacant'&&!S.rsvp[n.id+'__'+mine]?.offer_ts)h+=`<p style="margin:10px 0 0"><b>Tu es en réserve.</b> Si un administrateur t'offre une place, tu recevras une notification et tu devras confirmer que tu es encore disponible.</p>`;
   h+=`</div>`+remindPanel();
   if(L.miss&&S.admin)h+=`<p class="pill live" style="margin:14px 0 0">Il manque ${L.miss} joueur(s) pour compléter le terrain ${L.play/4+1}</p>`;
   h+=`<h2>${L.P.length} confirmés</h2><ol class="list">${L.P.map((x,i)=>`<li><span>${i+1}. ${esc(name(x.player))}${S.admin&&x.sub_confirmed?' <small class="note">(remplaçant)</small>':''}</span><span class="pill">${L.inn.has(x.player)?'Joue':'En attente'}</span></li>`).join('')}</ol>`;
   if(S.admin){
     if(L.blocked.length)h+=`<p class="note">Non placés (liste discrète) : ${L.blocked.map(x=>esc(name(x))).join(', ')}</p>`;
-    if(L.Rm.length)h+=`<h2>${L.Rm.length} remplaçant(s) disponible(s)</h2><p class="note">Visible seulement par les administrateurs. ${!call?`Période des administrateurs jusqu'à ${esc(fmtHeure(cl))} : confirmez les remplaçants de votre choix. Ensuite, les places libres sont offertes automatiquement.`:''}</p><ol class="list">${L.Rm.map((x,i)=>`<li><span>${i+1}. ${esc(name(x.player))}</span><button class="go" data-act="confSub" data-n="${esc(n.id)}" data-p="${esc(x.player)}">Confirmer sa place</button></li>`).join('')}</ol>`;
+    if(L.Rm.length)h+=`<h2>${L.Rm.length} remplaçant(s) disponible(s)</h2><p class="note">Visible seulement par les administrateurs. ${!call?`Période des administrateurs jusqu'à ${esc(fmtHeure(cl))}. Ensuite, les places libres sont offertes automatiquement.`:''} ${OFFER_NOTE}</p><ol class="list">${L.Rm.map(x=>subRow(n.id,x.player)).join('')}</ol>`;
   }
   if(ab.length)h+=`<h2>${ab.length} absent(s)</h2><p>${ab.map(x=>esc(name(x.player))).join(', ')}</p>`;
   if(S.admin&&none.length)h+=`<h2>${none.length} sans réponse${closed?' (considérés absents)':''}</h2><p>${none.map(([,p])=>esc(p.name)).join(', ')}</p>`;
@@ -1100,7 +1108,7 @@ Des rappels sont envoyés à ceux qui n'ont pas répondu : le jeudi à la fin de
 Annuler après le mercredi 22 h reste possible, mais compte comme une annulation tardive (voir Absences).
 
 ## Les remplaçants
-Du mercredi 22 h au jeudi 15 h, les administrateurs placent d'abord les remplaçants de leur choix. À 15 h, les places libres sont offertes automatiquement aux remplaçants et aux joueurs qui n'avaient pas répondu : le premier qui confirme joue.
+Du mercredi 22 h au jeudi 15 h, les administrateurs offrent d'abord la place aux remplaçants de leur choix. Le remplaçant reçoit une notification et doit confirmer qu'il est encore disponible; sa place est comblée seulement quand il a confirmé. À 15 h, les places libres sont offertes automatiquement aux remplaçants et aux joueurs qui n'avaient pas répondu : le premier qui confirme joue.
 Un remplaçant qui a déjà joué commence un terrain plus bas que son dernier terrain. S'il n'a jamais joué, l'application le place selon sa cote et un administrateur ajuste au besoin. Les résultats d'un remplaçant comptent entièrement.
 Un nouveau joueur commence selon l'évaluation d'un administrateur. Après au moins 2 soirées comme remplaçant, un administrateur peut lui offrir le statut de régulier s'il y a moins de 32 réguliers.
 
@@ -1302,7 +1310,7 @@ function render(){
    $('sub').textContent=!code||!S.ready?'8 terrains, montée et descente, cote Elo':live?`Soirée en cours : ${fmtDate(live.id)}`:nx?`Prochaine soirée : ${fmtDate(nx.id)}`:last?`Dernière soirée : ${fmtDate(last.id)}`:'8 terrains, montée et descente, cote Elo'}
   if(!code){$('app').innerHTML=vLogin();return}
   if(!S.ready){$('app').innerHTML='<p class="note">Chargement de la ligue…</p>';return}
-  $('app').innerHTML=banner()+{soiree:vSoiree,presences:vPresences,classement:vClassement,fiche:vFiche,ligue:vLigue,admin:vAdmin}[view]();
+  $('app').innerHTML=banner()+offerCard()+{soiree:vSoiree,presences:vPresences,classement:vClassement,fiche:vFiche,ligue:vLigue,admin:vAdmin}[view]();
   for(const id in keep){const e=$(id);if(e&&e.defaultValue===keep[id][1])e.value=keep[id][0]}
   for(const id in keepSel){const e=$(id);if(e&&[...e.options].some(o=>o.value===keepSel[id]))e.value=keepSel[id]}
   if(openD.size)for(const e of document.querySelectorAll('#app details>summary'))if(openD.has(e.textContent))e.parentElement.open=true;
@@ -1407,6 +1415,16 @@ document.addEventListener('click',async e=>{
   if(a==='fiche'){ficheId=b.dataset.p;location.hash='#fiche';return}
   if(a==='prono'){const v=k=>$('pr-'+k).value||null;await act('set_prono',{p_night:b.dataset.n,p_player:b.dataset.p,p_ja:v('ja'),p_lb:v('lb'),p_mr:v('mr')},'Pronostics enregistrés');return}
   if(a==='copyRecap'){const t=messengerRecap(b.dataset.n);try{await navigator.clipboard.writeText(t);toast('Résumé copié, colle-le dans Messenger')}catch(x){remindMsg=t;toast('Copie impossible ici: le texte est dans Admin > Rappels')}return}
+  if(a==='offerSub'){const p=b.dataset.p;if(!await ask(`Offrir la place à ${name(p)}? Il recevra une notification et devra confirmer qu'il est encore disponible.`,'Offrir la place'))return;
+    if(busy)return;busy=true;let r=null;try{r=await rpc('offer_sub',{p_code:code,p_night:b.dataset.n,p_player:p})}catch(e){toast(e.message)}finally{busy=false}
+    if(r!==null){toast(r?`Offre envoyée à ${name(p)}`:`Offre enregistrée. ${name(p)} n'a pas activé les rappels : avise-le par Messenger pour qu'il confirme dans l'application.`);await load()}return}
+  if(a==='withdrawOffer'){const p=b.dataset.p;if(!await ask(`Retirer l'offre faite à ${name(p)}? Il redevient remplaçant disponible et sera avisé.`))return;
+    await act('withdraw_offer',{p_night:b.dataset.n,p_player:p},'Offre retirée');return}
+  if(a==='answerOfferAdm'){const p=b.dataset.p;if(!await ask(`${name(p)} t'a confirmé en personne qu'il est disponible? Sa place sera confirmée.`,'Confirmer sa place'))return;
+    await act('answer_offer',{p_night:b.dataset.n,p_player:p,p_yes:true},'Place confirmée');return}
+  if(a==='offerYes'||a==='offerNo'){const me=ls.get('pbme'),y=a==='offerYes';if(!me)return;
+    if(!y&&!await ask('Tu ne peux plus jouer? La place sera offerte à quelqu\'un d\'autre.','Je ne peux plus'))return;
+    await act('answer_offer',{p_night:b.dataset.n,p_player:me,p_yes:y},y?'Merci! Ta place est confirmée.':'C\'est noté, merci de nous avoir avisés.');return}
   if(a==='confSub'){const p=b.dataset.p;if(!await ask(`Confirmer la place de ${name(p)}? Une notification lui sera envoyée.`))return;
     if(busy)return;busy=true;let ok=false;try{await rpc('confirm_sub',{p_code:code,p_night:b.dataset.n,p_player:p});ok=true}catch(e){toast(e.message)}finally{busy=false}
     if(ok){const sent=await callReminders('remplacant',p);toast(sent?`Place confirmée, ${name(p)} a été avisé(e)`:`Place confirmée. ${name(p)} n'a pas activé les rappels : avise-le par Messenger.`);await load()}}
