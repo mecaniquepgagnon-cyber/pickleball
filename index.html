@@ -72,6 +72,8 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .big{font-family:"Barlow Condensed";font-size:22px}
 .plus{color:var(--up)}.minus{color:var(--down)}
 .panel.banner{border:2px solid var(--ball)}
+.toss{margin:4px 0 8px;font-size:.92em;line-height:1.4;opacity:.92}
+.tm .nm .dice{display:inline-block;width:auto;margin-top:6px;padding:3px 10px;border-radius:999px;background:var(--ball);color:#0b1020;font:700 13px/1.2 system-ui,sans-serif;letter-spacing:0;text-transform:none;font-style:normal}
 .steps{margin:8px 0 12px;padding-left:1.4em}.steps li{margin:6px 0;line-height:1.45}
 .panel{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;background:var(--card)}
 .panel h2{margin:0 0 10px;font-size:26px}
@@ -359,6 +361,10 @@ async function load(){
     S.players=Object.fromEntries(st.players.map(p=>[p.id,p]));
     S.nights=Object.fromEntries(st.nights.map(n=>[n.id,n]));
     S.rsvp=Object.fromEntries(st.rsvp.map(r=>[r.night+'__'+r.player,r]));
+    S.autoOffer=!!st.auto_offer; S.notifyShort=st.notify_short||[];
+    // Les joueurs ne reçoivent pas la liste des remplaçants : on va chercher seulement la réponse du nom choisi.
+    const me=ls.get('pbme');
+    if(!S.admin&&me&&!oldApi){try{for(const r of (await rpc('my_rsvp',{p_code:code,p_player:me}))||[])S.rsvp[r.night+'__'+r.player]=r}catch(x){}}
     S.scores=Object.fromEntries(st.scores.map(s=>[s.id,s]));
     S.pronos=Object.fromEntries((st.pronos||[]).map(x=>[x.night+'__'+x.player,x])); S.ver++;
     S.ready=1; render(); seasonalOnce();
@@ -689,6 +695,9 @@ function trophyText(nid){const t=deep().tro[nid];return t?t.map(x=>`${x.name.rep
 // ---------- Soirées ----------
 const nightsSorted=()=>Object.values(S.nights).sort((a,b)=>b.id.localeCompare(a.id));
 const pairs=p=>[[[p[0],p[3]],[p[1],p[2]]],[[p[0],p[2]],[p[1],p[3]]],[[p[0],p[1]],[p[2],p[3]]]];
+// Tirage au sort (règlement 5.A.1) : l'équipe qui a le premier choix. Calculé à partir du match et des joueurs,
+// donc identique sur tous les téléphones, sans rien enregistrer.
+function tossWinner(k,a,b){let h=2166136261;for(const ch of k+'|'+a.join(',')+'|'+b.join(',')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return (h>>>7)%2?b:a}
 const skey=(n,r,c,m)=>`${n}__r${r}__c${c}__m${m}`;
 // Position de départ de la soirée (ordre des terrains de la ronde 1) : sert à départager les égalités.
 function startPos(nid){const n=S.nights[nid],o={};for(const [c,ids] of Object.entries(n?.r1||{}))ids.forEach((x,i)=>{o[x]=(Number(c)-1)*4+i});return o}
@@ -713,15 +722,17 @@ const saveNight=(n,ok)=>act('admin_save_night',{p_night:n},ok);
 // ---------- Échelle par rangs (règles adoptées par les administrateurs) ----------
 // Chaque régulier a un rang. Au début de chaque saison, l'échelle est refaite selon la cote.
 // Après chaque soirée : les joueurs qui ont joué reprennent leurs places dans l'ordre de fin de soirée
-// (après la ronde 2, le 1er de chaque terrain monte et le 4e descend); un régulier absent recule d'une place,
-// et d'une place de plus s'il a annulé après la fermeture (mercredi 22 h) sans être remplacé.
+// (après la ronde 2, le 1er de chaque terrain monte et le 4e descend).
+// Absence : à partir du 1er décembre 2026, toute absence fait reculer de 4 places (un filet), toujours la même pénalité.
+// Avant cette date : 1 place, et 1 de plus pour une annulation tardive sans remplaçant.
 // Les remplaçants n'ont pas de rang : ils sont insérés le soir où ils jouent.
+const PEN4_FROM='2026-12-01', PEN_ABS=4;
 const isReg=x=>{const p=S.players[x];return !!p&&p.active!==false&&!p.sub_only};
 // Date où un joueur entre dans l'échelle : le jour où il est devenu (ou redevenu) régulier, sinon le jour de son ajout.
 const dayOf=v=>{const d=new Date(v);return isNaN(d)?'':new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)};
 const joinDate=x=>{const p=S.players[x];if(!p)return '9999';const c=p.created?dayOf(p.created):'';return p.reg_since&&String(p.reg_since).slice(0,10)>c?String(p.reg_since).slice(0,10):c};
-const deadlineMs=nid=>{const [y,m,d]=nid.split('-').map(Number);return torontoMs(y,m,d-1,22)};
-const callMs=nid=>{const [y,m,d]=nid.split('-').map(Number);return torontoMs(y,m,d,15)};
+const deadlineMs=nid=>{const [y,m,d]=nid.split('-').map(Number);return torontoMs(y,m,d-1,12)};
+const callMs=nid=>{const [y,m,d]=nid.split('-').map(Number);return torontoMs(y,m,d,12)};
 // Heure de Montréal convertie en millisecondes (tient compte de l'heure d'été).
 function torontoMs(y,m,d,h){const guess=Date.UTC(y,m-1,d,h);const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Toronto',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'}).formatToParts(new Date(guess)),g=k=>Number(f.find(q=>q.type===k).value);const loc=Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24);return guess-(loc-guess)}
 const saisonOf=nid=>(SAISONS.find(x=>nid>=x.from&&nid<=x.to)||{}).k||'';
@@ -759,7 +770,7 @@ function ladder(){
     const next=nightFinalOrder(n).filter(x=>isReg(x)&&L.includes(x));
     const slots=L.map((x,i)=>played.has(x)?i:-1).filter(i=>i>=0); slots.forEach((q,i)=>{if(next[i]!==undefined)L[q]=next[i]});
     const late=lateCancels(n.id), pen={};
-    for(const x of L)if(!played.has(x)&&!waited.has(x)&&jd[x]<n.id){pen[x]=1+(late[x]==='non remplacé'?1:0);why[x]=n.id}
+    for(const x of L)if(!played.has(x)&&!waited.has(x)&&jd[x]<n.id){pen[x]=n.id>=PEN4_FROM?PEN_ABS:1+(late[x]==='non remplacé'?1:0);why[x]=n.id}
     for(let i=L.length-1;i>=0;i--){const x=L[i];if(!pen[x])continue;const to=Math.min(L.length-1,i+pen[x]);L.splice(i,1);L.splice(to,0,x)}
   }
   // Joueurs ajoutés depuis la dernière soirée : placés selon leur cote.
@@ -909,7 +920,7 @@ function buildRemind(){
   const n=presNight(); if(!n){toast('Aucune soirée en inscription');return ''}
   const L=lineup(n.id), miss=Object.entries(S.players).filter(([id,p])=>p.active!==false&&!p.sub_only&&!S.rsvp[n.id+'__'+id]).map(([,p])=>p.name).sort((a,b)=>a.localeCompare(b,'fr'));
   const url=location.origin+location.pathname;
-  return `Pickleball ${fmtDate(n.id)} : indique si tu seras présent, absent ou disponible pour remplacer ici ${url} (code de ligue : ${S.league}). Réponds avant mercredi 22 h.\nDéjà ${L.P.length} confirmés.${miss.length?`\nPas encore de réponse : ${miss.join(', ')}.`:''}`;
+  return `Pickleball ${fmtDate(n.id)} : indique si tu seras présent, absent ou disponible pour remplacer ici ${url} (code de ligue : ${S.league}). Réponds avant mercredi midi.\nDéjà ${L.P.length} confirmés.${miss.length?`\nPas encore de réponse : ${miss.join(', ')}.`:''}`;
 }
 
 // ---------- Calendrier des fêtes et animations ----------
@@ -1026,9 +1037,10 @@ function vSoiree(){
       if(scoreRows().gone.has(k)){const f=scoreRows().forf.find(q=>q.key===k);h+=`<div class="mt"><div class="lab">Match ${m} · ne compte pas</div><p class="note" style="margin:6px 0">${esc(name(f.who))} est parti : défaite 21-0 pour lui seulement. Les 3 autres jouent en rotation, sans pointage.</p></div>`;return}
       const s=S.scores[k],ok=s&&valid(s.sa,s.sb),edit=n.status==='r'+r||S.admin,open=edit&&(!ok||drafts[k]?.open);
       const d=drafts[k]||{sa:ok?s.sa:'',sb:ok?s.sb:''};
-      const team=(ids,f,pts,cls)=>`<div class="tm${cls}"><div class="nm">${ids.map(x=>`<span>${esc(name(x))}</span>`).join('')}</div>${open?`<input id="${f}-${k}" data-k="${k}" data-f="${f}" inputmode="numeric" maxlength="2" value="${esc(d[f]??'')}" aria-label="Points de ${esc(ids.map(name).join(' et '))}">`:`<span class="pts">${pts}</span>`}</div>`;
+      const team=(ids,f,pts,cls)=>`<div class="tm${cls}"><div class="nm">${ids.map(x=>`<span>${esc(name(x))}</span>`).join('')}${tw&&tw===ids?'<span class="dice">🎲 Premier choix</span>':''}</div>${open?`<input id="${f}-${k}" data-k="${k}" data-f="${f}" inputmode="numeric" maxlength="2" value="${esc(d[f]??'')}" aria-label="Points de ${esc(ids.map(name).join(' et '))}">`:`<span class="pts">${pts}</span>`}</div>`;
       const wa=ok&&!open?(s.sa>s.sb?' win':' lose'):'', wb=ok&&!open?(s.sb>s.sa?' win':' lose'):'';
-      h+=`<div class="mt"><div class="lab">Match ${m}${ok&&!open?' · terminé':''}${S.admin&&ok&&s.by_player?` <small class="note">entré par ${esc(name(s.by_player))}</small>`:''}</div>${team(a,'sa',ok?s.sa:'',wa)}<div class="vs2">contre</div>${team(b,'sb',ok?s.sb:'',wb)}`;
+      const tw=!ok?tossWinner(k,a,b):null;
+      h+=`<div class="mt"><div class="lab">Match ${m}${ok&&!open?' · terminé':''}${S.admin&&ok&&s.by_player?` <small class="note">entré par ${esc(name(s.by_player))}</small>`:''}</div>${tw?`<p class="toss">🎲 <b>${esc(tw.map(name).join(' et '))}</b> choisissent en premier : côté (rideau ou mur), servir ou recevoir. Ils peuvent céder ce choix.</p>`:''}${team(a,'sa',ok?s.sa:'',wa)}<div class="vs2">contre</div>${team(b,'sb',ok?s.sb:'',wb)}`;
       if(open)h+=`<div class="act"><button class="go" data-act="sv" data-c="${esc(c)}" data-m="${m}" data-r="${r}">Enregistrer le pointage</button></div>`;
       else if(ok&&edit)h+=`<div class="act"><button data-act="ed" data-k="${k}">Corriger</button></div>`;
       h+='</div>'});
@@ -1090,16 +1102,16 @@ function vPresences(){
   const ab=answers(n.id,'absent'), none=act.filter(([id,p])=>!p.sub_only&&!S.rsvp[n.id+'__'+id]);
   let h=`<h2 style="font-size:32px;margin:0 0 6px">${esc(fmtDate(n.id))}</h2><div class="panel">`+whoBar();
   const so=mine&&S.players[mine]?.sub_only;
-  h+=closed?`<p class="pill" style="margin:0 0 10px">Présences fermées depuis mercredi 22 h</p>`:`<p class="note" style="margin:0 0 10px">Réponds avant <b>mercredi 22 h</b>. Sans réponse à ce moment-là, tu es considéré absent.</p>`;
+  h+=closed?`<p class="pill" style="margin:0 0 10px">Présences fermées depuis mercredi midi</p>`:`<p class="note" style="margin:0 0 10px">Réponds avant <b>mercredi midi</b>. Sans réponse à ce moment-là, tu es considéré absent.</p>`;
   if(mine&&S.players[mine]){
     if(!closed){
-      if(so)h+=`<p style="margin:0 0 10px"><b>Tu es inscrit comme remplaçant.</b> Indique si tu es disponible : les administrateurs placent d'abord les remplaçants de leur choix, puis les places libres sont offertes le jeudi à 15 h.</p>`;
+      if(so)h+=`<p style="margin:0 0 10px"><b>Tu es inscrit comme remplaçant.</b> Indique si tu es disponible : si une place se libère, un administrateur peut te l'offrir${S.autoOffer?', puis les places libres sont offertes à tous le jeudi midi':''}.</p>`;
       h+=`<div class="row">${PRES.filter(([k])=>!(so&&k==='present')).map(([k,l])=>`<button data-act="pres" data-s="${k}" data-p="${esc(mine)}" class="${st===k?'go':''}">${st===k?'✓ ':''}${l}</button>`).join('')}</div>${st?`<p style="margin:10px 0 0"><button data-act="pres" data-s="" data-p="${esc(mine)}">Effacer ma réponse</button></p>`:''}`;
     }else{
       h+=`<p style="margin:0 0 10px">Ta réponse : <b>${st?presLabel(st):'Sans réponse (considéré absent)'}</b></p>`;
       if(st==='present')h+=`<button class="warn" data-act="late" data-p="${esc(mine)}">Je dois annuler</button>`;
-      else if(call&&open>0&&st!=='absent')h+=`<p class="pill live" style="margin:0 0 10px">${open} place${open>1?'s':''} libre${open>1?'s':''} ce soir!</p><div class="row"><button class="go" data-act="claim" data-p="${esc(mine)}">Je prends la place</button></div><p class="note">Le premier qui confirme joue.</p>`;
-      else if(!call)h+=`<p class="note">S'il reste des places libres, elles seront offertes ${esc(fmtHeure(cl))}, au premier qui confirme.</p>`;
+      else if(S.autoOffer&&call&&open>0&&st!=='absent')h+=`<p class="pill live" style="margin:0 0 10px">${open} place${open>1?'s':''} libre${open>1?'s':''} ce soir!</p><div class="row"><button class="go" data-act="claim" data-p="${esc(mine)}">Je prends la place</button></div><p class="note">Le premier qui confirme joue.</p>`;
+      else if(S.autoOffer&&!call)h+=`<p class="note">S'il reste des places libres, elles seront offertes ${esc(fmtHeure(cl))}, au premier qui confirme.</p>`;
     }
   }
   if(st==='present')h+=calButton(n.id);
@@ -1109,7 +1121,7 @@ function vPresences(){
   h+=`<h2>${L.P.length} confirmés</h2><ol class="list">${L.P.map((x,i)=>`<li><span>${i+1}. ${esc(name(x.player))}${S.admin&&x.sub_confirmed?' <small class="note">(remplaçant)</small>':''}</span><span class="pill">${L.inn.has(x.player)?'Joue':'En attente'}</span></li>`).join('')}</ol>`;
   if(S.admin){
     if(L.blocked.length)h+=`<p class="note">Non placés (liste discrète) : ${L.blocked.map(x=>esc(name(x))).join(', ')}</p>`;
-    if(L.Rm.length)h+=`<h2>${L.Rm.length} remplaçant(s) disponible(s)</h2><p class="note">Visible seulement par les administrateurs. ${!call?`Période des administrateurs jusqu'à ${esc(fmtHeure(cl))}. Ensuite, les places libres sont offertes automatiquement.`:''} ${OFFER_NOTE}</p><ol class="list">${L.Rm.map(x=>subRow(n.id,x.player)).join('')}</ol>`;
+    if(L.Rm.length)h+=`<h2>${L.Rm.length} remplaçant(s) disponible(s)</h2><p class="note">Visible seulement par les administrateurs. ${!call?`Période des administrateurs jusqu'à ${esc(fmtHeure(cl))}.${S.autoOffer?' Ensuite, les places libres sont offertes automatiquement.':''}`:''} ${OFFER_NOTE}</p><ol class="list">${L.Rm.map(x=>subRow(n.id,x.player)).join('')}</ol>`;
   }
   if(ab.length)h+=`<h2>${ab.length} absent(s)</h2><p>${ab.map(x=>esc(name(x.player))).join(', ')}</p>`;
   if(S.admin&&none.length)h+=`<h2>${none.length} sans réponse${closed?' (considérés absents)':''}</h2><p>${none.map(([,p])=>esc(p.name)).join(', ')}</p>`;
@@ -1132,12 +1144,13 @@ const RULES_DEFAUT=`## Les soirées
 La ligue joue le jeudi soir, de 19 h 15 à 20 h 45, au Centre sportif du collège Laval, en double, sur un maximum de 8 terrains. Les soirées sont créées automatiquement pendant la saison.
 
 ## Confirmer sa présence
-Dans l'onglet Présences, choisis « Je serai là », « Disponible pour remplacer » ou « Je serai absent(e) », avant le mercredi 22 h. Sans réponse à ce moment-là, tu es considéré absent.
-Des rappels sont envoyés à ceux qui n'ont pas répondu : le jeudi à la fin des parties, le dimanche à 16 h, le mardi à 9 h et le mercredi à 18 h (dernier appel).
-Annuler après le mercredi 22 h reste possible, mais compte comme une annulation tardive (voir Absences).
+Dans l'onglet Présences, choisis « Je serai là », « Disponible pour remplacer » ou « Je serai absent(e) », avant le mercredi midi. Sans réponse à ce moment-là, tu es considéré absent.
+Des rappels sont envoyés à ceux qui n'ont pas répondu : le jeudi à la fin des parties, le dimanche à 16 h, le mardi à 9 h et le mercredi à 9 h (dernier appel).
+Annuler après le mercredi midi reste possible (bouton « Je dois annuler »), mais avertis aussi un administrateur.
 
 ## Les remplaçants
-Du mercredi 22 h au jeudi 15 h, les administrateurs offrent d'abord la place aux remplaçants de leur choix. Le remplaçant reçoit une notification et doit confirmer qu'il est encore disponible; sa place est comblée seulement quand il a confirmé. À 15 h, les places libres sont offertes automatiquement aux remplaçants et aux joueurs qui n'avaient pas répondu : le premier qui confirme joue.
+Jusqu'au jeudi midi, les administrateurs offrent les places libres aux remplaçants de leur choix. Le remplaçant reçoit une notification et doit confirmer qu'il est encore disponible; sa place est comblée seulement quand il a confirmé.
+Chaque remplaçant voit seulement sa propre réponse : la liste des remplaçants est réservée aux administrateurs.
 Un remplaçant qui a déjà joué commence un terrain plus bas que son dernier terrain. S'il n'a jamais joué, l'application le place selon sa cote et un administrateur ajuste au besoin. Les résultats d'un remplaçant comptent entièrement.
 Un nouveau joueur commence selon l'évaluation d'un administrateur. Après au moins 2 soirées comme remplaçant, un administrateur peut lui offrir le statut de régulier s'il y a moins de 32 réguliers.
 
@@ -1147,13 +1160,13 @@ Après chaque soirée, on reprend l'ordre de fin de soirée : le 1er de chaque t
 Au début de chaque saison, l'échelle est refaite selon la cote.
 
 ## Absences
-Un absent recule d'une place par soirée manquée. La même règle s'applique à toutes les absences, prévenues ou non.
-Une annulation après le mercredi 22 h fait reculer d'une place de plus si aucun remplaçant ne prend la place.
+Un absent recule de 4 places dans l'échelle (un filet) par soirée manquée. C'est toujours la même pénalité : absence annoncée, pas de réponse ou annulation de dernière minute, avec ou sans remplaçant.
 
 ## Une ronde
 Chaque terrain réunit 4 joueurs qui jouent 3 matchs, en changeant de partenaire à chaque match. Le premier à 21 gagne, sans obligation d'écart de 2. N'importe quel joueur peut entrer le pointage.
 Le classement du terrain se fait par victoires, puis par différentiel de points, puis par la position au début de la soirée.
 Après la ronde 1, le 1er de chaque terrain monte d'un terrain et le 4e descend.
+Avant chaque match, l'application tire au sort l'équipe qui a le premier choix (règlement 5.A.1) : le côté (rideau ou mur), servir ou recevoir. Elle peut aussi céder son choix; l'autre équipe prend le choix restant.
 
 ## Un joueur doit partir
 Ses matchs restants comptent comme des défaites 21-0 pour lui seulement; son partenaire n'est pas touché. Les 3 autres continuent en rotation, sans pointage. Il est classé dernier de son terrain et descend. En ronde 2, un administrateur peut combler sa place avec un joueur de la liste d'attente ou un remplaçant sur place; les matchs de ce terrain comptent alors normalement.
@@ -1268,15 +1281,24 @@ function vAdmin(){
   <div class="panel"><h2>Charger le classement initial</h2><textarea id="bulk" placeholder="Un nom par ligne, du 1er au dernier"></textarea><p class="note">Un nom par ligne, du 1er au dernier : les cotes de départ vont de ${SEED_TOP} à ${SEED_BOT}. Format avancé accepté : « Nom ; cote » ou « Nom ; cote ; R » pour un remplaçant seulement. Un nom déjà présent voit sa cote de départ remplacée.</p><button class="go" data-act="bulk">Charger</button></div>
   <div class="panel"><h2>Joueurs (${ps.length})</h2><table class="stack"><thead><tr><th>Nom</th><th class="r">Départ</th><th class="r">Ajust.</th><th class="r">Cote</th><th>Actif</th><th>Rempl.</th><th>Admin</th><th>Non placé</th><th></th></tr></thead><tbody>${ps.map(([id,p])=>`<tr><td><input data-pf="name" data-id="${esc(id)}" value="${esc(p.name)}" aria-label="Nom"></td><td class="r"><input data-pf="seed" data-id="${esc(id)}" value="${esc(p.seed)}" inputmode="numeric" style="width:80px" aria-label="Cote de départ"></td><td class="r"><input data-pf="adj" data-id="${esc(id)}" value="${esc(p.adj||0)}" inputmode="numeric" style="width:70px" aria-label="Ajustement"></td><td class="r big">${Math.round(R[id])}</td><td><input type="checkbox" data-pf="active" data-id="${esc(id)}"${p.active!==false?' checked':''} aria-label="Actif" style="min-height:24px;width:24px"></td><td><input type="checkbox" data-so="${esc(id)}"${p.sub_only?' checked':''} aria-label="Remplaçant seulement" style="min-height:24px;width:24px">${p.sub_only&&canOffer(id)?`<button data-act="offerReg" data-id="${esc(id)}" style="font-size:13px">Offrir régulier</button>`:''}</td><td><input type="checkbox" data-adm="${esc(id)}"${p.is_admin?' checked':''} aria-label="Administrateur" style="min-height:24px;width:24px"></td><td><input type="checkbox" data-blk="${esc(id)}"${p.blocked?' checked':''} aria-label="Non placé (liste discrète)" style="min-height:24px;width:24px"></td><td><button class="warn" data-act="delP" data-id="${esc(id)}">Retirer</button></td></tr>`).join('')}</tbody></table><p class="note"><b>Admin</b> : reçoit le rappel des administrateurs du jeudi 9 h. <b>Non placé</b> (liste discrète, visible seulement par les administrateurs) : le joueur peut répondre, mais il reste en attente et n'est jamais placé ni avisé pour un remplacement. <b>Offrir régulier</b> : apparaît pour un remplaçant qui a joué au moins 2 soirées, s'il y a moins de 32 réguliers actifs.</p></div>`;
   if(tab==='messages')return h+comPanel()+`
-  <div class="panel"><h2>Rappels</h2><p>${S.push.length} joueur(s) ont activé les rappels sur leur téléphone${S.push.length?': '+S.push.map(id=>esc(name(id))).join(', '):''}.</p><p class="note">Envoi automatique, seulement à ceux qui n'ont pas répondu : jeudi à la fin des parties (pour la semaine suivante), dimanche 16 h, mardi 9 h et mercredi 18 h (dernier appel). À 22 h mercredi, les présences ferment et les non-répondants sont avisés qu'ils sont considérés absents. Jeudi 9 h, rappel aux administrateurs. Jeudi 15 h, les places libres sont offertes aux remplaçants et aux non-répondants.</p>
+  <div class="panel"><h2>Rappels</h2><p>${S.push.length} joueur(s) ont activé les rappels sur leur téléphone${S.push.length?': '+S.push.map(id=>esc(name(id))).join(', '):''}.</p><p class="note">Envoi automatique, seulement à ceux qui n'ont pas répondu : jeudi à la fin des parties (pour la semaine suivante), dimanche 16 h, mardi 9 h et mercredi 9 h (dernier appel). Mercredi midi, les présences ferment et les non-répondants sont avisés qu'ils sont considérés absents. Jeudi 9 h, rappel aux administrateurs. ${S.autoOffer?'Jeudi midi, les places libres sont offertes aux remplaçants et aux non-répondants.':'Les places libres sont offertes par les administrateurs (offre automatique éteinte, voir Outils).'}</p>
   <div class="row"><button class="go" data-act="remindMsg">Préparer le message Messenger</button><button data-act="remindNow">Envoyer le rappel maintenant</button><button data-act="remindTest">M'envoyer un test</button></div>
   ${remindMsg?`<textarea id="remindTxt" style="margin-top:10px">${esc(remindMsg)}</textarea><button data-act="remindCopy">Copier</button>`:''}</div>
 `;
   if(tab==='paiements')return h+payPanel();
-  return h+`<div class="panel"><h2>Exporter les données</h2><p class="note">Un fichier Excel avec tous les joueurs, soirées, pointages, présences, cotes soirée par soirée, trophées, commentaires, calendrier, inscriptions et paiements. Un onglet par sujet.</p><button class="go" data-act="exportXlsx">Télécharger le fichier Excel</button></div>`+usagePanel()+`  <div class="panel"><h2>Code de ligue</h2><div class="row"><input id="leagueSet" value="${esc(S.league)}" autocomplete="off" style="width:180px" aria-label="Code de ligue"><button class="go" data-act="saveLeague">Changer</button></div><p class="note">C'est le code à donner aux joueurs. Ton code administrateur reste secret; il se change dans Supabase.</p></div>
+  return h+subsPanel()+`<div class="panel"><h2>Exporter les données</h2><p class="note">Un fichier Excel avec tous les joueurs, soirées, pointages, présences, cotes soirée par soirée, trophées, commentaires, calendrier, inscriptions et paiements. Un onglet par sujet.</p><button class="go" data-act="exportXlsx">Télécharger le fichier Excel</button></div>`+usagePanel()+`  <div class="panel"><h2>Code de ligue</h2><div class="row"><input id="leagueSet" value="${esc(S.league)}" autocomplete="off" style="width:180px" aria-label="Code de ligue"><button class="go" data-act="saveLeague">Changer</button></div><p class="note">C'est le code à donner aux joueurs. Ton code administrateur reste secret; il se change dans Supabase.</p></div>
 `;
 }
 let adminTab=ls.get('pbatab')||'soirees';
+// Interrupteur d'offre automatique et avis de manque de joueurs (décisions de novembre 2026).
+function subsPanel(){
+  const adm=Object.entries(S.players).filter(([,p])=>p.active!==false&&p.is_admin).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
+  return `<div class="panel"><h2>Remplaçants et avis</h2>
+  <p><b>Offre automatique des places libres : ${S.autoOffer?'allumée':'éteinte'}</b></p>
+  <p class="note">${S.autoOffer?'Le jeudi à midi, les places encore libres sont offertes à tous les remplaçants et aux joueurs sans réponse : le premier qui confirme joue.':'Seuls les administrateurs offrent les places libres. Les joueurs ne peuvent pas prendre une place eux-mêmes.'}</p>
+  <div class="row" style="margin-bottom:14px"><button data-act="autoOffer">${S.autoOffer?'Éteindre':'Allumer'} l'offre automatique</button></div>
+  <p><b>Avis quand il manque des joueurs</b></p><p class="note">À la fermeture des présences (mercredi midi) s'il manque des joueurs, puis à chaque changement jusqu'au début de la soirée. Chaque administrateur choisit pour lui-même.</p>
+  ${adm.length?`<ul class="list">${adm.map(([id,p])=>{const on=(S.notifyShort||[]).includes(id);return `<li><span>${esc(p.name)}${S.push.includes(id)?'':' <small class="note">(rappels pas activés sur son téléphone)</small>'}</span><button class="${on?'go':''}" data-act="notifyShort" data-p="${esc(id)}" data-on="${on?0:1}">${on?'✓ Activé':'Activer'}</button></li>`}).join('')}</ul>`:'<p class="note">Aucun administrateur n\'est coché dans l\'onglet Joueurs.</p>'}</div>`}
 const nightsPlayed=x=>Object.values(S.nights).filter(n=>n.status==='fini'&&[...Object.values(n.r1||{}).flat(),...Object.values(n.r2||{}).flat()].includes(x)).length;
 const regCount=()=>Object.keys(S.players).filter(isReg).length;
 const canOffer=x=>nightsPlayed(x)>=2&&regCount()<32;
@@ -1351,7 +1373,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.p
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&t.dataset.f){drafts[t.dataset.k]={...(drafts[t.dataset.k]||{}),[t.dataset.f]:t.value,open:true}}});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='nightSel'){curNight=t.value;nightManual=true;curRound=null;swapMode=false;render()}
-  if(t.id==='meSel'||t.id==='bnMe'){ls.set('pbme',t.value||null);render()}
+  if(t.id==='meSel'||t.id==='bnMe'){ls.set('pbme',t.value||null);render();if(!S.admin)load()}
   if(t.id==='ficheSel'){ficheId=t.value||null;render()}
   if(t.id==='saisonSel'){saisonSel=t.value;ls.set('pbsaison',t.value);render()}
   if(t.id==='inSel'){inPick=t.value;swapSel=null;render()}
@@ -1415,6 +1437,9 @@ document.addEventListener('click',async e=>{
   if(a==='feeSave'){const k=paySeason||seasonNow(),num=id=>{const v=$(id).value.trim().replace(',','.');return v===''?null:Number(v)};const r=num('feeReg'),sb=num('feeSub');
     if((r!=null&&!isFinite(r))||(sb!=null&&!isFinite(sb))){toast('Montant invalide');return}
     await act('admin_fees_save',{p_season:k,p_regular:r,p_sub:sb,p_due:$('feeDue').value||null,p_mode_reg:$('feeModeReg').value.trim(),p_mode_sub:$('feeModeSub').value.trim(),p_visible:$('feeVis').checked},'Tarifs enregistrés');return}
+  if(a==='autoOffer'){const on=!S.autoOffer;if(!await ask(on?'Allumer l\'offre automatique? Le jeudi à midi, les places encore libres seront offertes à tous : le premier qui confirme joue.':'Éteindre l\'offre automatique? Seuls les administrateurs offriront les places libres.',on?'Allumer':'Éteindre'))return;
+    await act('admin_set_auto_offer',{p_on:on},on?'Offre automatique allumée':'Offre automatique éteinte');return}
+  if(a==='notifyShort'){await act('admin_set_notify_short',{p_player:b.dataset.p,p_on:b.dataset.on==='1'},b.dataset.on==='1'?'Avis activés':'Avis désactivés');return}
   if(a==='atab'){adminTab=b.dataset.t;ls.set('pbatab',adminTab);render();scrollTo(0,0);return}
   if(a==='clsSort'){clsSort=b.dataset.s;ls.set('pbcls',clsSort);render();return}
   if(a==='swap'){swapMode=!swapMode;swapSel=null;render()}
