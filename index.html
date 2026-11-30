@@ -857,11 +857,17 @@ function offerCard(){return myOffers().map(r=>`<div class="panel" style="margin-
 const UA=navigator.userAgent, isSamsung=/SamsungBrowser/i.test(UA), iosOther=isIOS&&/CriOS|FxiOS|EdgiOS/i.test(UA);
 const inAppName=/Instagram/i.test(UA)?'Instagram':/Orca|Messenger/i.test(UA)?'Messenger':/FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)?'Facebook':/Snapchat/i.test(UA)?'Snapchat':/musical_ly|Bytedance|TikTok/i.test(UA)?'TikTok':/LinkedInApp/i.test(UA)?'LinkedIn':/Twitter/i.test(UA)?'X (Twitter)':/GSA\//.test(UA)?'l\'application Google':'';
 function goExternal(u){if(typeof window.__goExternal==="function")return window.__goExternal(u);location.href=u}
-const SITE_URL=location.origin+location.pathname;
+const SITE_URL=location.origin+location.pathname, INSTALL_URL=SITE_URL+'?installer=1';
+// Arrivé avec le bouton « Ouvrir dans le navigateur » : on montre l'étape suivante même si « Plus tard » avait été touché.
+if(/[?&]installer=1/.test(location.search)){ls.set('pbbanner',null);try{history.replaceState(null,'',SITE_URL+location.hash)}catch(x){}}
 const stepList=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 const bnBox=(n,title,body)=>`<div class="panel banner" data-step="${n}"><h2 style="margin-top:0">${title}</h2>${body}<div class="row"><button data-act="bannerLater">Plus tard</button></div></div>`;
 let bnHidden=false;
+function diagPanel(){const dm=['standalone','fullscreen','minimal-ui','browser'].filter(m=>matchMedia(`(display-mode: ${m})`).matches).join(', ')||'aucun';
+  const pb=Number(ls.get('pbbanner')||0);
+  return `<div class="panel"><h2 style="margin-top:0">Diagnostic</h2><p class="note" style="word-break:break-word">Téléphone : ${isIOS?'iPhone':isAndroid?'Android':'autre'}${isMobile?'':' (ordinateur)'}<br>Fenêtre d'une autre application : ${inAppBrowser?'oui ('+esc(inAppName||'inconnue')+')':'non'}<br>Application installée : ${standalone?'oui':'non'} (mode ${esc(dm)})<br>« Plus tard » actif : ${pb>Date.now()?'oui, jusqu\'au '+esc(new Date(pb).toLocaleString('fr-CA')):'non'}<br>Installation directe offerte : ${installEvt?'oui':'non'}<br>Rappels possibles : ${pushOK?'oui':'non'}, activés : ${pushIsOn()?'oui':'non'}<br>${esc(navigator.userAgent)}</p><div class="row"><button data-act="diagReset">Réafficher le bandeau</button></div></div>`}
 function banner(){
+  if(location.hash==='#diag')return diagPanel();
   if(!isMobile)return '';
   // Dans Facebook ou Messenger, le bandeau revient à chaque ouverture : « Plus tard » le cache seulement pour cette fois.
   if(inAppBrowser&&!bnHidden){
@@ -1390,10 +1396,11 @@ document.addEventListener('click',async e=>{
   if(a==='shareBilan'){if(busy)return;busy=true;try{const bl=await bilanImage(b.dataset.p);if(bl)await shareBlob(bl,`bilan-${skNow()}.png`,'Ma saison de pickleball')}catch(x){toast('Image impossible : '+x.message)}finally{busy=false}return}
   if(a==='cpt'){const e=$('cptInfo');if(e)e.textContent=b.dataset.t;for(const c of document.querySelectorAll('[data-act=cpt] circle:last-child'))c.setAttribute('stroke-width','2');b.querySelector('circle:last-child').setAttribute('stroke-width','5');return}
   if(a==='gcal'){window.open(calLinks(b.dataset.n).g,'_blank','noopener');return}
+  if(a==='diagReset'){ls.set('pbbanner',null);bnHidden=false;location.hash='#soiree';return}
   if(a==='bannerLater'){if(inAppBrowser){bnHidden=true;render();return}ls.set('pbbanner',String(Date.now()+3*864e5));render();toast('Je te le rappellerai dans 3 jours')}
-  if(a==='openBrowser'){goExternal(isIOS?'x-safari-'+SITE_URL:`intent://${location.host}${location.pathname}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`);
+  if(a==='openBrowser'){goExternal(isIOS?'x-safari-'+INSTALL_URL:`intent://${location.host}${location.pathname}?installer=1#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`);
     setTimeout(()=>toast('Si rien ne s\'ouvre, suis les étapes en dessous du bouton.'),1500);return}
-  if(a==='copyLink'){try{await navigator.clipboard.writeText(SITE_URL);toast('Lien copié')}catch(x){toast('Lien : '+SITE_URL)}return}
+  if(a==='copyLink'){try{await navigator.clipboard.writeText(INSTALL_URL);toast('Lien copié')}catch(x){toast('Lien : '+INSTALL_URL)}return}
   if(a==='install'&&installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(x){}installEvt=null;render()}
   if(a==='pushOff')await disablePush();
   if(a==='remindMsg'){remindMsg=buildRemind();render();if(remindMsg)try{await navigator.clipboard.writeText(remindMsg);toast('Message copié, colle-le dans Messenger')}catch(x){toast('Sélectionne le texte et copie-le')}}
