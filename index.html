@@ -811,7 +811,11 @@ function myCourt(n,r){const me=ls.get('pbme');if(!me)return null;const cs=n['r'+
 
 // ---------- Rappels (notifications) ----------
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const standalone=['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true;
+// Fenêtre intégrée d'une autre application (Facebook, Messenger, Instagram, etc.) : ni installation ni rappels possibles.
+// Ces fenêtres peuvent se déclarer « plein écran » : on ne les prend jamais pour l'application installée.
+const IN_APP_RE=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Orca-Android|Instagram|Line\/|Snapchat|musical_ly|Bytedance|TikTok|LinkedInApp|Twitter|GSA\/|Pinterest|KAKAOTALK/i;
+const uaInApp=IN_APP_RE.test(navigator.userAgent)||(/Android/i.test(navigator.userAgent)&&/; wv\)/.test(navigator.userAgent));
+const standalone=!uaInApp&&(isIOS?navigator.standalone===true:['standalone','fullscreen','minimal-ui'].some(m=>matchMedia(`(display-mode: ${m})`).matches));
 const pushOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
 async function enablePush(){
@@ -837,9 +841,7 @@ async function announce(nid){const txt=trophyText(nid);if(!txt)return;
 // Bandeau d'installation et de rappels : visible sur téléphone tant que l'application n'est pas installée
 // ou que les rappels ne sont pas activés. « Plus tard » le cache 3 jours.
 const isMobile=isIOS||/Android|Mobi/i.test(navigator.userAgent), isAndroid=/Android/i.test(navigator.userAgent);
-// Fenêtre intégrée d'une autre application (Facebook, Messenger, Instagram, etc.) : ni installation ni rappels possibles.
-const IN_APP_RE=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Orca-Android|Instagram|Line\/|Snapchat|musical_ly|Bytedance|TikTok|LinkedInApp|Twitter|GSA\/|Pinterest|KAKAOTALK/i;
-const inAppBrowser=!standalone&&(IN_APP_RE.test(navigator.userAgent)||(isAndroid&&/; wv\)/.test(navigator.userAgent))||(isIOS&&!/Safari\//.test(navigator.userAgent)));
+const inAppBrowser=!standalone&&(uaInApp||(isIOS&&!/Safari\//.test(navigator.userAgent)));
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(code&&S.ready)render()});
 addEventListener('appinstalled',()=>{installEvt=null;toast('Application installée! Ouvre-la à partir de son icône.');render()});
@@ -858,9 +860,11 @@ function goExternal(u){if(typeof window.__goExternal==="function")return window.
 const SITE_URL=location.origin+location.pathname;
 const stepList=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 const bnBox=(n,title,body)=>`<div class="panel banner" data-step="${n}"><h2 style="margin-top:0">${title}</h2>${body}<div class="row"><button data-act="bannerLater">Plus tard</button></div></div>`;
+let bnHidden=false;
 function banner(){
-  if(!isMobile||Number(ls.get('pbbanner')||0)>Date.now())return '';
-  if(inAppBrowser){
+  if(!isMobile)return '';
+  // Dans Facebook ou Messenger, le bandeau revient à chaque ouverture : « Plus tard » le cache seulement pour cette fois.
+  if(inAppBrowser&&!bnHidden){
     const br=isIOS?'Safari':'Chrome';
     return bnBox(1,`Ouvre le site dans ${br}`,
       `<p>${inAppName?inAppName.charAt(0).toUpperCase()+inAppName.slice(1):'Cette application'} ne permet pas d'installer l'application de la ligue. Sans elle, tu ne reçois pas les rappels.</p>
@@ -868,6 +872,7 @@ function banner(){
       <p>Sinon : touche les <b>3 points ${isIOS?'⋯':'⋮'}</b> ${isIOS?'(en bas ou en haut à droite)':'en haut à droite'}, puis <b>Ouvrir dans ${br}</b>.</p>
       <p class="note">Ou <button data-act="copyLink" style="padding:4px 10px">Copier le lien</button> et colle-le dans ${br}.</p>`);
   }
+  if(inAppBrowser||Number(ls.get('pbbanner')||0)>Date.now())return '';
   if(!standalone){
     let how, btn='', help;
     if(isIOS){how=stepList([`Touche <b>Partager</b> (le carré avec une flèche, ${iosOther?'en haut à droite, à côté de l\'adresse':'en bas de l\'écran'}).`,'Choisis <b>Sur l\'écran d\'accueil</b>.','Touche <b>Ajouter</b>.']);
@@ -1384,7 +1389,7 @@ document.addEventListener('click',async e=>{
   if(a==='shareBilan'){if(busy)return;busy=true;try{const bl=await bilanImage(b.dataset.p);if(bl)await shareBlob(bl,`bilan-${skNow()}.png`,'Ma saison de pickleball')}catch(x){toast('Image impossible : '+x.message)}finally{busy=false}return}
   if(a==='cpt'){const e=$('cptInfo');if(e)e.textContent=b.dataset.t;for(const c of document.querySelectorAll('[data-act=cpt] circle:last-child'))c.setAttribute('stroke-width','2');b.querySelector('circle:last-child').setAttribute('stroke-width','5');return}
   if(a==='gcal'){window.open(calLinks(b.dataset.n).g,'_blank','noopener');return}
-  if(a==='bannerLater'){ls.set('pbbanner',String(Date.now()+3*864e5));render();toast('Je te le rappellerai dans 3 jours')}
+  if(a==='bannerLater'){if(inAppBrowser){bnHidden=true;render();return}ls.set('pbbanner',String(Date.now()+3*864e5));render();toast('Je te le rappellerai dans 3 jours')}
   if(a==='openBrowser'){goExternal(isIOS?'x-safari-'+SITE_URL:`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`);
     setTimeout(()=>toast('Si rien ne s\'ouvre, suis les étapes en dessous du bouton.'),1500);return}
   if(a==='copyLink'){try{await navigator.clipboard.writeText(SITE_URL);toast('Lien copié')}catch(x){toast('Lien : '+SITE_URL)}return}
