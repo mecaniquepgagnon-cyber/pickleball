@@ -72,6 +72,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .big{font-family:"Barlow Condensed";font-size:22px}
 .plus{color:var(--up)}.minus{color:var(--down)}
 .panel.banner{border:2px solid var(--ball)}
+.steps{margin:8px 0 12px;padding-left:1.4em}.steps li{margin:6px 0;line-height:1.45}
 .panel{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;background:var(--card)}
 .panel h2{margin:0 0 10px;font-size:26px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -810,7 +811,7 @@ function myCourt(n,r){const me=ls.get('pbme');if(!me)return null;const cs=n['r'+
 
 // ---------- Rappels (notifications) ----------
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const standalone=['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true;
 const pushOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
 async function enablePush(){
@@ -836,7 +837,9 @@ async function announce(nid){const txt=trophyText(nid);if(!txt)return;
 // Bandeau d'installation et de rappels : visible sur téléphone tant que l'application n'est pas installée
 // ou que les rappels ne sont pas activés. « Plus tard » le cache 3 jours.
 const isMobile=isIOS||/Android|Mobi/i.test(navigator.userAgent), isAndroid=/Android/i.test(navigator.userAgent);
-const inAppBrowser=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\//i.test(navigator.userAgent);
+// Fenêtre intégrée d'une autre application (Facebook, Messenger, Instagram, etc.) : ni installation ni rappels possibles.
+const IN_APP_RE=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Orca-Android|Instagram|Line\/|Snapchat|musical_ly|Bytedance|TikTok|LinkedInApp|Twitter|GSA\/|Pinterest|KAKAOTALK/i;
+const inAppBrowser=!standalone&&(IN_APP_RE.test(navigator.userAgent)||(isAndroid&&/; wv\)/.test(navigator.userAgent))||(isIOS&&!/Safari\//.test(navigator.userAgent)));
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(code&&S.ready)render()});
 addEventListener('appinstalled',()=>{installEvt=null;toast('Application installée! Ouvre-la à partir de son icône.');render()});
@@ -849,22 +852,47 @@ function subRow(nid,x){const r=S.rsvp[nid+'__'+x];
 const OFFER_NOTE='Touche « Offrir la place » : le remplaçant reçoit une notification et doit confirmer qu\'il est encore disponible. Tant qu\'il n\'a pas confirmé, la place n\'est pas comblée. Sans réponse après 3 h, les administrateurs sont avisés.';
 function myOffers(){const me=ls.get('pbme');if(!me)return [];return Object.values(S.rsvp).filter(r=>r.player===me&&r.offer_ts&&r.status==='remplacant'&&S.nights[r.night]&&S.nights[r.night].status!=='fini').sort((a,b)=>a.night.localeCompare(b.night))}
 function offerCard(){return myOffers().map(r=>`<div class="panel" style="margin-bottom:16px;border:2px solid var(--accent,#c6ff2e)"><h2>Une place t'est offerte!</h2><p>${esc(name(r.player))}, un administrateur t'offre une place ${esc(fmtDate(r.night))}. Es-tu encore disponible?</p><div class="row" style="gap:8px"><button class="go" data-act="offerYes" data-n="${esc(r.night)}">Je confirme</button><button class="warn" data-act="offerNo" data-n="${esc(r.night)}">Je ne peux plus</button></div></div>`).join('')}
+const UA=navigator.userAgent, isSamsung=/SamsungBrowser/i.test(UA), iosOther=isIOS&&/CriOS|FxiOS|EdgiOS/i.test(UA);
+const inAppName=/Instagram/i.test(UA)?'Instagram':/Orca|Messenger/i.test(UA)?'Messenger':/FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)?'Facebook':/Snapchat/i.test(UA)?'Snapchat':/musical_ly|Bytedance|TikTok/i.test(UA)?'TikTok':/LinkedInApp/i.test(UA)?'LinkedIn':/Twitter/i.test(UA)?'X (Twitter)':/GSA\//.test(UA)?'l\'application Google':'';
+function goExternal(u){if(typeof window.__goExternal==="function")return window.__goExternal(u);location.href=u}
+const SITE_URL=location.origin+location.pathname;
+const stepHead=(n,t)=>`<p class="note" style="margin:0;text-transform:uppercase;letter-spacing:.06em">Étape ${n} sur 3</p><h2 style="margin-top:2px">${t}</h2>`;
+const stepList=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 function banner(){
   if(!isMobile||Number(ls.get('pbbanner')||0)>Date.now())return '';
   const later='<button data-act="bannerLater">Plus tard</button>';
+  if(inAppBrowser){
+    const br=isIOS?'Safari':'Chrome';
+    return `<div class="panel banner">${stepHead(1,`Ouvre le site dans ${br}`)}
+      <p>${inAppName?`Tu as ouvert le lien dans <b>${inAppName}</b>, qui l'affiche`:'Tu as ouvert le lien à partir d\'une autre application, qui l\'affiche'} dans sa propre petite fenêtre. Cette fenêtre ne permet <b>pas</b> d'installer l'application ni de recevoir les rappels.</p>
+      <p>Il faut l'ouvrir dans <b>${br}</b>, l'application que ton téléphone utilise pour aller sur Internet${isIOS?' (l\'icône de boussole bleue)':' (l\'icône ronde rouge, jaune, verte et bleue)'}.</p>
+      <div class="row" style="margin:12px 0"><button class="go" data-act="openBrowser">Ouvrir dans ${br}</button></div>
+      <p><b>Si le bouton ne fonctionne pas :</b></p>
+      ${stepList(isIOS?['Touche les <b>3 points ⋯</b>, en bas à droite ou en haut à droite de l\'écran.','Choisis <b>Ouvrir dans le navigateur externe</b> (ou <b>Ouvrir dans Safari</b>).']
+                     :['Touche les <b>3 points ⋮</b>, tout en haut à droite de l\'écran.','Choisis <b>Ouvrir dans Chrome</b> (ou <b>Ouvrir dans le navigateur externe</b>).'])}
+      <p class="note">Autre façon : <button data-act="copyLink" style="padding:4px 10px">Copier le lien</button> puis ouvre ${br}, touche la barre d'adresse tout en haut et colle le lien.</p>
+      <p class="note">Une fois dans ${br}, la suite s'affichera ici : installer l'application (étape 2), puis activer les rappels (étape 3).</p>
+      <p class="note"><b>Tu as déjà l'application?</b> Ferme cette page et ouvre la ligue avec son icône sur ton écran d'accueil.</p>
+      <div class="row">${later}</div></div>`;
+  }
   if(!standalone){
-    let how;
-    if(inAppBrowser)how=`Tu es dans le navigateur de Messenger, qui ne permet pas d'installer l'application. Touche <b>⋯</b> en haut à droite, puis <b>${isIOS?'Ouvrir dans Safari':'Ouvrir dans Chrome'}</b> (ou « Ouvrir dans le navigateur »).`;
-    else if(isIOS)how='Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut), puis <b>Sur l\'écran d\'accueil</b>, puis <b>Ajouter</b>.';
-    else if(installEvt)how='Touche le bouton ci-dessous, puis confirme.';
-    else how='Touche <b>⋮</b> en haut à droite du navigateur, puis <b>Installer l\'application</b> ou <b>Ajouter à l\'écran d\'accueil</b>.';
-    return `<div class="panel banner"><h2 style="margin-top:0">Installe l'application de la ligue</h2><p>L'application s'ouvre d'un seul geste à partir de son icône et elle te permet de recevoir les rappels automatiques pour confirmer ta présence.</p><p>${how}</p><p class="note">Ensuite, ouvre l'application à partir de la nouvelle icône et active les rappels.</p><div class="row">${!inAppBrowser&&!isIOS&&installEvt?'<button class="go" data-act="install">Installer l\'application</button>':''}${later}</div></div>`;
+    let how, btn='';
+    if(isIOS)how=stepList([`Touche le bouton <b>Partager</b> : le carré avec une flèche vers le haut, ${iosOther?'en haut à droite, à côté de l\'adresse':'en bas au centre de l\'écran'}.`,'Fais défiler vers le bas et choisis <b>Sur l\'écran d\'accueil</b>.','Touche <b>Ajouter</b>, en haut à droite.'])+'<p class="note">Tu ne trouves pas « Sur l\'écran d\'accueil »? Tu es peut-être dans une fenêtre ouverte par une autre application (Messages, Mail, WhatsApp) : touche d\'abord l\'icône de boussole ou <b>Ouvrir dans Safari</b>, puis recommence.</p>';
+    else if(installEvt){btn='<button class="go" data-act="install">Installer l\'application</button>';how=stepList(['Touche le bouton <b>Installer l\'application</b> ci-dessous.','Confirme en touchant <b>Installer</b>.'])}
+    else if(isSamsung)how=stepList(['Touche le menu <b>☰</b>, en bas à droite de l\'écran.','Choisis <b>Ajouter la page à</b>, puis <b>Écran d\'accueil</b>.','Touche <b>Ajouter</b>.']);
+    else how=stepList(['Touche les <b>3 points ⋮</b>, en haut à droite de l\'écran.','Choisis <b>Ajouter à l\'écran d\'accueil</b> (ou <b>Installer l\'application</b>).','Touche <b>Installer</b> (ou <b>Ajouter</b>).']);
+    if(isAndroid&&!isSamsung)how+='<p class="note">Tu ne trouves pas « Ajouter à l\'écran d\'accueil »? Tu es peut-être dans une fenêtre ouverte par une autre application (Messages, Gmail, WhatsApp) : dans le menu des 3 points, choisis d\'abord <b>Ouvrir dans Chrome</b>, puis recommence.</p>';
+    return `<div class="panel banner">${stepHead(2,'Installe l\'application de la ligue')}
+      <p>L'application s'ouvre d'un seul geste à partir de son icône, et elle permet de recevoir les rappels pour confirmer ta présence.</p>${how}
+      <p class="note">Une icône de la ligue apparaît sur l'écran d'accueil de ton téléphone. Ferme cette page et ouvre l'application <b>avec cette icône</b> : l'étape 3 (activer les rappels) s'affichera. <b>Tu as déjà l'application?</b> Ouvre-la simplement avec son icône.</p>
+      <div class="row">${btn}${later}</div></div>`;
   }
   if(!pushOK||pushIsOn())return '';
   if(typeof Notification!=='undefined'&&Notification.permission==='denied')
-    return `<div class="panel banner"><h2 style="margin-top:0">Rappels bloqués</h2><p>Les notifications de l'application sont bloquées sur ce téléphone. Pour recevoir les rappels, permets les notifications de l'application dans les réglages du téléphone, puis rouvre-la.</p><div class="row">${later}</div></div>`;
+    return `<div class="panel banner">${stepHead(3,'Les rappels sont bloqués')}<p>Les notifications de l'application sont bloquées sur ce téléphone. Pour recevoir les rappels :</p>${stepList(['Ouvre les <b>Réglages</b> (ou <b>Paramètres</b>) du téléphone.','Va dans <b>Notifications</b>, puis trouve l\'application de la ligue.','Active les notifications, puis rouvre l\'application.'])}<div class="row">${later}</div></div>`;
   const me=ls.get('pbme'), act=Object.entries(S.players).filter(([,p])=>p.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
-  return `<div class="panel banner"><h2 style="margin-top:0">Active les rappels automatiques</h2><p>Tant que tu n'as pas répondu, tu reçois un rappel le jeudi soir, le dimanche, le mardi et le mercredi avant la fermeture de 22 h. Tu es aussi avisé quand une place se libère le jeudi. Tu reçois aussi l'avis quand un administrateur confirme ta place comme remplaçant.</p>
+  return `<div class="panel banner">${stepHead(3,'Active les rappels')}<p>Tant que tu n'as pas répondu, tu reçois un rappel le jeudi soir, le dimanche, le mardi et le mercredi avant la fermeture de 22 h. Tu es aussi avisé quand une place se libère, ou quand un administrateur t'offre une place comme remplaçant.</p>
+  ${stepList([me?`Tu es <b>${esc(name(me))}</b>.`:'Choisis ton nom ci-dessous.','Touche <b>Activer les rappels</b>.','Quand le téléphone le demande, touche <b>Autoriser</b>.'])}
   ${me?'':`<div class="row" style="margin-bottom:10px"><label for="bnMe">Je suis</label><select id="bnMe"><option value="">Choisis ton nom</option>${act.map(([id,p])=>`<option value="${esc(id)}">${esc(p.name)}</option>`).join('')}</select></div>`}
   <div class="row"><button class="go" data-act="pushOn"${me?'':' disabled'}>Activer les rappels</button>${later}</div></div>`;
 }
@@ -1368,6 +1396,9 @@ document.addEventListener('click',async e=>{
   if(a==='cpt'){const e=$('cptInfo');if(e)e.textContent=b.dataset.t;for(const c of document.querySelectorAll('[data-act=cpt] circle:last-child'))c.setAttribute('stroke-width','2');b.querySelector('circle:last-child').setAttribute('stroke-width','5');return}
   if(a==='gcal'){window.open(calLinks(b.dataset.n).g,'_blank','noopener');return}
   if(a==='bannerLater'){ls.set('pbbanner',String(Date.now()+3*864e5));render();toast('Je te le rappellerai dans 3 jours')}
+  if(a==='openBrowser'){goExternal(isIOS?'x-safari-'+SITE_URL:`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`);
+    setTimeout(()=>toast('Si rien ne s\'ouvre, suis les étapes en dessous du bouton.'),1500);return}
+  if(a==='copyLink'){try{await navigator.clipboard.writeText(SITE_URL);toast('Lien copié')}catch(x){toast('Lien : '+SITE_URL)}return}
   if(a==='install'&&installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(x){}installEvt=null;render()}
   if(a==='pushOff')await disablePush();
   if(a==='remindMsg'){remindMsg=buildRemind();render();if(remindMsg)try{await navigator.clipboard.writeText(remindMsg);toast('Message copié, colle-le dans Messenger')}catch(x){toast('Sélectionne le texte et copie-le')}}
