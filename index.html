@@ -865,11 +865,12 @@ function banner(){
   if(!isMobile)return '';
   // Dans Facebook ou Messenger, le bandeau revient à chaque ouverture : « Plus tard » le cache seulement pour cette fois.
   if(inAppBrowser&&!bnHidden){
-    const br=isIOS?'Safari':'Chrome';
+    // Android : le navigateur habituel du téléphone (comme « Ouvrir dans un navigateur externe »). iPhone : Safari, seul à pouvoir installer sur les anciens iPhone.
+    const br=isIOS?'Safari':'ton navigateur', btn=isIOS?'Ouvrir dans Safari':'Ouvrir dans le navigateur', menu=isIOS?'Ouvrir dans le navigateur externe':'Ouvrir dans un navigateur externe';
     return bnBox(1,`Ouvre le site dans ${br}`,
       `<p>${inAppName?inAppName.charAt(0).toUpperCase()+inAppName.slice(1):'Cette application'} ne permet pas d'installer l'application de la ligue. Sans elle, tu ne reçois pas les rappels.</p>
-      <div class="row" style="margin:10px 0"><button class="go" data-act="openBrowser">Ouvrir dans ${br}</button></div>
-      <p>Sinon : touche les <b>3 points ${isIOS?'⋯':'⋮'}</b> ${isIOS?'(en bas ou en haut à droite)':'en haut à droite'}, puis <b>Ouvrir dans ${br}</b>.</p>
+      <div class="row" style="margin:10px 0"><button class="go" data-act="openBrowser">${btn}</button></div>
+      <p>Sinon : touche les <b>3 points ${isIOS?'⋯':'⋮'}</b> ${isIOS?'(en bas ou en haut à droite)':'en haut à droite'}, puis <b>${menu}</b>.</p>
       <p class="note">Ou <button data-act="copyLink" style="padding:4px 10px">Copier le lien</button> et colle-le dans ${br}.</p>`);
   }
   if(inAppBrowser||Number(ls.get('pbbanner')||0)>Date.now())return '';
@@ -880,7 +881,7 @@ function banner(){
     else if(installEvt){btn='<div class="row" style="margin:10px 0"><button class="go" data-act="install">Installer l\'application</button></div>';how=stepList(['Touche <b>Installer l\'application</b>.','Confirme avec <b>Installer</b>.'])}
     else if(isSamsung)how=stepList(['Touche le menu <b>☰</b> en bas à droite.','Choisis <b>Ajouter la page à</b>, puis <b>Écran d\'accueil</b>.','Touche <b>Ajouter</b>.']);
     else how=stepList(['Touche les <b>3 points ⋮</b> en haut à droite.','Choisis <b>Ajouter à l\'écran d\'accueil</b> (ou <b>Installer l\'application</b>).','Touche <b>Installer</b>.']);
-    if(isAndroid&&!isSamsung)help='Tu ne trouves pas « Ajouter à l\'écran d\'accueil »? Dans le menu des 3 points, choisis d\'abord <b>Ouvrir dans Chrome</b>.';
+    if(isAndroid&&!isSamsung)help='Tu ne trouves pas « Ajouter à l\'écran d\'accueil »? Dans le menu des 3 points, choisis d\'abord <b>Ouvrir dans le navigateur</b> (ou <b>Ouvrir dans Chrome</b>).';
     return bnBox(2,'Installe l\'application',`${btn}${how}<p>Ouvre ensuite la ligue avec la nouvelle icône.</p>${help?`<p class="note">${help}</p>`:''}`);
   }
   if(!pushOK||pushIsOn())return '';
@@ -1390,7 +1391,7 @@ document.addEventListener('click',async e=>{
   if(a==='cpt'){const e=$('cptInfo');if(e)e.textContent=b.dataset.t;for(const c of document.querySelectorAll('[data-act=cpt] circle:last-child'))c.setAttribute('stroke-width','2');b.querySelector('circle:last-child').setAttribute('stroke-width','5');return}
   if(a==='gcal'){window.open(calLinks(b.dataset.n).g,'_blank','noopener');return}
   if(a==='bannerLater'){if(inAppBrowser){bnHidden=true;render();return}ls.set('pbbanner',String(Date.now()+3*864e5));render();toast('Je te le rappellerai dans 3 jours')}
-  if(a==='openBrowser'){goExternal(isIOS?'x-safari-'+SITE_URL:`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`);
+  if(a==='openBrowser'){goExternal(isIOS?'x-safari-'+SITE_URL:`intent://${location.host}${location.pathname}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`);
     setTimeout(()=>toast('Si rien ne s\'ouvre, suis les étapes en dessous du bouton.'),1500);return}
   if(a==='copyLink'){try{await navigator.clipboard.writeText(SITE_URL);toast('Lien copié')}catch(x){toast('Lien : '+SITE_URL)}return}
   if(a==='install'&&installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(x){}installEvt=null;render()}
