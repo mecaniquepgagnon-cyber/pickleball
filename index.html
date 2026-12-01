@@ -262,6 +262,21 @@ button.lnk,#app p,.panel li>span,#app h2,#app h3,.hero,.chip{overflow-wrap:anywh
 .ppl>button{padding:6px 8px;line-height:1.2;min-width:0;overflow-wrap:break-word}.ppl>button small{display:block;font-weight:500;opacity:.85}
 body[data-deco=arene] .ppl>button{padding:6px 12px;font-size:19px;letter-spacing:0;line-height:1.05}
 button.lnk:focus-visible{outline:3px solid var(--ball)}
+/* Pointer pour un joueur : un groupe, une couleur et un symbole par statut. */
+.pgh{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:16px}
+.pic{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;font-weight:800;font-size:.85em;flex:none;font-style:normal}
+.pgh .pic{background:var(--pc);color:#fff}
+.pg-none{--pc:#6b7280}.pg-remplacant{--pc:#2f7fe0}.pg-absent{--pc:#c2412f}.pg-present{--pc:#2f9e44}
+.ppl>button.pst{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ppl>button.pst .pic{background:var(--pc);color:#fff;width:1.35em;height:1.35em;font-size:.75em}
+.ppl>button.pst.pg-none{border:2px dashed var(--pc)!important}
+.ppl>button.pst.pg-remplacant{border:2px solid var(--pc)!important;box-shadow:inset 0 0 0 999px rgb(47 127 224 / .14)}
+.ppl>button.pst.pg-absent{border:2px solid var(--pc)!important;opacity:.72;box-shadow:inset 0 0 0 999px rgb(194 65 47 / .12)}
+.ppl>button.pst.pg-present .pic{background:rgb(0 0 0 / .78);color:#fff}
+body[data-deco=epure] .ppl>button.pst.pg-present .pic{background:#fff;color:#0b0b0f}
+.ppl>button.flash{animation:pflash 3s ease-out}
+@keyframes pflash{0%,20%,40%,60%{transform:scale(1.06);outline:3px solid var(--pc);outline-offset:2px}10%,30%,50%{transform:none;outline:3px solid transparent}100%{transform:none;outline:0 solid transparent}}
+@media (prefers-reduced-motion:reduce){.ppl>button.flash{animation:none}}
 .fiche .fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .fnum{text-align:right}.fnum .big{font-size:44px;display:block;line-height:1}.fnum small{color:var(--mute)}
 .tierbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:14px}.tierbar div{height:100%;background:var(--tc)}
@@ -731,6 +746,8 @@ const confirmed=nid=>answers(nid,'present');
 // Seuls les présents jouent (ordre de confirmation). Un remplaçant joue seulement si un administrateur confirme sa place.
 function lineup(nid){const P0=answers(nid,'present'),blocked=P0.filter(x=>S.players[x.player]?.blocked).map(x=>x.player),P=P0.filter(x=>!S.players[x.player]?.blocked),Rm=answers(nid,'remplacant').filter(x=>!S.players[x.player]?.blocked),order=P.map(x=>x.player),play=Math.min(MAXC*4,Math.floor(order.length/4)*4),miss=order.length<MAXC*4&&order.length%4?4-order.length%4:0;return {P,Rm,order,play,miss,blocked,inn:new Set(order.slice(0,play))}}
 const PRES=[['present','Je serai là'],['remplacant','Disponible pour remplacer'],['absent','Je serai absent(e)']];
+const PGRP=[['','?','Sans réponse'],['remplacant','↻','Disponibles pour remplacer'],['absent','✕','Absents'],['present','✓','Présents']];
+let lastCyc=null,lastCycAt=0;const pHold={};
 const presLabel=s=>({present:'Présent',remplacant:'Remplaçant',absent:'Absent'}[s]||'Sans réponse');
 const saveNight=(n,ok)=>act('admin_save_night',{p_night:n},ok);
 
@@ -1140,7 +1157,7 @@ function vPresences(){
   }
   if(ab.length)h+=`<h2>${ab.length} absent(s)</h2><p>${ab.map(x=>esc(name(x.player))).join(', ')}</p>`;
   if(S.admin&&none.length)h+=`<h2>${none.length} sans réponse${closed?' (considérés absents)':''}</h2><p>${none.map(([,p])=>esc(p.name)).join(', ')}</p>`;
-  if(S.admin)h+=`<div class="panel" style="margin-top:16px"><h2>Pointer pour un joueur</h2><p class="note">Touche un nom pour passer de Sans réponse à Présent, Remplaçant, Absent, puis Sans réponse. Les administrateurs peuvent le faire en tout temps.</p><div class="ppl" style="padding:0">${act.map(([id,p])=>{const s=S.rsvp[n.id+'__'+id]?.status;return `<button data-act="cyc" data-p="${esc(id)}" class="${s==='present'?'go':''}">${esc(p.name)}<br><small>${presLabel(s)}</small></button>`}).join('')}</div></div>`;
+  if(S.admin)h+=`<div class="panel" style="margin-top:16px"><h2>Pointer pour un joueur</h2><p class="note">Touche un nom pour passer de Sans réponse à Présent, Remplaçant, Absent, puis Sans réponse. Les administrateurs peuvent le faire en tout temps.</p>${PGRP.map(([k,ic,lab])=>{const g=act.filter(([id])=>(id in pHold?pHold[id].k:(S.rsvp[n.id+'__'+id]?.status||''))===k);return g.length?`<h3 class="pgh pg-${k||'none'}"><span class="pic">${ic}</span>${lab} (${g.length})</h3><div class="ppl" style="padding:0">${g.map(([id,p])=>{const r=S.rsvp[n.id+'__'+id]?.status||'',ri=PGRP.find(x=>x[0]===r)||PGRP[0],fl=lastCyc===id&&Date.now()-lastCycAt<3000;return `<button data-act="cyc" data-p="${esc(id)}" class="pst pg-${r||'none'}${r==='present'?' go':''}${fl?' flash':''}"${fl?` style="animation-delay:-${Date.now()-lastCycAt}ms"`:''}><span class="pic">${ri[1]}</span>${esc(p.name)}<small>${presLabel(r)}</small></button>`}).join('')}</div>`:''}).join('')}</div>`;
   return h;
 }
 let clsSort=ls.get('pbcls')||'echelle';
@@ -1511,6 +1528,13 @@ document.addEventListener('click',async e=>{
     await act('set_presence',{p_night:ni.id,p_player:b.dataset.p,p_status:a==='late'?'absent':'present'},a==='late'?'Présence annulée':'Place confirmée : tu joues ce soir!');return}
   if(a==='pres'||a==='cyc'){const ni=presNight();if(!ni)return;const cur=S.rsvp[ni.id+'__'+b.dataset.p]?.status||'';
     const s=a==='pres'?b.dataset.s:(S.players[b.dataset.p]?.sub_only?{'':'remplacant',present:'absent',remplacant:'absent',absent:''}:{'':'present',present:'remplacant',remplacant:'absent',absent:''})[cur];if(a==='pres'&&s===cur)return;
+    if(a==='cyc'){
+      // La couleur change tout de suite; le nom reste à sa place et ne change de groupe que 3 s après le dernier toucher, puis clignote 3 s.
+      const id=b.dataset.p,k=ni.id+'__'+id,h=pHold[id]||(pHold[id]={k:cur});clearTimeout(h.t);
+      h.t=setTimeout(()=>{delete pHold[id];lastCyc=id;lastCycAt=Date.now();render();setTimeout(()=>{if(lastCyc===id&&Date.now()-lastCycAt>=3000)render()},3050)},3000);
+      if(s)S.rsvp[k]={...(S.rsvp[k]||{}),night:ni.id,player:id,status:s,ts:S.rsvp[k]?.ts||Date.now()};else delete S.rsvp[k];
+      render();
+    }
     await act('set_presence',{p_night:ni.id,p_player:b.dataset.p,p_status:s||null},s?presLabel(s)+' : réponse enregistrée':'Réponse effacée')}
   if(a==='newNight'){const d=$('newDate').value;if(!d){toast('Choisis une date');return}if(S.nights[d]){toast('Cette soirée existe déjà');return}curNight=d;nightManual=true;if(await saveNight({id:d,status:'inscription',r1:{},r2:{},wait:[],courts:0},'Soirée spéciale ajoutée')){const e=$('newDate');if(e)e.value=''}}
   if(a==='delNight'){const id=b.dataset.n,nb=Object.values(S.scores).filter(x=>x.night===id).length,auto=id>=todayIso()&&isThu(id)&&BLOCS.some(x=>id>=x.first&&id<=x.last)&&!FERMES.includes(id);
