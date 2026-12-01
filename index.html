@@ -267,7 +267,8 @@ button.lnk:focus-visible{outline:3px solid var(--ball)}
 .pic{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;font-weight:800;font-size:.85em;flex:none;font-style:normal}
 .pgh .pic{background:var(--pc);color:#fff}
 .pg-none{--pc:#6b7280}.pg-remplacant{--pc:#2f7fe0}.pg-absent{--pc:#c2412f}.pg-present{--pc:#2f9e44}
-.ppl>button.pst{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ppl>button.pst{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.ppl>button.pst .pnm,.ppl>button.pst small{max-width:100%;min-width:0;overflow-wrap:anywhere}
 .ppl>button.pst .pic{background:var(--pc);color:#fff;width:1.35em;height:1.35em;font-size:.75em}
 .ppl>button.pst.pg-none{border:2px dashed var(--pc)!important}
 .ppl>button.pst.pg-remplacant{border:2px solid var(--pc)!important;box-shadow:inset 0 0 0 999px rgb(47 127 224 / .14)}
@@ -387,7 +388,7 @@ async function load(){
     S.players=Object.fromEntries(st.players.map(p=>[p.id,p]));
     S.nights=Object.fromEntries(st.nights.map(n=>[n.id,n]));
     S.rsvp=Object.fromEntries(st.rsvp.map(r=>[r.night+'__'+r.player,r]));
-    S.autoOffer=!!st.auto_offer; S.notifyShort=st.notify_short||[];
+    S.autoOffer=!!st.auto_offer; S.notifyShort=st.notify_short||[]; S.notifyMsg=st.notify_msg||[];
     // Les joueurs ne reçoivent pas la liste des remplaçants : on va chercher seulement la réponse du nom choisi.
     const me=ls.get('pbme');
     if(!S.admin&&me&&!oldApi){try{for(const r of (await rpc('my_rsvp',{p_code:code,p_player:me}))||[])S.rsvp[r.night+'__'+r.player]=r}catch(x){}}
@@ -1157,7 +1158,7 @@ function vPresences(){
   }
   if(ab.length)h+=`<h2>${ab.length} absent(s)</h2><p>${ab.map(x=>esc(name(x.player))).join(', ')}</p>`;
   if(S.admin&&none.length)h+=`<h2>${none.length} sans réponse${closed?' (considérés absents)':''}</h2><p>${none.map(([,p])=>esc(p.name)).join(', ')}</p>`;
-  if(S.admin)h+=`<div class="panel" style="margin-top:16px"><h2>Pointer pour un joueur</h2><p class="note">Touche un nom pour passer de Sans réponse à Présent, Remplaçant, Absent, puis Sans réponse. Les administrateurs peuvent le faire en tout temps.</p>${PGRP.map(([k,ic,lab])=>{const g=act.filter(([id])=>(id in pHold?pHold[id].k:(S.rsvp[n.id+'__'+id]?.status||''))===k);return g.length?`<h3 class="pgh pg-${k||'none'}"><span class="pic">${ic}</span>${lab} (${g.length})</h3><div class="ppl" style="padding:0">${g.map(([id,p])=>{const r=S.rsvp[n.id+'__'+id]?.status||'',ri=PGRP.find(x=>x[0]===r)||PGRP[0],fl=lastCyc===id&&Date.now()-lastCycAt<3000;return `<button data-act="cyc" data-p="${esc(id)}" class="pst pg-${r||'none'}${r==='present'?' go':''}${fl?' flash':''}"${fl?` style="animation-delay:-${Date.now()-lastCycAt}ms"`:''}><span class="pic">${ri[1]}</span>${esc(p.name)}<small>${presLabel(r)}</small></button>`}).join('')}</div>`:''}).join('')}</div>`;
+  if(S.admin)h+=`<div class="panel" style="margin-top:16px"><h2>Pointer pour un joueur</h2><p class="note">Touche un nom pour passer de Sans réponse à Présent, Remplaçant, Absent, puis Sans réponse. Les administrateurs peuvent le faire en tout temps.</p>${PGRP.map(([k,ic,lab])=>{const g=act.filter(([id])=>(id in pHold?pHold[id].k:(S.rsvp[n.id+'__'+id]?.status||''))===k);return g.length?`<h3 class="pgh pg-${k||'none'}"><span class="pic">${ic}</span>${lab} (${g.length})</h3><div class="ppl" style="padding:0">${g.map(([id,p])=>{const r=S.rsvp[n.id+'__'+id]?.status||'',ri=PGRP.find(x=>x[0]===r)||PGRP[0],fl=lastCyc===id&&Date.now()-lastCycAt<3000;return `<button data-act="cyc" data-p="${esc(id)}" class="pst pg-${r||'none'}${r==='present'?' go':''}${fl?' flash':''}"${fl?` style="animation-delay:-${Date.now()-lastCycAt}ms"`:''}><span class="pic">${ri[1]}</span><span class="pnm">${esc(p.name)}</span><small>${presLabel(r)}</small></button>`}).join('')}</div>`:''}).join('')}</div>`;
   return h;
 }
 let clsSort=ls.get('pbcls')||'echelle';
@@ -1330,7 +1331,9 @@ function subsPanel(){
   <p class="note">${S.autoOffer?'Le jeudi à midi, les places encore libres sont offertes à tous les remplaçants et aux joueurs sans réponse : le premier qui confirme joue.':'Seuls les administrateurs offrent les places libres. Les joueurs ne peuvent pas prendre une place eux-mêmes.'}</p>
   <div class="row" style="margin-bottom:14px"><button data-act="autoOffer">${S.autoOffer?'Éteindre':'Allumer'} l'offre automatique</button></div>
   <p><b>Avis quand il manque des joueurs</b></p><p class="note">À la fermeture des présences (mercredi midi) s'il manque des joueurs, puis à chaque changement jusqu'au début de la soirée. Chaque administrateur choisit pour lui-même.</p>
-  ${adm.length?`<ul class="list">${adm.map(([id,p])=>{const on=(S.notifyShort||[]).includes(id);return `<li><span>${esc(p.name)}${S.push.includes(id)?'':' <small class="note">(rappels pas activés sur son téléphone)</small>'}</span><button class="${on?'go':''}" data-act="notifyShort" data-p="${esc(id)}" data-on="${on?0:1}">${on?'✓ Activé':'Activer'}</button></li>`}).join('')}</ul>`:'<p class="note">Aucun administrateur n\'est coché dans l\'onglet Joueurs.</p>'}</div>`}
+  ${adm.length?`<ul class="list">${adm.map(([id,p])=>{const on=(S.notifyShort||[]).includes(id);return `<li><span>${esc(p.name)}${S.push.includes(id)?'':' <small class="note">(rappels pas activés sur son téléphone)</small>'}</span><button class="${on?'go':''}" data-act="notifyShort" data-p="${esc(id)}" data-on="${on?0:1}">${on?'✓ Activé':'Activer'}</button></li>`}).join('')}</ul>`:'<p class="note">Aucun administrateur n\'est coché dans l\'onglet Joueurs.</p>'}
+  <p style="margin-top:18px"><b>Avis quand un joueur écrit un message</b></p><p class="note">Une notification avec le début du message, chaque fois qu'un joueur écrit aux administrateurs. Chaque administrateur choisit pour lui-même.</p>
+  ${adm.length?`<ul class="list">${adm.map(([id,p])=>{const on=(S.notifyMsg||[]).includes(id);return `<li><span>${esc(p.name)}${S.push.includes(id)?'':' <small class="note">(rappels pas activés sur son téléphone)</small>'}</span><button class="${on?'go':''}" data-act="notifyMsg" data-p="${esc(id)}" data-on="${on?0:1}">${on?'✓ Activé':'Activer'}</button></li>`}).join('')}</ul>`:''}</div>`}
 const nightsPlayed=x=>Object.values(S.nights).filter(n=>n.status==='fini'&&[...Object.values(n.r1||{}).flat(),...Object.values(n.r2||{}).flat()].includes(x)).length;
 const regCount=()=>Object.keys(S.players).filter(isReg).length;
 const canOffer=x=>nightsPlayed(x)>=2&&regCount()<32;
@@ -1473,6 +1476,7 @@ document.addEventListener('click',async e=>{
     await act('admin_fees_save',{p_season:k,p_regular:r,p_sub:sb,p_due:$('feeDue').value||null,p_mode_reg:$('feeModeReg').value.trim(),p_mode_sub:$('feeModeSub').value.trim(),p_visible:$('feeVis').checked},'Tarifs enregistrés');return}
   if(a==='autoOffer'){const on=!S.autoOffer;if(!await ask(on?'Allumer l\'offre automatique? Le jeudi à midi, les places encore libres seront offertes à tous : le premier qui confirme joue.':'Éteindre l\'offre automatique? Seuls les administrateurs offriront les places libres.',on?'Allumer':'Éteindre'))return;
     await act('admin_set_auto_offer',{p_on:on},on?'Offre automatique allumée':'Offre automatique éteinte');return}
+  if(a==='notifyMsg'){await act('admin_set_notify_msg',{p_player:b.dataset.p,p_on:b.dataset.on==='1'},b.dataset.on==='1'?'Avis des messages activés':'Avis des messages désactivés');return}
   if(a==='notifyShort'){await act('admin_set_notify_short',{p_player:b.dataset.p,p_on:b.dataset.on==='1'},b.dataset.on==='1'?'Avis activés':'Avis désactivés');return}
   if(a==='atab'){adminTab=b.dataset.t;ls.set('pbatab',adminTab);render();scrollTo(0,0);return}
   if(a==='clsSort'){clsSort=b.dataset.s;ls.set('pbcls',clsSort);render();return}
