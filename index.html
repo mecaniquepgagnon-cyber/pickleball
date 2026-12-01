@@ -118,6 +118,7 @@ body[data-deco=terrain] nav a.on{background:#2f7a47;color:#fff}
 body[data-deco=terrain] .hero{color:#e3f23a;text-shadow:0 3px 0 rgb(0 0 0 /.2)}
 body[data-deco=terrain] .panel{background:rgb(0 0 0 /.18);border-color:rgb(255 255 255 /.25)}
 body[data-deco=terrain] button{color:#fff}
+body[data-deco=terrain] .subtabs{background:#2f7a47}
 body[data-deco=terrain] button.go{background:#e3f23a url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2040%27%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2720%27%20r%3D%2718%27%20fill%3D%27%23e3f23a%27%20stroke%3D%27%23b9c81c%27%20stroke-width%3D%272%27/%3E%3Cg%20fill%3D%27%239fb51f%27%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2720%27%20r%3D%272.6%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2714%27%20r%3D%272.6%27/%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%2714%27%20r%3D%272.6%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2726%27%20r%3D%272.6%27/%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%2726%27%20r%3D%272.6%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%278%27%20r%3D%272.3%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2732%27%20r%3D%272.3%27/%3E%3Ccircle%20cx%3D%277%27%20cy%3D%2720%27%20r%3D%272.2%27/%3E%3Ccircle%20cx%3D%2733%27%20cy%3D%2720%27%20r%3D%272.2%27/%3E%3C/g%3E%3C/svg%3E") no-repeat right 8px center/22px;color:#14320f;border:2px solid #b9c81c;padding-right:38px;font-weight:700}
 body[data-deco=terrain] .pill{color:#fff}
 body[data-deco=terrain] .pill.live{background:#e3f23a;color:#14320f}
@@ -155,6 +156,8 @@ body[data-deco=epure] #logout{border-color:#333;color:#fff;border-radius:99px}
 body[data-deco=epure] nav a{border-radius:99px;margin-bottom:12px}
 body[data-deco=epure] nav a.on{background:#fff;color:#0b0b0f}
 body[data-deco=epure] .hero{font-size:clamp(56px,16vw,96px);color:#0b0b0f}
+:root body[data-deco=epure] .hero{color:#0b0b0f}
+body[data-deco=epure] .tname,body[data-deco=terrain] .tname{color:color-mix(in srgb,var(--tc) 58%,#0b0b0f)}
 body[data-deco=epure] button{border-radius:99px;border:0;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 /.08)}
 body[data-deco=epure] button.go{background:#0b0b0f;color:#fff}
 body[data-deco=epure] .pill{border:0;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 /.08)}
@@ -238,12 +241,12 @@ body[data-deco=arene] footer.deco button.on{background:var(--neon);color:#0a1020
 .tcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border-radius:16px;background:var(--card);border:2px solid var(--tc)}
 .tcard svg{width:64px;height:64px;filter:drop-shadow(0 2px 6px rgb(0 0 0 /.25))}
 .tname{font-weight:700;color:var(--tc);font-size:14px;text-transform:uppercase;letter-spacing:.04em}
-.twho{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:32px;line-height:1.05}
+.twho{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(24px,8.2vw,32px);line-height:1.05;overflow-wrap:anywhere}
 .twhat{font-weight:600}
 .tcard .note{margin:4px 0 0}
 .tb{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;border:1.5px solid var(--tc);margin:1px 0}
 body[data-deco=arene] .tcard{background:linear-gradient(150deg,#13214a,#0a1226);border-radius:0;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));box-shadow:inset 0 0 0 2px var(--tc)}
-body[data-deco=arene] .twho{font-family:Teko,sans-serif;font-size:40px;text-transform:uppercase;font-style:italic}
+body[data-deco=arene] .twho{font-family:Teko,sans-serif;font-size:clamp(28px,9.4vw,40px);text-transform:uppercase;font-style:italic}
 body[data-deco=arene] .tcard svg{filter:drop-shadow(0 0 10px var(--tc))}
 body[data-deco=terrain] .tcard{background:#fff;color:#0f1b2b}
 body[data-deco=terrain] .tcard .note{color:#4b5a6a}
@@ -252,6 +255,12 @@ body[data-deco=epure] .tcard{background:#fff;border:0;border-radius:24px;box-sha
 body[data-deco=epure] .twho{font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.03em}
 .tier{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--tc);color:#111;vertical-align:middle;white-space:nowrap}
 button.lnk{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+/* Filet de sécurité : un nom très long, sans espace, ne fait jamais déborder l'écran. */
+button.lnk,#app p,.panel li>span,#app h2,#app h3,.hero,.chip{overflow-wrap:anywhere}
+.chip>small{flex:none}
+/* Boutons « Pointer pour un joueur » : compacts, pour que les longs noms tiennent sur un petit téléphone. */
+.ppl>button{padding:6px 8px;line-height:1.2;min-width:0;overflow-wrap:break-word}.ppl>button small{display:block;font-weight:500;opacity:.85}
+body[data-deco=arene] .ppl>button{padding:6px 12px;font-size:19px;letter-spacing:0;line-height:1.05}
 button.lnk:focus-visible{outline:3px solid var(--ball)}
 .fiche .fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .fnum{text-align:right}.fnum .big{font-size:44px;display:block;line-height:1}.fnum small{color:var(--mute)}
@@ -281,7 +290,7 @@ body[data-deco=epure] .spark{color:var(--acc)}
 .pdet summary{cursor:pointer;font-weight:600;margin:8px 0;min-height:32px}
 #fete{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:99px;background:var(--ball);color:#1b2a05;font-weight:700;font-size:14px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.match{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:104px;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:98px;margin-inline-start:-104px;white-space:normal;font-size:13px;font-style:normal;font-weight:500;line-height:1.35;letter-spacing:0;text-transform:none}.stack td input:not([type=checkbox]){max-width:100%;box-sizing:border-box}.stack td input[data-pf=name]{width:100%}.stack td:empty{display:none}.match{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -320,7 +329,7 @@ const drafts={};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),Math.min(9000,Math.max(2600,String(t).length*65)))}
 function ask(txt,yes='Confirmer'){return new Promise(res=>{const d=$('dlg');$('dlgTxt').textContent=txt;$('dlgYes').textContent=yes;d.showModal();$('dlgYes').onclick=()=>{d.close();res(true)};$('dlgNo').onclick=()=>{d.close();res(false)}})}
 const fmtDate=id=>{const [y,m,d]=id.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long'})};
 function nextThursday(){const d=new Date();d.setDate(d.getDate()+((4-d.getDay()+7)%7));const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}
@@ -328,7 +337,9 @@ const name=id=>S.players[id]?.name||'Joueur retiré';
 
 // ---------- Supabase ----------
 async function rpc(fn,args){
-  const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,...(SUPABASE_ANON_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SUPABASE_ANON_KEY}:{})},body:JSON.stringify(args)});
+  let r;
+  try{r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,...(SUPABASE_ANON_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SUPABASE_ANON_KEY}:{})},body:JSON.stringify(args)})}
+  catch(e){throw new Error('Pas de connexion. Vérifie ton réseau et réessaie.')}
   const t=await r.text(); let j=null; try{j=t?JSON.parse(t):null}catch(e){}
   if(!r.ok)throw new Error(j?.message||'Erreur réseau');
   return j;
@@ -375,7 +386,10 @@ async function load(){
 }
 // Compteur anonyme d'utilisation des fonctions de motivation (une fois par fonction et par jour, sur cet appareil).
 function track(f){try{const k='pbtrk:'+f,d=isoLocal(new Date());if(ls.get(k)===d||!code)return;ls.set(k,d);rpc('track',{p_code:code,p_feature:f}).catch(()=>{})}catch(e){}}
-async function act(fn,args,ok){if(busy)return false;busy=true;try{await rpc(fn,{p_code:code,...args});if(ok)toast(ok);await load();return true}catch(e){toast(e.message);return false}finally{busy=false}}
+// Après un refus du serveur, on recharge l'état : le téléphone n'était peut-être plus à jour.
+async function act(fn,args,ok){if(busy)return false;busy=true;try{await rpc(fn,{p_code:code,...args});if(ok)toast(ok);await load();return true}catch(e){toast(e.message);if(!/Pas de connexion/.test(e.message)){try{await load()}catch(x){}toast(e.message)}return false}finally{busy=false}}
+// Avant une action qui dépend de l'état complet (générer, ronde 2, départ), on repart des données les plus récentes.
+async function fresh(nid){try{await load()}catch(e){}return S.nights[nid]||null}
 
 // ---------- Cote Elo ----------
 // Cote Elo calibrée pour la montée-descente :
@@ -911,7 +925,7 @@ function banner(){
 function remindPanel(){
   const me=ls.get('pbme'), on=ls.get('pbpush')&&ls.get('pbpush')===me&&typeof Notification!=='undefined'&&Notification.permission==='granted';
   let t='<div class="panel"><h2>Rappels sur ton téléphone</h2>';
-  if(on)return t+`<p>Les rappels sont activés. Tant que tu n'as pas répondu, tu recevras un rappel le jeudi soir, le dimanche à 16 h, le mardi à 9 h et le mercredi à 18 h.</p><button data-act="pushOff">Désactiver les rappels</button></div>`;
+  if(on)return t+`<p>Les rappels sont activés. Tant que tu n'as pas répondu, tu recevras un rappel le jeudi soir, le dimanche à 16 h, le mardi à 9 h et le mercredi à 9 h (dernier appel avant la fermeture de midi).</p><button data-act="pushOff">Désactiver les rappels</button></div>`;
   if(isIOS&&!standalone)return t+`<p>Sur iPhone, installe d'abord l'application : ouvre ce site dans <b>Safari</b>, touche le bouton <b>Partager</b> puis <b>Sur l'écran d'accueil</b>. Ouvre ensuite l'application à partir de l'icône et reviens ici.</p></div>`;
   if(!pushOK)return t+`<p class="note">Ce navigateur ne permet pas les notifications. Essaie avec Chrome sur Android ou Safari sur iPhone.</p></div>`;
   return t+`<p>Reçois un rappel pour confirmer ta présence chaque semaine.</p><button class="go" data-act="pushOn"${me?'':' disabled'}>Activer les rappels</button>${me?'':'<p class="note">Choisis d\'abord ton nom dans « Je suis ».</p>'}</div>`;
@@ -1026,7 +1040,7 @@ function vSoiree(){
   h+='</div>';
   if(swapMode){const onCourt=new Set([...Object.values(cs).flat(),...(n.wait||[])]),cand=Object.entries(S.players).filter(([id,p])=>p.active!==false&&!onCourt.has(id)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
     h+=`<div class="panel"><h2>Faire entrer un joueur</h2><div class="row"><label for="inSel">Joueur qui entre</label><select id="inSel"><option value="">Choisis un joueur</option>${cand.map(([id,p])=>`<option value="${esc(id)}"${id===inPick?' selected':''}>${esc(p.name)}${p.sub_only?' (remplaçant)':''}</option>`).join('')}</select></div><p class="note">${inPick?'Touche maintenant le joueur absent sur son terrain : il sera remplacé et placé en attente.':'Choisis le joueur qui entre, puis touche le joueur absent sur son terrain. Les pointages déjà entrés sont conservés.'}</p></div>`;
-    h+=`<p class="note">Pour échanger deux joueurs déjà présents : touche un joueur, puis un autre.</p>`}
+    h+=`<p class="note">Pour échanger deux joueurs déjà présents : touche un joueur, puis un autre. Sur un terrain qui a déjà un pointage, les échanges sont bloqués, mais tu peux encore y faire entrer un joueur.</p>`}
   h+=`<div class="courts${swapMode?' swap':''}">`;
   const order=Object.keys(cs).sort((a,b)=>a-b); if(mc&&mc!=='w')order.sort((a,b)=>(b===mc)-(a===mc));
   for(const c of order){
@@ -1429,7 +1443,9 @@ document.addEventListener('click',async e=>{
   if(a==='remindCopy'){try{await navigator.clipboard.writeText($('remindTxt').value);toast('Message copié')}catch(x){$('remindTxt').select();toast('Texte sélectionné, copie-le')}}
   if(a==='remindNow'&&await ask('Envoyer maintenant une notification à tous ceux qui n\'ont pas confirmé?'))await callReminders('premier',null);
   if(a==='remindTest'){const me=ls.get('pbme');if(!me||!S.push.includes(me)){toast('Active d\'abord les rappels pour ton nom dans Présences');return}await callReminders('test',me)}
-  if(a==='gen'&&await ask('Générer les terrains avec les joueurs confirmés? Les inscriptions seront fermées.'))await generate(n);
+  if(a==='gen'&&await ask('Générer les terrains avec les joueurs confirmés? Les inscriptions seront fermées.')){const f=await fresh(n.id);
+    if(!f||f.status!=='inscription'){render();toast('Les terrains ont déjà été générés');return}
+    await generate(f);return}
   if(a==='rd'){curRound=Number(b.dataset.r);swapSel=null;render()}
   if(a==='offerReg'){const x=b.dataset.id,pr=prorata();
     if(!await ask(`Offrir le statut de régulier à ${name(x)}? ${pr?`Montant au prorata pour le reste de la saison : ${money(pr.amount)} (${pr.left} soirée(s) sur ${pr.total}). Il sera inscrit à la liste des paiements, à payer.`:'Aucun tarif n\'est encore entré pour cette saison dans Inscriptions et paiements.'}`,'Offrir le statut'))return;
@@ -1455,7 +1471,10 @@ document.addEventListener('click',async e=>{
   if(a==='unleft'){if(!await ask(`Annuler le départ de ${name(b.dataset.p)}? Ses matchs restants redeviennent normaux.`))return;await act('admin_player_left',{p_night:n.id,p_player:b.dataset.p,p_round:0,p_done:[]},'Départ annulé');return}
   if(a==='sv'){const r=Number(b.dataset.r),c=b.dataset.c,m=Number(b.dataset.m),[ta,tb]=pairs(n['r'+r][c])[m-1];await saveScore(n,r,c,m,ta,tb)}
   if(a==='ed'){const k=b.dataset.k,q=S.scores[k];drafts[k]={sa:q?String(q.sa):'',sb:q?String(q.sb):'',...(drafts[k]||{}),open:true};render()}
-  if(a==='r2'&&await ask('Passer à la ronde 2? Le 1er de chaque terrain monte, le 4e descend.'))await toRound2(n);
+  if(a==='r2'&&await ask('Passer à la ronde 2? Le 1er de chaque terrain monte, le 4e descend.')){const f=await fresh(n.id);
+    if(!f||f.status!=='r1'){curRound=2;render();return}
+    if(!roundDone(f,1)){render();toast('Un pointage de la ronde 1 a changé : vérifie avant de passer à la ronde 2');return}
+    await toRound2(f);return}
   if(a==='fin'&&await ask('Terminer la soirée? Les cotes et les trophées seront calculés.')){await act('advance',{p_night:n.id,p_status:'fini',p_r2:{}},'Soirée terminée');if(S.admin&&S.nights[n.id]?.status==='fini'){await announce(n.id)}}
   if(a==='annTroph'&&await ask('Envoyer une notification à tous avec les gagnants des trophées?'))await announce(b.dataset.n);
   if(a==='deco'){setDeco(b.dataset.d);return}
