@@ -262,6 +262,10 @@ button.lnk,#app p,.panel li>span,#app h2,#app h3,.hero,.chip{overflow-wrap:anywh
 .ppl>button{padding:6px 8px;line-height:1.2;min-width:0;overflow-wrap:break-word}.ppl>button small{display:block;font-weight:500;opacity:.85}
 body[data-deco=arene] .ppl>button{padding:6px 12px;font-size:19px;letter-spacing:0;line-height:1.05}
 button.lnk:focus-visible{outline:3px solid var(--ball)}
+.pv{margin:14px 0}.pv summary{cursor:pointer;font-weight:700;font-size:17px;padding:6px 0}
+.pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.pvc{border:1px solid var(--line,#2a4178);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pvc b{font-size:15px}.pvc{border-left:5px solid var(--ball)}.pvc span{overflow-wrap:anywhere;font-size:15px}.pvc small{display:block;font-size:12px;opacity:.75}
 /* Pointer pour un joueur : un groupe, une couleur et un symbole par statut. */
 .pgh{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:16px}
 .pic{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;font-weight:800;font-size:.85em;flex:none;font-style:normal}
@@ -820,6 +824,17 @@ function lastCourt(x,before){const ns=Object.values(S.nights).filter(n=>n.status
   for(const n of ns)for(const r of [2,1])for(const [c,ids] of Object.entries(n['r'+r]||{}))if(ids.includes(x))return Number(c);return null}
 // Ordre de départ d'une soirée : réguliers selon l'échelle; remplaçants insérés un terrain plus bas que leur dernier terrain,
 // ou selon leur cote s'ils n'ont jamais joué (suggestion : un administrateur peut ensuite déplacer les joueurs).
+// Aperçu des terrains (administrateurs) : même calcul que « Générer les terrains », sans rien enregistrer.
+function preview(n){
+  const L=lineup(n.id),play=L.play;
+  if(play<4)return `<details class="pv" open><summary>Aperçu des terrains</summary><p class="note">Il faut au moins 4 joueurs confirmés pour former un terrain.</p></details>`;
+  const so=startOrder(n.id,L.order.slice(0,play)),inn=so.order,wait=L.order.slice(play),blk=L.blocked||[];
+  let h=`<details class="pv" open><summary>Aperçu des terrains</summary><p class="note">Ce que donnerait « Générer les terrains » maintenant. Rien n'est enregistré : l'aperçu change si les présences changent.</p><div class="pvg">`;
+  for(let c=1;c<=play/4;c++)h+=`<div class="pvc"><b>Terrain ${c}</b>${inn.slice((c-1)*4,c*4).map(x=>`<span>${esc(name(x))}${so.note[x]?`<small>${esc(so.note[x])}</small>`:''}</span>`).join('')}</div>`;
+  h+=`</div>`;
+  if(wait.length||blk.length)h+=`<p class="note"><b>En attente :</b> ${wait.map(x=>esc(name(x))).join(', ')||'personne'}${blk.length?` · <b>Non placés (liste discrète) :</b> ${blk.map(x=>esc(name(x))).join(', ')}`:''}</p>`;
+  return h+`</details>`;
+}
 function startOrder(nid,ids){
   const {pos}=ladder(), {R}=compute(), regs=ids.filter(x=>pos[x]).sort((a,b)=>pos[a]-pos[b]), subs=ids.filter(x=>!pos[x]), out=[...regs], note={};
   const tgt=x=>{const c=lastCourt(x,nid);if(c){note[x]=`déjà joué au terrain ${c} : placé un terrain plus bas`;return c*4}note[x]='jamais joué : placé selon sa cote';return regs.filter(y=>(R[y]??0)>(R[x]??0)).length};
@@ -1049,7 +1064,7 @@ function vSoiree(){
   const lab={inscription:'Inscriptions ouvertes',r1:'Ronde 1 en cours',r2:'Ronde 2 en cours',fini:'Soirée terminée'}[n.status];
   h+=`<span class="pill${n.status==='r1'||n.status==='r2'?' live':''}">${lab}</span></div>`;
   if(n.status==='inscription'){const L=lineup(n.id),c=L.P.length,w=L.order.length-L.play;
-    return h+`<p class="hero">${c} confirmés</p><p>${L.play/4} terrain(s) complet(s)${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${L.miss} joueur(s) pour compléter un terrain de plus.`:''}${S.admin&&L.Rm.length?` ${L.Rm.length} remplaçant(s) disponible(s).`:''} Donne ta réponse dans l'onglet Présences.</p>`+(S.admin?`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
+    return h+`<p class="hero">${c} confirmés</p><p>${L.play/4} terrain(s) complet(s)${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${L.miss} joueur(s) pour compléter un terrain de plus.`:''}${S.admin&&L.Rm.length?` ${L.Rm.length} remplaçant(s) disponible(s).`:''} Donne ta réponse dans l'onglet Présences.</p>`+(S.admin?preview(n)+`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
   const r=curRound&&n['r'+curRound]&&Object.keys(n['r'+curRound]).length?curRound:(n.status==='r1'?1:2); curRound=r;
   const cs=n['r'+r]||{}, last=Object.keys(cs).length, mc=myCourt(n,r);
   if(n.status==='fini')h+=vTrophies(n.id);
