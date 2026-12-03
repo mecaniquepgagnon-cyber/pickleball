@@ -265,7 +265,12 @@ button.lnk:focus-visible{outline:3px solid var(--ball)}
 .pv{margin:14px 0}.pv summary{cursor:pointer;font-weight:700;font-size:17px;padding:6px 0}
 .pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
 .pvc{border:1px solid var(--line,#2a4178);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.pvc b{font-size:15px}.pvc{border-left:5px solid var(--ball)}.pvc span{overflow-wrap:anywhere;font-size:15px}.pvc small{display:block;font-size:12px;opacity:.75}
+.pvc b{font-size:15px}
+.pvc button.pvp{all:unset;box-sizing:border-box;display:block;padding:4px 6px;margin:0 -6px;border-radius:6px;font-size:15px;cursor:pointer;overflow-wrap:anywhere}
+.pvc button.pvp small{display:block;font-size:12px;opacity:.75}
+.pvc button.pvp.sel{background:var(--ball);color:#0a1020;font-weight:700}
+.pvc button.pvp:focus-visible{outline:2px solid var(--ball)}
+.pvw{margin:0 0 10px}.pvc{border-left:5px solid var(--ball)}.pvc span{overflow-wrap:anywhere;font-size:15px}.pvc small{display:block;font-size:12px;opacity:.75}
 /* Pointer pour un joueur : un groupe, une couleur et un symbole par statut. */
 .pgh{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:16px}
 .pic{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;font-weight:800;font-size:.85em;flex:none;font-style:normal}
@@ -824,15 +829,32 @@ function lastCourt(x,before){const ns=Object.values(S.nights).filter(n=>n.status
   for(const n of ns)for(const r of [2,1])for(const [c,ids] of Object.entries(n['r'+r]||{}))if(ids.includes(x))return Number(c);return null}
 // Ordre de départ d'une soirée : réguliers selon l'échelle; remplaçants insérés un terrain plus bas que leur dernier terrain,
 // ou selon leur cote s'ils n'ont jamais joué (suggestion : un administrateur peut ensuite déplacer les joueurs).
-// Aperçu des terrains (administrateurs) : même calcul que « Générer les terrains », sans rien enregistrer.
+// Aperçu des terrains (administrateurs) : même calcul que « Générer les terrains ». Les échanges faits dans l'aperçu
+// sont gardés sur le serveur (n.pre) et partagés entre admins; ils sont ignorés si la liste des présents a changé.
+let pvSel=null;
+function plan(n){
+  const L=lineup(n.id),play=L.play,blk=L.blocked||[];
+  if(play<4)return {L,play,inn:[],wait:L.order.slice(),blk,changed:false,stale:false};
+  const so=startOrder(n.id,L.order.slice(0,play));let inn=so.order,wait=L.order.slice(play),changed=false,stale=false;
+  const pre=n.pre;
+  if(pre&&Array.isArray(pre.order)&&Array.isArray(pre.wait)){
+    const a=[...pre.order,...pre.wait].slice().sort().join(),b=[...L.order].sort().join();
+    if(a===b&&pre.order.length===play&&new Set([...pre.order,...pre.wait]).size===L.order.length){inn=pre.order.slice();wait=pre.wait.slice();changed=true}else stale=true;
+  }
+  return {L,play,inn,wait,blk,note:so.note,changed,stale};
+}
 function preview(n){
-  const L=lineup(n.id),play=L.play;
-  if(play<4)return `<details class="pv" open><summary>Aperçu des terrains</summary><p class="note">Il faut au moins 4 joueurs confirmés pour former un terrain.</p></details>`;
-  const so=startOrder(n.id,L.order.slice(0,play)),inn=so.order,wait=L.order.slice(play),blk=L.blocked||[];
-  let h=`<details class="pv" open><summary>Aperçu des terrains</summary><p class="note">Ce que donnerait « Générer les terrains » maintenant. Rien n'est enregistré : l'aperçu change si les présences changent.</p><div class="pvg">`;
-  for(let c=1;c<=play/4;c++)h+=`<div class="pvc"><b>Terrain ${c}</b>${inn.slice((c-1)*4,c*4).map(x=>`<span>${esc(name(x))}${so.note[x]?`<small>${esc(so.note[x])}</small>`:''}</span>`).join('')}</div>`;
+  const P=plan(n);
+  if(P.play<4)return `<details class="pv" open><summary>Aperçu des terrains</summary><p class="note">Il faut au moins 4 joueurs confirmés pour former un terrain.</p></details>`;
+  const nm=x=>`<button class="pvp${pvSel===x?' sel':''}" data-act="pvsw" data-p="${esc(x)}">${esc(name(x))}${!P.changed&&P.note[x]?`<small>${esc(P.note[x])}</small>`:''}</button>`;
+  let h=`<details class="pv" open><summary>Aperçu des terrains${P.changed?' <span class="pill">modifié</span>':''}</summary><p class="note">Ce que donnera « Générer les terrains ». Touche un joueur, puis un autre, pour les échanger (aussi avec la liste d'attente). Les autres admins voient les mêmes échanges.</p>`;
+  if(P.stale)h+=`<p class="note"><b>Les présences ont changé depuis les échanges : retour à l'ordre automatique.</b></p>`;
+  h+=`<div class="pvg">`;
+  for(let c=1;c<=P.play/4;c++)h+=`<div class="pvc"><b>Terrain ${c}</b>${P.inn.slice((c-1)*4,c*4).map(nm).join('')}</div>`;
   h+=`</div>`;
-  if(wait.length||blk.length)h+=`<p class="note"><b>En attente :</b> ${wait.map(x=>esc(name(x))).join(', ')||'personne'}${blk.length?` · <b>Non placés (liste discrète) :</b> ${blk.map(x=>esc(name(x))).join(', ')}`:''}</p>`;
+  if(P.wait.length)h+=`<div class="pvc pvw"><b>En attente</b>${P.wait.map(nm).join('')}</div>`;
+  if(P.blk.length)h+=`<p class="note"><b>Non placés (liste discrète) :</b> ${P.blk.map(x=>esc(name(x))).join(', ')}</p>`;
+  if(P.changed||P.stale)h+=`<button class="lnk" data-act="pvreset">Revenir à l'ordre automatique</button>`;
   return h+`</details>`;
 }
 function startOrder(nid,ids){
@@ -842,9 +864,9 @@ function startOrder(nid,ids){
   return {order:out,note};
 }
 async function generate(n){
-  const {R}=compute(), L=lineup(n.id), play=L.play;
+  const P=plan(n), play=P.play;
   if(play<4){toast('Il faut au moins 4 joueurs confirmés');return}
-  const so=startOrder(n.id,L.order.slice(0,play)), inn=so.order, wait=L.order.slice(play).concat(L.blocked||[]), r1={};
+  const inn=P.inn, wait=P.wait.concat(P.blk), r1={};
   for(let c=1;c<=play/4;c++)r1[c]=inn.slice((c-1)*4,c*4);
   curRound=1; await saveNight({...n,status:'r1',r1,r2:{},wait,courts:play/4},'Terrains générés');
 }
@@ -1479,6 +1501,13 @@ document.addEventListener('click',async e=>{
   if(a==='remindCopy'){try{await navigator.clipboard.writeText($('remindTxt').value);toast('Message copié')}catch(x){$('remindTxt').select();toast('Texte sélectionné, copie-le')}}
   if(a==='remindNow'&&await ask('Envoyer maintenant une notification à tous ceux qui n\'ont pas confirmé?'))await callReminders('premier',null);
   if(a==='remindTest'){const me=ls.get('pbme');if(!me||!S.push.includes(me)){toast('Active d\'abord les rappels pour ton nom dans Présences');return}await callReminders('test',me)}
+  if(a==='pvsw'&&n){const x=b.dataset.p;if(!pvSel||pvSel===x){pvSel=pvSel===x?null:x;render();return}
+    const f=await fresh(n.id);if(!f||f.status!=='inscription'){pvSel=null;render();return}
+    const P=plan(f),all=[...P.inn,...P.wait],i=all.indexOf(pvSel),j=all.indexOf(x);pvSel=null;
+    if(i<0||j<0){render();toast('Les présences ont changé : vérifie l\'aperçu');return}
+    [all[i],all[j]]=[all[j],all[i]];
+    await act('admin_set_preview',{p_night:f.id,p_pre:{order:all.slice(0,P.play),wait:all.slice(P.play)}},'Joueurs échangés dans l\'aperçu');return}
+  if(a==='pvreset'&&n){pvSel=null;await act('admin_set_preview',{p_night:n.id,p_pre:null},'Aperçu remis à l\'ordre automatique');return}
   if(a==='gen'&&await ask('Générer les terrains avec les joueurs confirmés? Les inscriptions seront fermées.')){const f=await fresh(n.id);
     if(!f||f.status!=='inscription'){render();toast('Les terrains ont déjà été générés');return}
     await generate(f);return}
