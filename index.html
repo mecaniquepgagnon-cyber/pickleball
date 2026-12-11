@@ -905,8 +905,22 @@ async function enablePush(){
     const perm=await Notification.requestPermission(); if(perm!=='granted'){toast('Notifications refusées. Tu peux les permettre dans les réglages du téléphone.');return}
     const reg=swReg||await navigator.serviceWorker.ready;
     const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
-    await rpc('save_push',{p_code:code,p_player:me,p_sub:sub.toJSON()}); ls.set('pbpush',me); toast('Rappels activés sur ce téléphone'); render();
+    await rpc('save_push',{p_code:code,p_player:me,p_sub:sub.toJSON()}); ls.set('pbpush',me); try{const c=await caches.open('pb-push');await c.put('info',new Response(JSON.stringify({code,player:me})))}catch(x){} toast('Rappels activés sur ce téléphone'); render();
   }catch(e){toast('Impossible d\'activer les rappels: '+e.message)}
+}
+// Resynchronise en silence l'abonnement de ce téléphone avec la base de données, à chaque ouverture.
+// Le téléphone peut changer d'abonnement sans prévenir; sans cette resynchro, la base perdait le joueur.
+let lastSync=0;
+async function syncPush(){
+  try{
+    const me=ls.get('pbme');
+    if(!code||!me||ls.get('pbpush')!==me||!pushOK||Notification.permission!=='granted')return;
+    if(Date.now()-lastSync<30*60*1000)return; lastSync=Date.now();
+    const reg=swReg||await navigator.serviceWorker.ready;
+    const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+    await rpc('save_push',{p_code:code,p_player:me,p_sub:sub.toJSON()});
+    try{const c=await caches.open('pb-push');await c.put('info',new Response(JSON.stringify({code,player:me})))}catch(x){}
+  }catch(e){lastSync=0}
 }
 async function disablePush(){
   try{const reg=swReg||await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
@@ -1631,7 +1645,8 @@ setInterval(()=>{if(!code||busy||document.visibilityState!=='visible'||(document
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
 function setDeco(d){if(!['arene','terrain','epure'].includes(d))d='arene';document.body.dataset.deco=d;ls.set('pbdeco',d);for(const x of document.querySelectorAll('footer.deco button'))x.classList.toggle('on',x.dataset.d===d);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d==='epure'?'#0b0b0f':d==='arene'?'#0a1430':'#1a4f8f'}
 setDeco(ls.get('pbdeco')||'arene');
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;syncPush()}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncPush()});
 code=ls.get('pbcode'); route(); load();
 }
 </script>
