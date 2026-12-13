@@ -579,8 +579,8 @@ function vParcours(id){const P=parcours(id).filter(p=>inSaison(p.d,skNow()));if(
   <div class="pstats"><div><span class="big">${P.length}</span><small>soirées jouées</small></div><div><span class="big">${best}</span><small>meilleur terrain</small></div><div><span class="big">${avg.toFixed(1).replace('.',',')}</span><small>terrain moyen, 4 dernières</small></div><div><span class="big">${t1}</span><small>fois au terrain 1</small></div></div>
   <svg class="spark parc" viewBox="0 0 ${W} ${H}" aria-label="Terrain à chaque soirée">${Array.from({length:maxC},(_,i)=>`<line x1="0" x2="${W}" y1="${ys(i+1)}" y2="${ys(i+1)}" stroke="currentColor" stroke-opacity=".12"/>`).join('')}<polyline fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${P.map((p,i)=>`${xs(i).toFixed(1)},${ys(p.c).toFixed(1)}`).join(' ')}"/>${P.map((p,i)=>`<circle cx="${xs(i).toFixed(1)}" cy="${ys(p.c).toFixed(1)}" r="3.5" fill="${p.src==='app'?'currentColor':'var(--bg)'}" stroke="currentColor" stroke-width="2"/>`).join('')}</svg>
   <div class="sparkl"><span>Terrain 1 en haut</span><span>${esc(lab(P[0].d))} à ${esc(lab(P[P.length-1].d))}</span></div>
-  <details class="pdet"><summary>Voir chaque soirée</summary><ul class="list">${[...P].reverse().map(p=>`<li><span>${esc(lab(p.d))}</span><span>Terrain ${p.c}, ${p.pos}<sup>${p.pos===1?'er':'e'}</sup>${p.src==='fwango'?' <small class="note">(Fwango)</small>':''}</span></li>`).join('')}</ul></details>
-  <p class="note">Avant l'application, seuls le terrain et la position finale de chaque soirée sont connus (données de Fwango). Ils ne comptent pas dans la cote, les trophées ni les badges.</p>`}
+  <details class="pdet"><summary>Voir chaque soirée</summary><ul class="list">${[...P].reverse().map(p=>`<li><span>${esc(lab(p.d))}</span><span>Terrain ${p.c}, ${p.pos}<sup>${p.pos===1?'er':'e'}</sup>${p.src==='fwango'?' <small class="note">(avant l\'application)</small>':''}</span></li>`).join('')}</ul></details>
+  ${P.some(p=>p.src==='fwango')?`<p class="note">Avant l'application, seuls le terrain et la position finale de chaque soirée sont connus. Ils ne comptent pas dans la cote, les trophées ni les badges.</p>`:''}`}
 // ---------- Bilan de fin de saison ----------
 // Visible dans Ma fiche dès le lendemain de la dernière soirée d'une saison (et pour toute saison passée choisie).
 function bilan(id,sk){
@@ -658,7 +658,7 @@ function myPayPanel(id){
 }
 function vFiche(){
   const {R,st:ST}=deep(), {D,pal}=deep(skNow()), id=ficheId||ls.get('pbme'), all=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
-  let h=saisonPicker()+`<div class="row" style="margin-bottom:14px"><label for="ficheSel">Fiche de</label><select id="ficheSel"><option value="">Choisis un joueur</option>${all.map(([x,p])=>`<option value="${esc(x)}"${x===id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+  let h=`<div class="row" style="margin-bottom:12px"><button data-act="goVerif">📱 Vérifier mon téléphone</button></div>`+saisonPicker()+`<div class="row" style="margin-bottom:14px"><label for="ficheSel">Fiche de</label><select id="ficheSel"><option value="">Choisis un joueur</option>${all.map(([x,p])=>`<option value="${esc(x)}"${x===id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
   if(!id||!S.players[id])return h+`<p class="note">Choisis un joueur pour voir sa fiche.</p>`;
   const o=D[id]||{b:{},hist:[],mates:{},opps:{},best:Number(S.players[id].seed)||0,pts:0}, r=R[id]||1500, lp=ladder().pos[id];
   track('fiche');
@@ -1221,7 +1221,7 @@ function vClassement(){
   const tro=id=>{const c=pal[id];return c?TROPH.filter(t=>c[t.k]).map(t=>`<span class="tb" style="--tc:${t.col}" title="${t.name}">${c[t.k]}&nbsp;${t.name.replace(/^Le /,'').split(/[ -]/).pop()}</span>`).join(' '):''};
   const tabs=`<div class="row" style="margin-bottom:10px"><button data-act="clsSort" data-s="echelle" class="${clsSort!=='cote'?'go':''}">Échelle</button><button data-act="clsSort" data-s="cote" class="${clsSort==='cote'?'go':''}">Cote</button></div>`;
   const expl=clsSort==='cote'?`<p class="note">Cote Elo : une victoire contre plus fort rapporte plus, et un gros écart ajoute un bonus. La cote change une fois par soirée. Un nouveau joueur bouge plus vite pendant ses 12 premiers matchs. Une absence ne change pas la cote.</p>`
-    :`<p class="note">L'échelle décide où chacun commence le jeudi : les présents remplissent les terrains dans l'ordre de leur rang, 4 par terrain. Après chaque soirée, on reprend l'ordre de fin de soirée (le 1er de chaque terrain monte, le 4e descend). Un absent recule d'une place. Au début de chaque saison, l'échelle est refaite selon la cote.</p>`;
+    :`<p class="note">L'échelle décide où chacun commence le jeudi : les présents remplissent les terrains dans l'ordre de leur rang, 4 par terrain. Après chaque soirée, on reprend l'ordre de fin de soirée (le 1er de chaque terrain monte, le 4e descend). Un absent recule de 4 places. Au début de chaque saison, l'échelle est refaite selon la cote.</p>`;
   return saisonPicker()+tabs+expl+`<table class="stack"><thead><tr><th>${clsSort==='cote'?'#':'Rang'}</th><th>Joueur</th><th class="r">Cote</th><th class="r">Dernière soirée</th><th class="r">V-D</th><th class="r">Diff.</th><th class="r">Soirées</th><th>Trophées</th></tr></thead><tbody>${rows.map(([id,p],i)=>{const t=st[id],z=D[id]||E,d=Math.round(t.last),df=z.pf-z.pa;return `<tr${id===ls.get('pbme')?' class="meRow"':''}><td>${clsSort==='cote'?i+1:(pos[id]??'R')}</td><td><button class="lnk" data-act="fiche" data-p="${esc(id)}">${esc(p.name)}</button>${fiTag(st[id])}${p.sub_only?' <span class="tier" style="--tc:#c9ced6">Remplaçant</span>':''}${S.admin&&p.blocked?' <span class="tier" style="--tc:#ff7a59">Non placé</span>':''}</td><td class="r big">${Math.round(R[id])}</td><td class="r ${d>0?'plus':d<0?'minus':''}">${t.lastNight?(d>0?'+':'')+d:''}</td><td class="r">${z.wins}-${z.l}</td><td class="r">${df>0?'+':''}${df}</td><td class="r">${z.nset.size}</td><td>${tro(id)}</td></tr>`}).join('')}</tbody></table>`;
 }
 const RULES_DEFAUT=`## Les soirées
@@ -1275,6 +1275,38 @@ Une règle peut être changée au besoin, sur décision de la majorité des admi
 Écris aux administrateurs avec le formulaire au bas de cette page.`;
 let rulesEdit=false;
 function fmtRules(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('## ')?`<h2>${esc(l.slice(3))}</h2>`:l.startsWith('- ')?`<p>• ${esc(l.slice(2))}</p>`:`<p>${esc(l)}</p>`).join('')}
+// ---------- Vérifier mon téléphone ----------
+// Liste de contrôle pour chaque joueur, sur son propre téléphone. Lien à partager : adresse du site + #verif
+let verifSub;
+function verifCheckSub(){verifSub=null;(async()=>{try{const r=swReg||await navigator.serviceWorker.ready;verifSub=!!(await r.pushManager.getSubscription())}catch(e){verifSub=false}if(view==='verif')render()})()}
+function vVerif(){
+  const me=ls.get('pbme'), p=me&&S.players[me]&&S.players[me].active!==false?S.players[me]:null, items=[];
+  const it=(ok,titre,txt)=>items.push({ok,titre,txt});
+  const btn=(act,lab,go)=>`<div class="row" style="margin-top:8px"><button${go?' class="go"':''} data-act="${act}">${lab}</button></div>`;
+  it(!!p,'Ton nom',p?`Ce téléphone est associé à <b>${esc(p.name)}</b>.`:`Choisis ton nom une fois pour toutes sur ce téléphone.${whoBar()}`);
+  if(p)it('info','Ton statut',p.sub_only?'Tu es <b>remplaçant</b> : chaque semaine, tu peux indiquer si tu es disponible pour remplacer.':'Tu es <b>régulier</b> : confirme ta présence chaque semaine avant le mercredi midi.');
+  if(inAppBrowser)it(false,'Navigateur',`Tu es dans ${esc(inAppName||'une autre application')}. Les rappels et l'installation ne fonctionnent pas ici.${btn('openBrowser',isIOS?'Ouvrir dans Safari':'Ouvrir dans le navigateur',1)}`);
+  else if(isMobile)it(standalone?true:isIOS?false:'warn','Application installée',standalone?'Tu utilises l\'application installée.':`${isIOS?'Sur iPhone, l\'application doit être installée pour recevoir les rappels.':'L\'installer te donne une icône sur l\'écran d\'accueil.'}${installEvt?btn('install','Installer l\'application',1):btn('diagReset','Voir comment l\'installer')}`);
+  if(!inAppBrowser){
+    const denied=typeof Notification!=='undefined'&&Notification.permission==='denied';
+    if(!pushOK)it(false,'Rappels',isIOS&&!standalone?'Installe d\'abord l\'application (point ci-dessus), puis ouvre-la à partir de son icône.':'Ce navigateur ne permet pas les notifications. Essaie avec Chrome sur Android ou Safari sur iPhone.');
+    else if(denied)it(false,'Rappels','Les notifications sont bloquées pour la ligue. Permets-les dans les réglages du téléphone, puis rouvre l\'application.');
+    else if(!pushIsOn())it(false,'Rappels',`Les rappels ne sont pas activés sur ce téléphone.${p?btn('pushOn','Activer les rappels',1)+'<p class="note">Touche <b>Autoriser</b> quand le téléphone le demande.</p>':''}`);
+    else{
+      if(verifSub===undefined)verifCheckSub();
+      if(verifSub===false)it(false,'Rappels','Les rappels étaient activés, mais le téléphone a perdu son abonnement.'+btn('pushOn','Réparer les rappels',1));
+      else it(verifSub===null?'warn':true,'Rappels',(verifSub===null?'Vérification en cours…':'Les rappels sont activés.')+btn('verifTest','M\'envoyer une notification d\'essai'));
+    }
+  }
+  const n=presNight();
+  if(p&&n){const r=S.rsvp[n.id+'__'+me];it(r?true:'warn',`Ta réponse pour ${fmtDate(n.id)}`,r?`Réponse donnée : <b>${esc(presLabel(r.status))}</b>.`:`Tu n'as pas encore répondu.<div class="row" style="margin-top:8px"><button class="go" data-act="goHash" data-h="presences">Aller aux présences</button></div>`)}
+  const bad=items.filter(x=>x.ok===false).length, warn=items.filter(x=>x.ok==='warn').length;
+  const ic=o=>o===true?'✅':o===false?'❌':o==='warn'?'⚠️':'ℹ️';
+  return `<h2 style="margin-top:0">Vérifier mon téléphone</h2>
+  <p class="hero" style="font-size:22px">${bad?`${bad} point${bad>1?'s':''} à régler`:warn?'Presque prêt':'Tout est prêt!'}</p>
+  <p class="note">Fais cette vérification sur le téléphone que tu utilises le jeudi.</p>
+  <ul class="list">${items.map(x=>`<li style="display:block"><b>${ic(x.ok)} ${esc(x.titre)}</b><div style="margin-top:4px">${x.txt}</div></li>`).join('')}</ul>`;
+}
 function vLigue(){
   const txt=S.rules||RULES_DEFAUT, me=ls.get('pbme')||'', all=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
   const regles=rulesEdit&&S.admin?`<textarea id="rulesTxt" style="min-height:420px">${esc(txt)}</textarea><p class="note">Une ligne qui commence par « ## » devient un titre. Une ligne qui commence par « - » devient un point de liste.</p><div class="row"><button class="go" data-act="rulesSave">Enregistrer</button><button data-act="rulesCancel">Annuler</button>${S.rules?'<button class="warn" data-act="rulesReset">Revenir au texte d&#39;origine</button>':''}</div>`
@@ -1399,19 +1431,21 @@ function myInitials(){const f=$('payIni'),v=(f&&f.value.trim())||ls.get('pbinit'
   const me=S.players[ls.get('pbme')];return me?me.name.split(/[\s-]+/).filter(Boolean).map(w=>w[0]).join('').toUpperCase().slice(0,4):''}
 const money=v=>v==null||v===''?'':Number(v).toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
 const thursdays=(a,b)=>{const out=[];let d=a;while(d<=b){if(isThu(d)&&!FERMES.includes(d))out.push(d);d=addD(d,1)}return out};
+// Onglet Paiements : pendant les 3 dernières semaines d'une saison, on ouvre déjà la saison suivante (période d'inscription).
+function payDefault(){const t=todayIso(),i=BLOCS.findIndex(b=>t<=b.last);if(i<0)return BLOCS[BLOCS.length-1].first;return BLOCS[i+1]&&t>=addD(BLOCS[i].last,-21)?BLOCS[i+1].first:BLOCS[i].first}
 function seasonNow(){const t=todayIso();return (BLOCS.find(b=>t<=b.last)||BLOCS[BLOCS.length-1]).first}
 function prorata(){const k=seasonNow(),f=S.fees[k],b=BLOCS.find(x=>x.first===k);if(!f||!b||!f.regular_amount)return null;
   const all=thursdays(b.first,b.last),t=todayIso(),left=all.filter(d=>d>=t&&!(S.nights[d]&&S.nights[d].status==='fini')).length;
   return {season:k,total:all.length,left,amount:Math.round(Number(f.regular_amount)*left/Math.max(1,all.length)*100)/100}}
 function payPanel(){
-  const k=paySeason||seasonNow(), f=S.fees[k]||{}, b=BLOCS.find(x=>x.first===k), ini=ls.get('pbinit')||myInitials(), t=todayIso();
+  const k=paySeason||payDefault(), f=S.fees[k]||{}, b=BLOCS.find(x=>x.first===k), ini=ls.get('pbinit')||myInitials(), t=todayIso();
   const regs=Object.entries(S.players).filter(([,p])=>p.active!==false).sort((a,c)=>(!!a[1].sub_only-!!c[1].sub_only)||a[1].name.localeCompare(c[1].name,'fr'));
   const R=id=>S.regs[k+'__'+id]||null, ins=regs.filter(([id])=>R(id)?.registered), paid=ins.filter(([id])=>R(id).paid), late=ins.filter(([id])=>!R(id).paid&&f.due&&t>f.due);
   const tot=ins.reduce((m,[id])=>m+Number(R(id).amount??f.regular_amount??0),0), got=paid.reduce((m,[id])=>m+Number(R(id).amount??f.regular_amount??0),0);
   const subN=b?Object.values(S.nights).filter(n=>n.id>=b.first&&n.id<=b.last&&n.status!=='inscription').sort((a,c)=>c.id.localeCompare(a.id)):[];
   const subRows=subN.flatMap(n=>[...new Set([...Object.values(n.r1||{}).flat(),...Object.values(n.r2||{}).flat()])].filter(x=>S.players[x]&&!isReg(x)).map(x=>[n.id,x]));
-  let h=`<div class="panel banner"><h2 style="margin-top:0">Inscriptions et paiements <span class="pill">Version projet</span></h2>
-  <p class="note">À tester et valider par les administrateurs. Aucune information personnelle : seulement le nom, le statut et les initiales de l'administrateur qui a reçu le paiement. Les joueurs ne voient rien tant que « Afficher aux joueurs » n'est pas coché.</p>
+  let h=`<div class="panel banner"><h2 style="margin-top:0">Inscriptions et paiements</h2>
+  <p class="note">Aucune information personnelle : seulement le nom, le statut et les initiales de l'administrateur qui a reçu le paiement. Les joueurs ne voient rien tant que « Afficher aux joueurs » n'est pas coché.</p>
   <div class="row"><label for="paySeasonSel">Saison</label><select id="paySeasonSel">${SAISONS.map(x=>`<option value="${esc(x.k)}"${x.k===k?' selected':''}>${esc(x.label)}</option>`).join('')}</select><label for="payIni">Tes initiales</label><input id="payIni" value="${esc(ini)}" maxlength="4" style="width:80px" placeholder="ex. PG"></div>
   <h3 class="fh">Tarifs et modalités</h3>
   <div class="row" style="margin:6px 0"><label for="feeReg" style="min-width:190px">Régulier, pour la saison ($)</label><input id="feeReg" inputmode="decimal" style="width:110px" value="${esc(f.regular_amount??'')}"></div>
@@ -1422,7 +1456,10 @@ function payPanel(){
   <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="feeVis"${f.visible?' checked':''} style="min-height:24px;width:24px"> Afficher aux joueurs (chacun voit seulement son statut, la date limite et le mode de paiement, sans le montant)</label>
   <button class="go" data-act="feeSave">Enregistrer les tarifs</button>
   <h3 class="fh" style="margin-top:18px">Réguliers inscrits</h3>
-  <p>${ins.length} inscrit(s), ${paid.length} payé(s), ${ins.length-paid.length} à payer. Reçu ${money(got)} sur ${money(tot)}.</p>
+  <p>${ins.length} inscrit(s) sur ${MAXC*4} places, ${paid.length} payé(s), ${ins.length-paid.length} à payer. Reçu ${money(got)} sur ${money(tot)}.</p>
+  ${ins.length>MAXC*4?`<p class="pill live">Attention : ${ins.length} inscrits pour ${MAXC*4} places (${MAXC} terrains).</p>`:''}
+  ${k>=payDefault()?(()=>{const toSub=regs.filter(([id,p])=>!p.sub_only&&!R(id)?.registered),toReg=regs.filter(([id,p])=>p.sub_only&&R(id)?.registered);
+    return ins.length&&(toSub.length||toReg.length)?`<div class="panel" style="margin:10px 0"><h3 class="fh" style="margin-top:0">Appliquer les inscriptions</h3><p class="note">Les inscrits deviennent réguliers et les autres deviennent remplaçants, pour ${esc(saisonLabel(k))}. À faire une fois la liste des inscrits complète.</p>${toSub.length?`<p>Deviendront remplaçants : ${toSub.map(([,p])=>esc(p.name)).join(', ')}</p>`:''}${toReg.length?`<p>Deviendront réguliers : ${toReg.map(([,p])=>esc(p.name)).join(', ')}</p>`:''}<button class="go" data-act="regApply">Appliquer</button></div>`:''})():''}
   ${late.length?`<p class="pill live">En retard depuis le ${esc(fmtCourt(f.due))} : ${late.map(([id])=>esc(name(id))).join(', ')}</p>`:''}
   <p class="note">Coche « Inscrit » pour chaque régulier de la saison. Le montant par défaut est le tarif de la saison; change-le au besoin (prorata). « Payé » enregistre tes initiales et la date du jour.</p>
   <ul class="list paylist">${regs.map(([id,p])=>{const r=R(id);return `<li><span>${esc(p.name)}${p.sub_only?' <small class="note">(remplaçant)</small>':''}${r?.paid?`<br><small class="note">Reçu par ${esc(r.paid_by||'')} ${r.paid_at?esc(fmtCourt(String(r.paid_at).slice(0,10))):''}</small>`:''}</span><span class="pc"><label><input type="checkbox" data-reg="${esc(id)}"${r?.registered?' checked':''}> Inscrit</label><input data-regamt="${esc(id)}" inputmode="decimal" value="${esc(r?.amount??'')}" placeholder="${esc(f.regular_amount??'$')}" aria-label="Montant de ${esc(p.name)}"${r?.registered?'':' disabled'}><label><input type="checkbox" data-regpaid="${esc(id)}"${r?.paid?' checked':''}${r?.registered?'':' disabled'}> Payé</label></span></li>`}).join('')}</ul>
@@ -1447,7 +1484,7 @@ function render(){
    $('sub').textContent=!code||!S.ready?'8 terrains, montée et descente, cote Elo':live?`Soirée en cours : ${fmtDate(live.id)}`:nx?`Prochaine soirée : ${fmtDate(nx.id)}`:last?`Dernière soirée : ${fmtDate(last.id)}`:'8 terrains, montée et descente, cote Elo'}
   if(!code){$('app').innerHTML=vLogin();return}
   if(!S.ready){$('app').innerHTML='<p class="note">Chargement de la ligue…</p>';return}
-  $('app').innerHTML=banner()+offerCard()+{soiree:vSoiree,presences:vPresences,classement:vClassement,fiche:vFiche,ligue:vLigue,admin:vAdmin}[view]();
+  $('app').innerHTML=banner()+offerCard()+{soiree:vSoiree,presences:vPresences,classement:vClassement,fiche:vFiche,ligue:vLigue,admin:vAdmin,verif:vVerif}[view]();
   for(const id in keep){const e=$(id);if(e&&e.defaultValue===keep[id][1])e.value=keep[id][0]}
   for(const id in keepSel){const e=$(id);if(e&&[...e.options].some(o=>o.value===keepSel[id]))e.value=keepSel[id]}
   if(openD.size)for(const e of document.querySelectorAll('#app details>summary'))if(openD.has(e.textContent))e.parentElement.open=true;
@@ -1465,13 +1502,13 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='inSel'){inPick=t.value;swapSel=null;render()}
   if(t.id==='paySeasonSel'){paySeason=t.value;render();return}
   if(t.id==='payIni'){ls.set('pbinit',t.value.trim().toUpperCase());toast('Initiales enregistrées');return}
-  if(t.dataset.reg||t.dataset.regamt||t.dataset.regpaid){const k=paySeason||seasonNow(),id=t.dataset.reg||t.dataset.regamt||t.dataset.regpaid,r=S.regs[k+'__'+id]||{},f=S.fees[k]||{},ini=myInitials();
+  if(t.dataset.reg||t.dataset.regamt||t.dataset.regpaid){const k=paySeason||payDefault(),id=t.dataset.reg||t.dataset.regamt||t.dataset.regpaid,r=S.regs[k+'__'+id]||{},f=S.fees[k]||{},ini=myInitials();
     const reg=t.dataset.reg?t.checked:!!r.registered, paid=t.dataset.regpaid?t.checked:(t.dataset.reg&&!t.checked?false:!!r.paid);
     if(paid&&!r.paid&&!ini){t.checked=false;toast('Entre d\'abord tes initiales dans la case « Tes initiales », en haut de la section');const fi=$('payIni');if(fi){fi.scrollIntoView({block:'center'});fi.focus()}return}
     const amt=t.dataset.regamt?(t.value.trim()===''?null:Number(t.value.replace(',','.'))):(r.amount??(f.regular_amount??null));
     if(amt!=null&&!isFinite(amt)){toast('Montant invalide');return}
     await act('admin_reg_save',{p_season:k,p_player:id,p_registered:reg,p_amount:amt,p_paid:paid,p_by:paid?(r.paid?r.paid_by:ini):null,p_note:r.note||null},paid&&!r.paid?`Paiement de ${name(id)} noté`:'Enregistré');return}
-  if(t.dataset.subpay){const [nid,x]=t.dataset.subpay.split('|'),ini=myInitials(),f=S.fees[paySeason||seasonNow()]||{};
+  if(t.dataset.subpay){const [nid,x]=t.dataset.subpay.split('|'),ini=myInitials(),f=S.fees[paySeason||payDefault()]||{};
     if(t.checked&&!ini){t.checked=false;toast('Entre d\'abord tes initiales dans la case « Tes initiales », en haut de la section');const fi=$('payIni');if(fi){fi.scrollIntoView({block:'center'});fi.focus()}return}
     await act('admin_subpay_save',{p_night:nid,p_player:x,p_paid:t.checked,p_by:t.checked?ini:null,p_amount:f.sub_amount??null},t.checked?'Paiement noté':'Paiement retiré');return}
   if(t.dataset.so){await act('admin_set_sub_only',{p_id:t.dataset.so,p_flag:t.checked},t.checked?'Remplaçant seulement':'Joueur actif régulier')}
@@ -1497,7 +1534,9 @@ document.addEventListener('click',async e=>{
     if(!swapSel){swapSel=p;render();return} const x=swapSel;swapSel=null;
     if(x[0]===p[0]&&x[1]===p[1]){render();return} await doSwap(n,curRound,x,p); return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const a=b.dataset.act,n=S.nights[curNight];
-  if(a==='pushOn')await enablePush();
+  if(a==='pushOn'){await enablePush();verifSub=undefined;if(view==='verif')render()}
+  if(a==='verifTest'){try{const r=swReg||await navigator.serviceWorker.ready;await r.showNotification('Pickleball jeudi',{body:'Ça fonctionne! Tes rappels arriveront ici.',icon:'icon-192.png',badge:'icon-192.png',data:{url:'./#verif'}});toast('Notification envoyée. Si rien n\'apparaît, vérifie les réglages de notifications du téléphone.')}catch(x){toast('Impossible d\'afficher une notification : '+x.message)}return}
+  if(a==='goVerif'||a==='goHash'){location.hash='#'+(b.dataset.h||'verif');return}
   if(a==='ics'){downloadIcs(b.dataset.n);return}
   if(a==='shareImg'){await shareImage(b.dataset.n);return}
   if(a==='exportXlsx'){await exportExcel();return}
@@ -1529,7 +1568,12 @@ document.addEventListener('click',async e=>{
   if(a==='offerReg'){const x=b.dataset.id,pr=prorata();
     if(!await ask(`Offrir le statut de régulier à ${name(x)}? ${pr?`Montant au prorata pour le reste de la saison : ${money(pr.amount)} (${pr.left} soirée(s) sur ${pr.total}). Il sera inscrit à la liste des paiements, à payer.`:'Aucun tarif n\'est encore entré pour cette saison dans Inscriptions et paiements.'}`,'Offrir le statut'))return;
     if(busy)return;busy=true;try{await rpc('admin_set_sub_only',{p_code:code,p_id:x,p_flag:false});if(pr)await rpc('admin_reg_save',{p_code:code,p_season:pr.season,p_player:x,p_registered:true,p_amount:pr.amount,p_paid:false,p_by:null,p_note:'Prorata (ancien remplaçant)'});toast(`${name(x)} est maintenant régulier`)}catch(e){toast(e.message)}finally{busy=false}await load();return}
-  if(a==='feeSave'){const k=paySeason||seasonNow(),num=id=>{const v=$(id).value.trim().replace(',','.');return v===''?null:Number(v)};const r=num('feeReg'),sb=num('feeSub');
+  if(a==='regApply'){const k=paySeason||payDefault(),R=id=>S.regs[k+'__'+id];
+    const act0=Object.entries(S.players).filter(([,p])=>p.active!==false),toSub=act0.filter(([id,p])=>!p.sub_only&&!R(id)?.registered),toReg=act0.filter(([id,p])=>p.sub_only&&R(id)?.registered);
+    const n=act0.filter(([id])=>R(id)?.registered).length;
+    if(!await ask(`${toSub.length} joueur(s) deviendront remplaçants et ${toReg.length} deviendront réguliers. Il y aura ${n} réguliers pour ${MAXC*4} places. Continuer?`,'Appliquer'))return;
+    if(busy)return;busy=true;let ok=0;try{for(const [id] of toSub){await rpc('admin_set_sub_only',{p_code:code,p_id:id,p_flag:true});ok++}for(const [id] of toReg){await rpc('admin_set_sub_only',{p_code:code,p_id:id,p_flag:false});ok++}toast(`Inscriptions appliquées : ${ok} changement(s)`)}catch(x){toast(x.message)}finally{busy=false}await load();return}
+  if(a==='feeSave'){const k=paySeason||payDefault(),num=id=>{const v=$(id).value.trim().replace(',','.');return v===''?null:Number(v)};const r=num('feeReg'),sb=num('feeSub');
     if((r!=null&&!isFinite(r))||(sb!=null&&!isFinite(sb))){toast('Montant invalide');return}
     await act('admin_fees_save',{p_season:k,p_regular:r,p_sub:sb,p_due:$('feeDue').value||null,p_mode_reg:$('feeModeReg').value.trim(),p_mode_sub:$('feeModeSub').value.trim(),p_visible:$('feeVis').checked},'Tarifs enregistrés');return}
   if(a==='autoOffer'){const on=!S.autoOffer;if(!await ask(on?'Allumer l\'offre automatique? Le jeudi à midi, les places encore libres seront offertes à tous : le premier qui confirme joue.':'Éteindre l\'offre automatique? Seuls les administrateurs offriront les places libres.',on?'Allumer':'Éteindre'))return;
@@ -1586,7 +1630,7 @@ document.addEventListener('click',async e=>{
     if(busy)return;busy=true;let ok=false;try{await rpc('confirm_sub',{p_code:code,p_night:b.dataset.n,p_player:p});ok=true}catch(e){toast(e.message)}finally{busy=false}
     if(ok){const sent=await callReminders('remplacant',p);toast(sent?`Place confirmée, ${name(p)} a été avisé(e)`:`Place confirmée. ${name(p)} n'a pas activé les rappels : avise-le par Messenger.`);await load()}}
   if(a==='late'||a==='claim'){const ni=presNight();if(!ni)return;
-    if(a==='late'&&!await ask(`Annuler ta présence de jeudi? Les présences sont fermées : tu recules d'une place comme pour toute absence, et d'une place de plus si personne ne prend ta place.`,'Annuler ma présence'))return;
+    if(a==='late'&&!await ask(`Annuler ta présence de jeudi? Les présences sont fermées : tu recules de 4 places dans l'échelle, comme pour toute absence.`,'Annuler ma présence'))return;
     await act('set_presence',{p_night:ni.id,p_player:b.dataset.p,p_status:a==='late'?'absent':'present'},a==='late'?'Présence annulée':'Place confirmée : tu joues ce soir!');return}
   if(a==='pres'||a==='cyc'){const ni=presNight();if(!ni)return;const cur=S.rsvp[ni.id+'__'+b.dataset.p]?.status||'';
     const s=a==='pres'?b.dataset.s:(S.players[b.dataset.p]?.sub_only?{'':'remplacant',present:'absent',remplacant:'absent',absent:''}:{'':'present',present:'remplacant',remplacant:'absent',absent:''})[cur];if(a==='pres'&&s===cur)return;
@@ -1633,7 +1677,7 @@ document.addEventListener('click',async e=>{
       toast('Joueurs chargés');const e=$('bulk');if(e)e.value=''}catch(err){toast(err.message)}finally{busy=false}await load()}
   if(a==='delP'&&await ask(`Retirer ${name(b.dataset.id)} de la ligue? Ses pointages passés seront ignorés dans les cotes.`))await act('admin_delete_player',{p_id:b.dataset.id},'Joueur retiré');
 });
-function route(){const h=location.hash.slice(1);view=['soiree','presences','classement','fiche','ligue','admin'].includes(h)?h:'soiree';render()}
+function route(){const h=location.hash.slice(1);view=['soiree','presences','classement','fiche','ligue','admin','verif'].includes(h)?h:'soiree';render()}
 addEventListener('hashchange',()=>{route();if(Date.now()-lastLoad>30000)load()});
 // Rafraîchit toutes les 8 secondes, sauf pendant qu'on tape un pointage.
 // Rafraîchissement automatique économe (un match dure de 10 à 15 minutes) :
