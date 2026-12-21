@@ -735,7 +735,7 @@ function trophyText(nid){const t=deep().tro[nid];return t?t.map(x=>`${x.name.rep
 // ---------- Soirées ----------
 const nightsSorted=()=>Object.values(S.nights).sort((a,b)=>b.id.localeCompare(a.id));
 const pairs=p=>[[[p[0],p[3]],[p[1],p[2]]],[[p[0],p[2]],[p[1],p[3]]],[[p[0],p[1]],[p[2],p[3]]]];
-// Tirage au sort (règlement 5.A.1) : l'équipe qui a le premier choix. Calculé à partir du match et des joueurs,
+// Tirage au sort (règlement 17.C.4) : l'équipe qui a le premier choix. Calculé à partir du match et des joueurs,
 // donc identique sur tous les téléphones, sans rien enregistrer.
 function tossWinner(k,a,b){let h=2166136261;for(const ch of k+'|'+a.join(',')+'|'+b.join(',')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return (h>>>7)%2?b:a}
 const skey=(n,r,c,m)=>`${n}__r${r}__c${c}__m${m}`;
@@ -1250,7 +1250,7 @@ Un absent recule de 4 places dans l'échelle (un filet) par soirée manquée. C'
 Chaque terrain réunit 4 joueurs qui jouent 3 matchs, en changeant de partenaire à chaque match. Le premier à 21 gagne, sans obligation d'écart de 2. N'importe quel joueur peut entrer le pointage.
 Le classement du terrain se fait par victoires, puis par différentiel de points, puis par la position au début de la soirée.
 Après la ronde 1, le 1er de chaque terrain monte d'un terrain et le 4e descend.
-Avant chaque match, l'application tire au sort l'équipe qui a le premier choix (règlement 5.A.1) : le côté (rideau ou mur), servir ou recevoir. Elle peut aussi céder son choix; l'autre équipe prend le choix restant.
+Avant chaque match, l'application tire au sort l'équipe qui a le premier choix (règlement 17.C.4) : le côté (rideau ou mur), servir ou recevoir. Elle peut aussi céder son choix; l'autre équipe prend le choix restant.
 
 ## Un joueur doit partir
 Ses matchs restants comptent comme des défaites 21-0 pour lui seulement; son partenaire n'est pas touché. Les 3 autres continuent en rotation, sans pointage. Il est classé dernier de son terrain et descend. En ronde 2, un administrateur peut combler sa place avec un joueur de la liste d'attente ou un remplaçant sur place; les matchs de ce terrain comptent alors normalement.
@@ -1307,11 +1307,128 @@ function vVerif(){
   <p class="note">Fais cette vérification sur le téléphone que tu utilises le jeudi.</p>
   <ul class="list">${items.map(x=>`<li style="display:block"><b>${ic(x.ok)} ${esc(x.titre)}</b><div style="margin-top:4px">${x.txt}</div></li>`).join('')}</ul>`;
 }
+// ---------- Règlement du jeu (résumé maison, pointage rallye) ----------
+// Résumé rédigé pour la ligue à partir du Règlement officiel 2026 de USA Pickleball (numéros de règle entre parenthèses).
+// Le texte officiel n'est pas reproduit. Service en pointage rallye selon la pratique de la ligue :
+// un seul serveur par tour (14.A.5), pointage pair = service à droite, impair = à gauche,
+// le serveur change de côté après chaque point gagné (14.A.4), l'équipe qui reprend le service ne change pas de côté.
+const REG=[
+ {t:'Le pointage rallye',k:'point pointage rallye annonce 21 gagner partie',h:`<p>Chaque échange donne un point, peu importe quelle équipe sert (14.A.2). L'équipe qui gagne l'échange prend le service si elle ne l'avait pas.</p>
+<p>On annonce <b>deux chiffres</b> : d'abord le pointage de l'équipe au service, puis celui de l'équipe qui reçoit, par exemple « 7 – 5 » (14.A.3). Il n'y a pas de numéro de serveur.</p>
+<p><b>Règle de la ligue :</b> la première équipe à 21 gagne, même par un seul point et même si elle reçoit.</p>`},
+ {t:'Qui sert et de quel côté',k:'service serveur côté droite gauche position changer rotation',h:`<p>Une seule personne sert par équipe à chaque tour (14.A.5). Dès que l'équipe au service perd un échange, le service passe à l'autre équipe.</p>
+<p class="pill" style="display:block;border-radius:12px;padding:10px 12px"><b>Le truc :</b> c'est le pointage de l'équipe au service qui décide du côté. Pointage pair : on sert à droite. Pointage impair : on sert à gauche. Toujours.</p>
+<p>Au début de la partie, à 0 – 0, on sert donc du côté droit.</p>
+<p>Le serveur garde le service tant que son équipe gagne les échanges. Après chaque point gagné au service, il change de côté avec son partenaire (14.A.4).</p>
+<p>Quand ton équipe reprend le service, vous ne changez pas de côté. C'est le joueur qui se trouve du bon côté selon votre pointage qui sert : celui de droite si le pointage est pair, celui de gauche s'il est impair.</p>
+<p>Un doute avant le service? On peut demander à l'adversaire qui sert et qui reçoit, et il doit répondre (5.C). Si l'erreur est découverte une fois l'échange terminé, le point compte et on se replace (5.C.2).</p>
+<p><button class="go" data-act="regGoSim">Essayer avec le simulateur</button></p>`},
+ {t:'Le service',k:'service cuillère rebond pied ligne fond filet let diagonale 10 secondes',h:`<p>Le serveur annonce le pointage au complet, puis il a 10 secondes pour servir (6.C, 6.D).</p>
+<p>Au moment de frapper, au moins un pied touche le sol derrière la ligne de fond, aucun pied ne touche le terrain ni la ligne, et le serveur reste entre le prolongement de la ligne du centre et celui de la ligne de côté (7.A).</p>
+<p><b>À la cuillère :</b> la raquette monte, la balle est frappée sous la taille et le haut de la raquette ne dépasse pas le poignet (7.C).</p>
+<p><b>Avec rebond :</b> on laisse simplement tomber la balle, sans la lancer ni la pousser. Elle peut rebondir n'importe où, autant de fois qu'on veut (7.D).</p>
+<p>Dans les deux cas, on ne donne pas d'effet à la balle avec la main en la lâchant (7.B.2).</p>
+<p>Le service va en diagonale et doit dépasser la cuisine. Sur la ligne de la cuisine, c'est une faute; sur la ligne de côté, du centre ou de fond, c'est bon (8.B, 8.C).</p>
+<p>Un service qui touche le filet et tombe au bon endroit est bon : on ne le reprend pas (7.E). Il n'y a qu'une seule chance.</p>`},
+ {t:'La règle des deux rebonds',k:'deux rebonds double rebond retour volée',h:`<p>Le service doit rebondir avant d'être retourné. Le retour de service doit aussi rebondir avant que l'équipe au service le frappe (10.A).</p>
+<p>Après ces deux rebonds, on peut frapper la balle à la volée ou après un rebond. Une balle ne doit jamais rebondir deux fois du même côté (10.B).</p>`},
+ {t:'La cuisine (zone de non-volée)',k:'cuisine zone non volée kitchen pied élan ligne',h:`<p>La cuisine couvre 7 pieds de chaque côté du filet, ligne comprise.</p>
+<p>On peut y entrer n'importe quand, sauf pour frapper une volée. Pendant une volée, rien ne doit toucher la cuisine : ni tes pieds, ni ta raquette, ni ce que tu portes (11.A.1).</p>
+<p>Si ton élan après une volée te fait toucher la cuisine, c'est une faute, même après la fin de l'échange. C'est aussi le cas si tu touches ton partenaire alors qu'il est dans la cuisine (11.A.2).</p>
+<p>Si tu étais dans la cuisine, tes deux pieds doivent en être sortis avant ta prochaine volée (11.A.3).</p>
+<p>Une balle qui a rebondi peut être frappée de n'importe où, cuisine comprise.</p>`},
+ {t:'Les appels de ligne',k:'ligne out in appel doute partenaire adversaire',h:`<p>Chaque équipe appelle les lignes de son côté du terrain (8.A). Une balle qui touche la ligne est bonne, sauf la ligne de la cuisine au service (8.B, 8.C).</p>
+<p>Pour dire « out », il faut avoir vu de l'espace entre la balle et la ligne. Dans le doute, la balle est bonne : le doute profite à l'adversaire (8.D, 8.E).</p>
+<p>On appelle vite, de vive voix ou d'un geste de la main (8.F). Si deux partenaires ne s'entendent pas, la balle est bonne (8.H).</p>
+<p>On peut demander l'avis de l'adversaire avant le service suivant. Sa réponse tranche (8.I). Les spectateurs ne sont jamais consultés (8.J).</p>`},
+ {t:'Les fautes les plus courantes',k:'faute filet toucher corps double frappe poteau poteaux badminton hors limites',h:`<p>Il y a faute quand la balle sort des limites, reste de ton côté du filet ou rebondit deux fois avant d'être frappée (10.B, 10.C).</p>
+<p>La balle ne doit pas te toucher. La seule exception est la main qui tient la raquette, sous le poignet (10.C.3).</p>
+<p>Pendant l'échange, on ne touche ni le filet ni les poteaux, et on ne frappe pas la balle avant qu'elle ait franchi le filet (13.F, 13.G).</p>
+<p class="pill" style="display:block;border-radius:12px;padding:10px 12px"><b>Règle de la ligue, les poteaux :</b> on joue avec des poteaux de badminton, plus hauts que le filet. Une balle qui touche un poteau est toujours une faute du joueur qui l'a frappée, au service comme pendant l'échange, sans exception.</p>
+<p>La balle peut être touchée deux fois si c'est dans un seul mouvement continu. Les deux partenaires ne peuvent pas la frapper sur le même coup (10.D).</p>
+<p><b>Qui appelle les fautes?</b> Chacun appelle les siennes et celles de son partenaire. Chez l'adversaire, on peut seulement appeler les fautes de cuisine et les fautes de pied au service. Si les deux équipes ne s'entendent pas, on reprend l'échange (9.B.2, 9.B.3).</p>`},
+ {t:'La balle de la ligue',k:'balle x40 x-40 extérieur intérieur gymnase plancher fissurée',h:`<p>La ligue joue avec la balle d'extérieur X-40, même si on joue en gymnase.</p>
+<p>Sur un plancher de gym, cette balle va plus vite et reste plus basse après le rebond qu'une balle d'intérieur. Les échanges sont donc plus rapides, et une balle coupée glisse davantage.</p>
+<p>Elle est dure et peut se fendre avec le temps. Si une balle se fend pendant un échange, on finit l'échange. On le reprend seulement si les quatre joueurs s'entendent pour dire que la fissure a changé le résultat. Sinon, on change simplement de balle (10.G).</p>`},
+ {t:'Les situations du jeudi soir',k:'balle terrain voisin dérangement pas prêt mauvais pointage fissurée blessure tirage premier choix',h:`<p><b>Une balle arrive d'un autre terrain :</b> n'importe qui peut arrêter le jeu, et on reprend l'échange (9.C).</p>
+<p><b>Pas prêt :</b> avant l'annonce du pointage, on lève sa raquette ou sa main au-dessus de la tête, ou on tourne le dos au filet (6.A).</p>
+<p><b>Mauvais pointage annoncé :</b> on peut arrêter avant le retour de service, et on reprend avec le bon pointage. Si l'échange est terminé, le point compte et on corrige le pointage avant le service suivant (6.F).</p>
+<p><b>Balle fissurée :</b> on finit l'échange. On le reprend seulement si les quatre joueurs s'entendent pour dire que la balle a changé le résultat (10.G).</p>
+<p><b>Blessure ou bris d'équipement :</b> on termine l'échange avant d'arrêter (10.H, 10.I).</p>
+<p><b>Le premier choix :</b> l'application tire au sort l'équipe qui choisit en premier entre le côté, servir ou recevoir. Elle peut aussi laisser le choix à l'autre équipe (17.C.4).</p>`}
+];
+const REGQ=[
+ ['Une équipe peut marquer un point même si elle ne sert pas.',true,'En pointage rallye, chaque échange donne un point (14.A.2).'],
+ ['Les deux partenaires servent avant que le service passe à l\'autre équipe.',false,'Une seule personne sert par tour. Le service change d\'équipe dès qu\'un échange est perdu (14.A.5).'],
+ ['Un service qui touche le filet et tombe dans la bonne zone doit être repris.',false,'Il est bon et on continue de jouer (7.E).'],
+ ['Un service qui tombe sur la ligne de la cuisine est bon.',false,'C\'est une faute. Toutes les autres lignes sont bonnes au service (8.C).'],
+ ['Je peux me tenir dans la cuisine pour frapper une balle qui a rebondi.',true,'La cuisine interdit seulement les volées (11.A).'],
+ ['Une balle qui touche la ligne de fond est out.',false,'Une balle sur la ligne est bonne (8.B).'],
+ ['Mon partenaire dit « out » et moi je l\'ai vue bonne : la balle est bonne.',true,'Quand les partenaires ne s\'entendent pas, la balle est bonne (8.H).'],
+ ['Pour un service avec rebond, je peux lancer la balle vers le sol pour qu\'elle rebondisse plus haut.',false,'On doit simplement la laisser tomber (7.D.2).'],
+ ['La balle frappe un poteau au-dessus du filet : on reprend l\'échange.',false,'Règle de la ligue : une balle qui touche un poteau est toujours une faute du joueur qui l\'a frappée.'],
+ ['À 20 – 20, l\'équipe qui reçoit et gagne l\'échange remporte la partie.',true,'Règle de la ligue : la première équipe à 21 gagne, même en recevant.']
+];
+let regSim=null, regOpen=new Set([0]), regQtxt='', regAns={};
+// pos[t] = joueur de l'équipe t placé à droite (1 ou 2).
+function regReset(first){regSim={first,sc:{A:0,B:0},pos:{A:1,B:1},srv:first,who:1,hist:[],msg:`L'équipe ${first} commence au service. À 0 – 0, on sert du côté droit : c'est ${first}1.`}}
+const regSide=(t,p)=>regSim.pos[t]===p?'droite':'gauche';
+const regRight=t=>regSim.pos[t];
+function regWin(t){const S0=regSim;if(S0.sc.A>=21||S0.sc.B>=21)return;S0.hist.push(JSON.stringify({sc:S0.sc,pos:S0.pos,srv:S0.srv,who:S0.who,msg:S0.msg}));
+  S0.sc={...S0.sc,[t]:S0.sc[t]+1};
+  const pair=S0.sc[t]%2===0;
+  if(t===S0.srv){S0.pos={...S0.pos,[t]:3-S0.pos[t]};S0.msg=`L'équipe ${t} gagne l'échange au service : un point. ${t}${S0.who} continue de servir et change de côté avec son partenaire. Pointage ${pair?'pair : à droite':'impair : à gauche'}.`}
+  else{S0.srv=t;S0.who=pair?S0.pos[t]:3-S0.pos[t];S0.msg=`L'équipe ${t} gagne l'échange en recevant : un point et le service. Ses joueurs restent en place. Pointage ${pair?'pair : le joueur de droite':'impair : le joueur de gauche'} (${t}${S0.who}) sert.`}
+  if(S0.sc[t]>=21)S0.msg=`L'équipe ${t} atteint 21 et gagne la partie ${S0.sc[t]} – ${S0.sc[t==='A'?'B':'A']}.`}
+function regUndo(){const h=regSim.hist.pop();if(!h)return;Object.assign(regSim,JSON.parse(h))}
+function regCourt(){
+  const s=regSim, o=s.srv==='A'?'B':'A', P={};
+  // Équipe A en bas (sa droite = droite de l'écran), équipe B en haut (sa droite = gauche de l'écran).
+  for(const t of ['A','B'])for(const p of [1,2]){const sd=regSide(t,p);P[t+p]=t==='A'?{x:sd==='droite'?150:50,y:372}:{x:sd==='droite'?50:150,y:68}}
+  const sv=s.srv+s.who, rc=o+(regSide(s.srv,s.who)==='droite'?regRight(o):3-regRight(o)), a=P[sv], b=P[rc];
+  const pl=(id)=>{const q=P[id],isS=id===sv,isR=id===rc;return `<g><circle cx="${q.x}" cy="${q.y}" r="22" fill="${id[0]==='A'?'#2f7bff':'#e4572e'}" stroke="${isS?'#d6ee3a':isR?'#fff':'none'}" stroke-width="4"/><text x="${q.x}" y="${q.y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${id}</text>${isS?`<circle cx="${q.x+20}" cy="${q.y-18}" r="7" fill="#d6ee3a" stroke="#1b2a05"/>`:''}</g>`};
+  return `<svg viewBox="0 0 200 440" style="width:min(240px,62vw);display:block;margin:6px auto" role="img" aria-label="Terrain : ${esc(sv)} sert à ${esc(rc)}">
+  <rect x="0" y="0" width="200" height="440" rx="6" fill="#1d4f91"/><rect x="0" y="150" width="200" height="140" fill="#163e74"/>
+  <g stroke="#fff" stroke-width="2" fill="none"><rect x="1" y="1" width="198" height="438"/><line x1="0" y1="150" x2="200" y2="150"/><line x1="0" y1="290" x2="200" y2="290"/><line x1="100" y1="0" x2="100" y2="150"/><line x1="100" y1="290" x2="100" y2="440"/></g>
+  <line x1="-4" y1="220" x2="204" y2="220" stroke="#d6ee3a" stroke-width="4"/>
+  <text x="100" y="186" text-anchor="middle" font-size="11" fill="#c9d8ee">cuisine</text><text x="100" y="262" text-anchor="middle" font-size="11" fill="#c9d8ee">cuisine</text>
+  <line x1="${a.x}" y1="${a.y+(a.y>220?-24:24)}" x2="${b.x}" y2="${b.y+(b.y>220?-26:26)}" stroke="#d6ee3a" stroke-width="2.5" stroke-dasharray="6 5"/>
+  ${['A1','A2','B1','B2'].map(pl).join('')}</svg>`;
+}
+function regSimPanel(){
+  if(!regSim)regReset('A');const s=regSim, o=s.srv==='A'?'B':'A', fin=s.sc.A>=21||s.sc.B>=21;
+  return `<div class="panel" id="regSimBox"><h2 style="margin-top:0">Simulateur : qui sert?</h2>
+  <p class="note" style="margin-top:0">Touche l'équipe qui gagne chaque échange. Équipe A en bas, équipe B en haut. Pointage pair : service à droite. Impair : à gauche.</p>
+  <p class="hero" style="font-size:30px;margin:6px 0">« ${s.sc[s.srv]} – ${s.sc[o]} »</p>
+  <p style="margin:0">${fin?'<b>Partie terminée.</b>':`Au service : <b>${s.srv}${s.who}</b>, du côté ${regSide(s.srv,s.who)==='droite'?'droit':'gauche'}.`}</p>
+  ${regCourt()}
+  <p class="note">${esc(s.msg)}</p>
+  <div class="row"><button class="go" data-act="regWin" data-t="A"${fin?' disabled':''}>A gagne l'échange</button><button class="go" data-act="regWin" data-t="B"${fin?' disabled':''}>B gagne l'échange</button></div>
+  <div class="row" style="margin-top:8px"><button data-act="regUndo"${s.hist.length?'':' disabled'}>Annuler</button><button data-act="regReset" data-t="A">Recommencer, A sert</button><button data-act="regReset" data-t="B">Recommencer, B sert</button></div></div>`;
+}
+function regFilter(){const q=regQtxt.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let n=0;
+  document.querySelectorAll('details[data-reg]').forEach(d=>{const i=+d.dataset.reg,r=REG[i],hay=(r.t+' '+r.k+' '+r.h.replace(/<[^>]+>/g,' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const ok=!q||hay.includes(q);d.style.display=ok?'':'none';if(ok)n++;if(q&&ok)d.open=true});
+  const e=document.getElementById('regNone');if(e)e.style.display=n?'none':''}
+function vReglement(){
+  return `<div class="row" style="margin-bottom:12px"><button data-act="goHash" data-h="ligue">Notre ligue</button><button class="go" disabled>Règlement du jeu</button></div>
+  <div class="panel"><h1 style="margin-top:0">Règlement du jeu</h1>
+  <p class="note" style="margin-top:0">Résumé maison du Règlement officiel 2026 de USA Pickleball, adapté à notre façon de jouer : pointage rallye, un seul serveur par tour, et service à gauche quand le pointage est impair. Les numéros entre parenthèses renvoient aux règles officielles. En cas de doute, le règlement officiel a préséance. Les règles propres à la ligue sont dans « Notre ligue ».</p>
+  <input id="regQ" type="search" placeholder="Chercher : cuisine, ligne, service…" value="${esc(regQtxt)}" aria-label="Chercher dans le règlement" style="width:100%;margin:6px 0 10px">
+  <p id="regNone" class="note" style="display:none">Aucun résultat. Essaie un autre mot.</p>
+  ${REG.map((r,i)=>`<details data-reg="${i}"${regOpen.has(i)?' open':''} style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:700;font-size:18px">${esc(r.t)}</summary><div style="margin-top:6px">${r.h}</div></details>`).join('')}</div>
+  ${regSimPanel()}
+  <div class="panel"><h2 style="margin-top:0">Vrai ou faux?</h2><p class="note" style="margin-top:0">Teste-toi. Touche ta réponse.</p>
+  <ul class="list">${REGQ.map(([q,v,e],i)=>{const a=regAns[i];return `<li style="display:block"><p style="margin:0 0 6px">${esc(q)}</p>${a===undefined?`<div class="row"><button data-act="regQ" data-i="${i}" data-v="1">Vrai</button><button data-act="regQ" data-i="${i}" data-v="0">Faux</button></div>`:`<p style="margin:0"><b>${a===v?'✅ Bonne réponse!':'❌ Pas tout à fait.'}</b> ${v?'Vrai':'Faux'}. ${esc(e)}</p>`}</li>`}).join('')}</ul>
+  ${Object.keys(regAns).length?`<p><b>${Object.entries(regAns).filter(([i,a])=>a===REGQ[i][1]).length} sur ${Object.keys(regAns).length}</b> <button data-act="regQreset">Recommencer</button></p>`:''}</div>`;
+}
+document.addEventListener('input',e=>{if(e.target.id==='regQ'){regQtxt=e.target.value;regFilter()}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.reg!==undefined&&!regQtxt){d.open?regOpen.add(+d.dataset.reg):regOpen.delete(+d.dataset.reg)}},true);
 function vLigue(){
   const txt=S.rules||RULES_DEFAUT, me=ls.get('pbme')||'', all=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
   const regles=rulesEdit&&S.admin?`<textarea id="rulesTxt" style="min-height:420px">${esc(txt)}</textarea><p class="note">Une ligne qui commence par « ## » devient un titre. Une ligne qui commence par « - » devient un point de liste.</p><div class="row"><button class="go" data-act="rulesSave">Enregistrer</button><button data-act="rulesCancel">Annuler</button>${S.rules?'<button class="warn" data-act="rulesReset">Revenir au texte d&#39;origine</button>':''}</div>`
     :fmtRules(txt)+(S.admin?`<div class="row" style="margin-top:12px"><button data-act="rulesEdit">Modifier ce texte</button></div>`:'');
-  return `<div class="panel"><h1 style="margin-top:0">Fonctionnement de la ligue</h1>${regles}</div>
+  return `<div class="row" style="margin-bottom:12px"><button class="go" disabled>Notre ligue</button><button data-act="goHash" data-h="reglement">Règlement du jeu</button></div>
+  <div class="panel"><h1 style="margin-top:0">Fonctionnement de la ligue</h1>${regles}</div>
   <div class="panel"><h2>Écrire aux administrateurs</h2><p class="note">Une question, une suggestion, un problème avec un pointage? Seuls les administrateurs lisent ces messages.</p>
   <div class="row"><label for="comWho">Ton nom</label><select id="comWho"><option value="">Choisis ton nom</option>${all.map(([id,p])=>`<option value="${esc(id)}"${id===me?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
   <textarea id="comTxt" maxlength="1000" placeholder="Ton commentaire" style="margin-top:10px"></textarea>
@@ -1478,13 +1595,13 @@ function render(){
   for(const id of KEEP_SEL){const e=$(id);if(e&&e.value)keepSel[id]=e.value}
   for(const e of document.querySelectorAll('#app select[id^="fill_"]'))if(e.value)keepSel[e.id]=e.value;
   for(const e of document.querySelectorAll('#app details[open]>summary'))openD.add(e.textContent);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===view);
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===(view==='reglement'?'ligue':view));
   $('navAdmin').hidden=!S.admin; {const u=(S.comments||[]).filter(c=>!c.lu).length;$('navAdmin').textContent=u?`Admin (${u})`:'Admin'} $('nav').hidden=!code; $('logout').hidden=!code;
   {const t0=todayIso(),ns=nightsSorted(),live=ns.find(x=>x.status==='r1'||x.status==='r2'),nx=[...ns].reverse().find(x=>x.status==='inscription'&&x.id>=t0),last=ns.find(x=>x.status==='fini');
    $('sub').textContent=!code||!S.ready?'8 terrains, montée et descente, cote Elo':live?`Soirée en cours : ${fmtDate(live.id)}`:nx?`Prochaine soirée : ${fmtDate(nx.id)}`:last?`Dernière soirée : ${fmtDate(last.id)}`:'8 terrains, montée et descente, cote Elo'}
   if(!code){$('app').innerHTML=vLogin();return}
   if(!S.ready){$('app').innerHTML='<p class="note">Chargement de la ligue…</p>';return}
-  $('app').innerHTML=banner()+offerCard()+{soiree:vSoiree,presences:vPresences,classement:vClassement,fiche:vFiche,ligue:vLigue,admin:vAdmin,verif:vVerif}[view]();
+  $('app').innerHTML=banner()+offerCard()+{soiree:vSoiree,presences:vPresences,classement:vClassement,fiche:vFiche,ligue:vLigue,admin:vAdmin,verif:vVerif,reglement:vReglement}[view]();
   for(const id in keep){const e=$(id);if(e&&e.defaultValue===keep[id][1])e.value=keep[id][0]}
   for(const id in keepSel){const e=$(id);if(e&&[...e.options].some(o=>o.value===keepSel[id]))e.value=keepSel[id]}
   if(openD.size)for(const e of document.querySelectorAll('#app details>summary'))if(openD.has(e.textContent))e.parentElement.open=true;
@@ -1535,6 +1652,12 @@ document.addEventListener('click',async e=>{
     if(x[0]===p[0]&&x[1]===p[1]){render();return} await doSwap(n,curRound,x,p); return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const a=b.dataset.act,n=S.nights[curNight];
   if(a==='pushOn'){await enablePush();verifSub=undefined;if(view==='verif')render()}
+  if(a==='regWin'){regWin(b.dataset.t);render();return}
+  if(a==='regUndo'){regUndo();render();return}
+  if(a==='regReset'){regReset(b.dataset.t);render();return}
+  if(a==='regGoSim'){document.getElementById("regSimBox")?.scrollIntoView({behavior:'smooth'});return}
+  if(a==='regQ'){regAns[b.dataset.i]=b.dataset.v==='1';render();return}
+  if(a==='regQreset'){regAns={};render();return}
   if(a==='verifTest'){try{const r=swReg||await navigator.serviceWorker.ready;await r.showNotification('Pickleball jeudi',{body:'Ça fonctionne! Tes rappels arriveront ici.',icon:'icon-192.png',badge:'icon-192.png',data:{url:'./#verif'}});toast('Notification envoyée. Si rien n\'apparaît, vérifie les réglages de notifications du téléphone.')}catch(x){toast('Impossible d\'afficher une notification : '+x.message)}return}
   if(a==='goVerif'||a==='goHash'){location.hash='#'+(b.dataset.h||'verif');return}
   if(a==='ics'){downloadIcs(b.dataset.n);return}
@@ -1677,7 +1800,7 @@ document.addEventListener('click',async e=>{
       toast('Joueurs chargés');const e=$('bulk');if(e)e.value=''}catch(err){toast(err.message)}finally{busy=false}await load()}
   if(a==='delP'&&await ask(`Retirer ${name(b.dataset.id)} de la ligue? Ses pointages passés seront ignorés dans les cotes.`))await act('admin_delete_player',{p_id:b.dataset.id},'Joueur retiré');
 });
-function route(){const h=location.hash.slice(1);view=['soiree','presences','classement','fiche','ligue','admin','verif'].includes(h)?h:'soiree';render()}
+function route(){const h=location.hash.slice(1);view=['soiree','presences','classement','fiche','ligue','admin','verif','reglement'].includes(h)?h:'soiree';render()}
 addEventListener('hashchange',()=>{route();if(Date.now()-lastLoad>30000)load()});
 // Rafraîchit toutes les 8 secondes, sauf pendant qu'on tape un pointage.
 // Rafraîchissement automatique économe (un match dure de 10 à 15 minutes) :
