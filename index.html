@@ -1440,11 +1440,12 @@ function vLigue(){
 }
 // ---------- Écrire aux administrateurs, avec leurs réponses ----------
 // Les réponses sont gardées dans Supabase (table comment_replies). Chaque téléphone ne lit que les réponses de son joueur.
-const RP={admin:null,me:null,meFor:null,busy:false};
+const RP={admin:null,me:null,meFor:null,busy:false,atMe:0,atAdm:0};
 async function loadReplies(force){
   if(RP.busy)return;const me=ls.get('pbme')||'';
-  const needMe=view==='ecrire'&&me&&(force||RP.meFor!==me), needAdm=S.admin&&(view==='admin'||view==='ecrire')&&(force||RP.admin===null);
+  const now=Date.now(), needMe=view==='ecrire'&&me&&(force||RP.meFor!==me||now-RP.atMe>15000), needAdm=S.admin&&view==='admin'&&(force||RP.admin===null||now-RP.atAdm>15000);
   if(!needMe&&!needAdm)return;RP.busy=true;
+  if(needAdm)RP.atAdm=now;if(needMe)RP.atMe=now;
   try{if(needAdm)RP.admin=(await rpc('admin_replies',{p_code:code}))||[];}catch(e){RP.admin=RP.admin||[]}
   try{if(needMe){RP.me=(await rpc('my_replies',{p_code:code,p_player:me}))||[];RP.meFor=me;if(RP.me.some(r=>!r.lu))rpc('reply_seen',{p_code:code,p_player:me}).catch(()=>{})}}catch(e){RP.me=RP.me||[];RP.meFor=me}
   RP.busy=false;if(view==='ecrire'||view==='admin')render();
@@ -1452,7 +1453,7 @@ async function loadReplies(force){
 const SEG_ECRIRE='<div class="seg" role="tablist" aria-label="Section"><a href="#ligue">Notre ligue</a><a href="#reglement">Règlements</a><a href="#ecrire" class="on" aria-current="page">Écrire</a></div>';
 function vEcrire(){
   const me=ls.get('pbme')||'', all=Object.entries(S.players).filter(([,p])=>p.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
-  if(me&&RP.meFor!==me)setTimeout(()=>loadReplies(),0);
+  if(me&&(RP.meFor!==me||Date.now()-RP.atMe>15000))setTimeout(()=>loadReplies(),0);
   const when=d=>new Date(d).toLocaleString('fr-CA',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
   const R=me&&RP.meFor===me?RP.me||[]:null;
   return `${SEG_ECRIRE}
@@ -1464,7 +1465,7 @@ function vEcrire(){
   ${!me?'<p class="note">Choisis ton nom dans Présences pour voir les réponses qui te sont adressées.</p>':R===null?'<p class="note">Chargement…</p>':R.length?`<ul class="list">${R.map(r=>`<li style="display:block">${r.question?`<p class="note" style="margin:0 0 6px;white-space:pre-wrap">Ton message : ${esc(r.question)}</p>`:''}<p style="margin:0 0 4px;white-space:pre-wrap"><b>Réponse :</b> ${esc(r.body)}</p><p class="note" style="margin:0">${esc(when(r.created))}${r.lu?'':' <span class="pill">Nouveau</span>'}</p></li>`).join('')}</ul>`:'<p class="note">Aucune réponse pour l\'instant.</p>'}</div>`;
 }
 function comPanel(){
-  if(RP.admin===null)setTimeout(()=>loadReplies(),0);
+  if(RP.admin===null||Date.now()-RP.atAdm>15000)setTimeout(()=>loadReplies(),0);
   const C=S.comments||[], u=C.filter(c=>!c.lu).length;
   const when=c=>new Date(c.created).toLocaleString('fr-CA',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
   return `<div class="panel"><h2>Commentaires des joueurs${u?` (${u} non lu${u>1?'s':''})`:''}</h2>${C.length?`<ul class="list">${C.map(c=>`<li style="display:block${c.lu?';opacity:.65':''}"><p style="margin:0 0 4px"><strong>${c.player?esc(name(c.player)):'Sans nom'}</strong> <span class="note">${esc(when(c))}</span>${c.lu?'':' <span class="pill">Nouveau</span>'}</p><p style="margin:0 0 8px;white-space:pre-wrap">${esc(c.body)}</p>${(RP.admin||[]).filter(r=>r.comment_id==c.id).map(r=>`<p style="margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--ball);white-space:pre-wrap"><b>Réponse envoyée :</b> ${esc(r.body)} <span class="note">${esc(when(r))}</span></p>`).join('')}${c.player?`<textarea id="rep-${c.id}" maxlength="2000" placeholder="Répondre à ${esc(name(c.player))}" style="margin:0 0 8px;min-height:70px"></textarea>`:''}<div class="row">${c.player?`<button class="go" data-act="comReply" data-c="${c.id}" data-p="${esc(c.player)}">Répondre</button>`:''}<button data-act="com" data-c="${c.id}" data-do="${c.lu?'nonlu':'lu'}">${c.lu?'Marquer non lu':'Marquer lu'}</button><button class="warn" data-act="com" data-c="${c.id}" data-do="supprimer">Supprimer</button></div></li>`).join('')}</ul>`:'<p class="note">Aucun commentaire pour l\'instant.</p>'}</div>`;
@@ -1763,7 +1764,8 @@ document.addEventListener('click',async e=>{
   if(a==='rulesSave'){rulesEdit=false;await act('admin_set_rules',{p_rules:$('rulesTxt').value},'Texte enregistré');return}
   if(a==='rulesReset'&&await ask('Revenir au texte d\'origine? Tes modifications seront effacées.')){rulesEdit=false;await act('admin_set_rules',{p_rules:''},'Texte d\'origine rétabli');return}
   if(a==='comSend'){const t=$('comTxt').value.trim();if(!$('comWho').value){toast('Choisis ton nom avant d\'envoyer');return}if(!t){toast('Écris ton commentaire avant de l\'envoyer');return}
-    if(busy)return;busy=true;try{await rpc('send_comment',{p_code:code,p_player:$('comWho').value,p_body:t});$('comTxt').value='';toast('Merci! Ton message a été envoyé aux administrateurs. Leur réponse arrivera ici.')}catch(x){toast(x.message)}finally{busy=false}
+    if(busy)return;busy=true;try{const who=$('comWho').value;await rpc('send_comment',{p_code:code,p_player:who,p_body:t});$('comTxt').value='';
+      for(const [aid,ap] of Object.entries(S.players))if(ap.is_admin&&ap.active!==false)fetch(`${SUPABASE_URL}/functions/v1/rappels`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,type:'perso',player:aid,title:'Nouveau message d\'un joueur',body:`${name(who)} a écrit aux administrateurs. Ouvre Admin, puis Messages.`})}).catch(()=>{});toast('Merci! Ton message a été envoyé aux administrateurs. Leur réponse arrivera ici.')}catch(x){toast(x.message)}finally{busy=false}
     if(S.admin)await load();return}
   if(a==='comReply'){const id=b.dataset.c,pl=b.dataset.p,t=($('rep-'+id)?.value||'').trim();if(!t){toast('Écris ta réponse avant de l\'envoyer');return}
     const c=(S.comments||[]).find(x=>String(x.id)===String(id));if(busy)return;busy=true;
@@ -1838,7 +1840,7 @@ document.addEventListener('click',async e=>{
       toast('Joueurs chargés');const e=$('bulk');if(e)e.value=''}catch(err){toast(err.message)}finally{busy=false}await load()}
   if(a==='delP'&&await ask(`Retirer ${name(b.dataset.id)} de la ligue? Ses pointages passés seront ignorés dans les cotes.`))await act('admin_delete_player',{p_id:b.dataset.id},'Joueur retiré');
 });
-function route(){const h=location.hash.slice(1);view=['soiree','presences','classement','fiche','ligue','admin','verif','reglement','ecrire'].includes(h)?h:'soiree';render()}
+function route(){const h=location.hash.slice(1);view=['soiree','presences','classement','fiche','ligue','admin','verif','reglement','ecrire'].includes(h)?h:'soiree';if(view==='ecrire')RP.atMe=0;if(view==='admin')RP.atAdm=0;render()}
 addEventListener('hashchange',()=>{route();if(Date.now()-lastLoad>30000)load()});
 // Rafraîchit toutes les 8 secondes, sauf pendant qu'on tape un pointage.
 // Rafraîchissement automatique économe (un match dure de 10 à 15 minutes) :
