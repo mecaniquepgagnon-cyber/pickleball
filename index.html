@@ -316,6 +316,13 @@ body[data-deco=epure] .spark{color:var(--acc)}
 #fete{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:99px;background:var(--ball);color:#1b2a05;font-weight:700;font-size:14px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:104px;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:98px;margin-inline-start:-104px;white-space:normal;font-size:13px;font-style:normal;font-weight:500;line-height:1.35;letter-spacing:0;text-transform:none}.stack td input:not([type=checkbox]){max-width:100%;box-sizing:border-box}.stack td input[data-pf=name]{width:100%}.stack td:empty{display:none}.match{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;gap:0;margin:0 0 14px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.seg a{flex:1 1 0;text-align:center;padding:12px 8px;font:700 18px/1.1 "Barlow Condensed",Barlow,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--mute);text-decoration:none}
+.seg a+a{border-left:2px solid var(--line)}
+.seg a.on{background:var(--ball);color:#1b2a05}
+body[data-deco=arene] .seg a.on{background:var(--neon);color:#0a1020;box-shadow:inset 0 0 0 2px var(--neon)}
+body[data-deco=terrain] .seg a.on{background:#2f7a47;color:#fff}
+body[data-deco=epure] .seg a.on{background:#0b0b0f;color:#fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1410,7 +1417,7 @@ function regFilter(){const q=regQtxt.trim().toLowerCase().normalize('NFD').repla
   document.querySelectorAll('details[data-reg]').forEach(d=>{const i=+d.dataset.reg,r=REG[i],hay=(r.t+' '+r.k+' '+r.h.replace(/<[^>]+>/g,' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const ok=!q||hay.includes(q);d.style.display=ok?'':'none';if(ok)n++;if(q&&ok)d.open=true});
   const e=document.getElementById('regNone');if(e)e.style.display=n?'none':''}
 function vReglement(){
-  return `<div class="row" style="margin-bottom:12px"><button data-act="goHash" data-h="ligue">Notre ligue</button><button class="go" disabled>Règlement du jeu</button></div>
+  return `<div class="seg" role="tablist" aria-label="Section"><a href="#ligue">Notre ligue</a><a href="#reglement" class="on" aria-current="page">Règlements</a></div>
   <div class="panel"><h1 style="margin-top:0">Règlement du jeu</h1>
   <p class="note" style="margin-top:0">Résumé maison du Règlement officiel 2026 de USA Pickleball, adapté à notre façon de jouer : pointage rallye, un seul serveur par tour, et service à gauche quand le pointage est impair. Les numéros entre parenthèses renvoient aux règles officielles. En cas de doute, le règlement officiel a préséance. Les règles propres à la ligue sont dans « Notre ligue ».</p>
   <input id="regQ" type="search" placeholder="Chercher : cuisine, ligne, service…" value="${esc(regQtxt)}" aria-label="Chercher dans le règlement" style="width:100%;margin:6px 0 10px">
@@ -1427,7 +1434,7 @@ function vLigue(){
   const txt=S.rules||RULES_DEFAUT, me=ls.get('pbme')||'', all=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
   const regles=rulesEdit&&S.admin?`<textarea id="rulesTxt" style="min-height:420px">${esc(txt)}</textarea><p class="note">Une ligne qui commence par « ## » devient un titre. Une ligne qui commence par « - » devient un point de liste.</p><div class="row"><button class="go" data-act="rulesSave">Enregistrer</button><button data-act="rulesCancel">Annuler</button>${S.rules?'<button class="warn" data-act="rulesReset">Revenir au texte d&#39;origine</button>':''}</div>`
     :fmtRules(txt)+(S.admin?`<div class="row" style="margin-top:12px"><button data-act="rulesEdit">Modifier ce texte</button></div>`:'');
-  return `<div class="row" style="margin-bottom:12px"><button class="go" disabled>Notre ligue</button><button data-act="goHash" data-h="reglement">Règlement du jeu</button></div>
+  return `<div class="seg" role="tablist" aria-label="Section"><a href="#ligue" class="on" aria-current="page">Notre ligue</a><a href="#reglement">Règlements</a></div>
   <div class="panel"><h1 style="margin-top:0">Fonctionnement de la ligue</h1>${regles}</div>
   <div class="panel"><h2>Écrire aux administrateurs</h2><p class="note">Une question, une suggestion, un problème avec un pointage? Seuls les administrateurs lisent ces messages.</p>
   <div class="row"><label for="comWho">Ton nom</label><select id="comWho"><option value="">Choisis ton nom</option>${all.map(([id,p])=>`<option value="${esc(id)}"${id===me?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
