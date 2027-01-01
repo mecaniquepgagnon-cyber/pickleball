@@ -2,7 +2,7 @@
 <html lang="fr-CA">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ligue pickleball du jeudi</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -324,26 +324,354 @@ body[data-deco=epure] .spark{color:var(--acc)}
 body[data-deco=arene] .seg a.on{background:var(--neon);color:#0a1020;box-shadow:inset 0 0 0 2px var(--neon)}
 body[data-deco=terrain] .seg a.on{background:#2f7a47;color:#fff}
 body[data-deco=epure] .seg a.on{background:#0b0b0f;color:#fff}
+
+/* ============================================================
+   Habillage 2027. Mêmes trois décors, un seul système dessous.
+   Chaque décor ne règle que ses jetons; la mise en page est commune.
+   ============================================================ */
+[hidden]{display:none!important}
+body[data-deco]{--r:12px;--rb:10px;--disp:"Barlow Condensed",Barlow,sans-serif;--cap:none;padding-bottom:0}
+body[data-deco=arene]{--surf:#0f1a36;--surf2:#16244a;--bd:#263a68;--line:#22335a;--acc:#c6ff2e;--acci:#0a1020;--tc1:#173a86;--tc2:#102a63;--disp:Teko,"Barlow Condensed",sans-serif;--cap:uppercase;--navbg:#0b1430;--navi:#a3b3d6;--r:10px;--rb:6px;--hot:#ff3d7f}
+body[data-deco=terrain]{--surf:#1f5b36;--surf2:#2a6d43;--bd:rgb(255 255 255 /.3);--mute:#d4ecd9;--acc:#e3f23a;--acci:#14320f;--tc1:#2a6fc1;--tc2:#174a8b;--navbg:#143f75;--navi:#d5e3f6;--r:8px;--rb:8px}
+body[data-deco=epure]{--surf:#fff;--surf2:#eceef1;--bd:#d9dce1;--line:#e3e5ea;--mute:#5d626d;--acc:#15171c;--acci:#fff;--sig:#d93a1c;--tc1:#c9cdd4;--tc2:#dfe2e7;--disp:Manrope,system-ui,sans-serif;--navbg:#fff;--navi:#6a6f7a;--r:18px;--rb:12px}
+
+/* En-tête : une ligne pour la ligue, une ligne pour la prochaine soirée */
+body[data-deco] header{padding:max(14px,env(safe-area-inset-top)) max(5vw,16px) 12px;z-index:auto}
+body[data-deco] header h1{font-family:var(--disp);font-size:clamp(25px,7vw,36px);line-height:1;max-width:none;transform:none;text-shadow:none;letter-spacing:0;text-wrap:balance}
+body[data-deco] header p#sub{margin:5px 0 0;font-size:15px;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:500}
+body[data-deco] #fete{margin:10px 0 0}
+body[data-deco=arene] header{background:linear-gradient(115deg,transparent 0 84%,#2f7bff 84% 91%,#c6ff2e 91% 92.200%,transparent 92.200%),#0a1430;border-bottom:2px solid #c6ff2e}
+body[data-deco=arene] header h1{font-style:italic;text-transform:uppercase;font-size:clamp(29px,8.200vw,44px);padding-right:15%}
+body[data-deco=arene] header p#sub{color:#dbe5ff}
+body[data-deco=terrain] header{background-color:#17457f;border-bottom:3px solid #fff}
+body[data-deco=terrain] header h1{padding-right:96px;font-size:clamp(25px,7vw,40px)}
+body[data-deco=epure] header{background:#fff;color:#15171c;border:0;border-image:none;border-bottom:1px solid #e3e5ea}
+body[data-deco=epure] header h1{font-size:clamp(21px,5.700vw,34px);letter-spacing:-.02em}
+body[data-deco=epure] header p#sub{color:#5d626d}
+@media(max-width:600px){body[data-deco=terrain] header{background-size:88px auto,100% 100%;background-position:right 14px center,0 0}}
+
+/* Onglets : barre fixe au bas de l'écran sur téléphone, dans l'en-tête sur ordinateur */
+body[data-deco] nav{gap:4px;padding:0;margin-top:14px}
+body[data-deco] nav a{position:relative;display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-radius:var(--rb);background:none;color:inherit;transform:none;font:600 16px/1.2 Barlow,sans-serif;text-transform:none;letter-spacing:0}
+body[data-deco=epure] nav a{font-family:Manrope,sans-serif}
+body[data-deco] nav a.on{background:var(--acc);color:var(--acci)}
+nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+.nb{font:700 12px/18px Barlow,sans-serif;min-width:18px;padding:0 5px;border-radius:9px;background:#e0245e;color:#fff;text-align:center}
+@media(max-width:760px){
+ body[data-deco]{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ body[data-deco] nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;gap:0;overflow:visible;background:var(--navbg);border-top:1px solid var(--bd);padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left))}
+ body[data-deco] nav a{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;min-height:60px;padding:8px 0 7px;border-radius:0;color:var(--navi);font-size:clamp(11px,3.100vw,13px);white-space:nowrap}
+ body[data-deco] nav a.on{background:none;color:var(--acc)}
+ body[data-deco] nav a.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;background:var(--acc)}
+ body[data-deco=epure] nav a.on::before{background:var(--sig)}
+ body[data-deco] nav .nb{position:absolute;top:5px;left:calc(50% + 6px)}
+ body[data-deco] .toast{bottom:calc(84px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);z-index:58}
+}
+body[data-deco] main{padding-top:16px;padding-bottom:28px}
+
+/* Titres */
+body[data-deco] #app h2,body[data-deco] .hero,body[data-deco] .twho,body[data-deco] .fh{font-family:var(--disp);text-transform:none;letter-spacing:0;text-shadow:none}
+body[data-deco] #app h2{font-size:27px;line-height:1.1;margin:22px 0 10px}
+body[data-deco] #app .panel>h2:first-child,body[data-deco] #app h2.vt{margin-top:0}
+body[data-deco] #app h2.vt{font-size:33px}
+body[data-deco=arene] #app h2{text-transform:uppercase;font-size:30px;font-weight:600}
+body[data-deco=arene] #app h2.vt{font-size:38px}
+body[data-deco=epure] #app h2{font-size:21px;letter-spacing:-.02em}
+body[data-deco=epure] #app h2.vt{font-size:27px}
+body[data-deco] .hero{font-size:clamp(50px,15vw,76px);line-height:.95;margin:6px 0 12px}
+body[data-deco=arene] .hero{text-transform:uppercase;font-size:clamp(60px,18vw,92px);line-height:.82;color:#fff;margin-top:12px}
+body[data-deco=terrain] .hero{color:#fff}
+body[data-deco=epure] .hero{font-size:clamp(42px,12vw,68px);letter-spacing:-.045em}
+
+/* Boutons et champs */
+body[data-deco] button:not(.lnk):not(.pvp){transform:none;border-radius:var(--rb);font:600 17px/1.2 Barlow,sans-serif;letter-spacing:0;text-transform:none;padding:9px 16px;background:var(--surf2);border:1px solid var(--bd);color:var(--ink);box-shadow:none}
+body[data-deco=epure] button:not(.lnk):not(.pvp){font-family:Manrope,sans-serif;font-size:16px}
+body[data-deco=terrain] button:not(.lnk):not(.pvp){color:#fff}
+body[data-deco] button.go:not(.lnk):not(.pvp){background:var(--acc);color:var(--acci);border-color:var(--acc);font-weight:700}
+body[data-deco=arene] button.go:not(.lnk):not(.pvp):not(.pst){font:600 23px/1 Teko,sans-serif;text-transform:uppercase;padding:10px 20px 7px;border:0;border-radius:0;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px))}
+body[data-deco] button.warn:not(.lnk):not(.pvp){background:none;color:var(--warn);border-color:var(--warn)}
+body[data-deco=arene]{--warn:#ff7aa6}body[data-deco=terrain]{--warn:#ffd9cc}body[data-deco=epure]{--warn:#b82e13}
+body[data-deco] button:active:not(:disabled){filter:brightness(.9)}
+body[data-deco] button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body[data-deco=arene] button.go:focus-visible{outline-color:#fff;outline-offset:-5px}
+body[data-deco] input,body[data-deco] select,body[data-deco] textarea{border:1px solid var(--bd);border-radius:var(--rb)}
+body[data-deco] input[type=checkbox]{accent-color:var(--acc)}
+body[data-deco] .ctls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+body[data-deco] .ctl{display:grid;gap:4px;margin:0 0 14px;max-width:420px}
+body[data-deco] .ctls .ctl{margin:0;max-width:none}
+body[data-deco] .ctl label{font-size:14px;color:var(--mute)}
+body[data-deco] .ctl select{width:100%}
+body[data-deco] .pill{transform:none;border-radius:99px;font:600 14px/1.4 Barlow,sans-serif;text-transform:none;padding:3px 11px;background:var(--surf2);border:1px solid var(--bd);box-shadow:none}
+body[data-deco] .pill.live{background:var(--acc);color:var(--acci);border-color:transparent}
+body[data-deco=epure] .pill.live{background:var(--sig);color:#fff}
+.etat{margin:0}
+
+/* Panneaux */
+body[data-deco] .panel{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:none;padding:16px}
+body[data-deco] .list li{border-color:var(--line)}
+body[data-deco] .note{font-size:15px;line-height:1.45}
+body[data-deco] small.note,body[data-deco] .note small{font-size:14px}
+
+/* Le gymnase vu d'en haut */
+.gym{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,1.300vw,8px);margin:0 0 14px;max-width:560px}
+.gym i{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;place-items:center;aspect-ratio:20/40;border:1.500px solid color-mix(in srgb,var(--gl) 45%,transparent);background:linear-gradient(var(--gl),var(--gl)) 50% 50%/100% 1.500px no-repeat,linear-gradient(transparent 34%,var(--tc2) 34% 66%,transparent 66%),var(--tc1);opacity:.5}
+body[data-deco]{--gl:#fff}body[data-deco=epure]{--gl:#15171c}
+.gym i.part,.gym i.plein{opacity:1}
+.gym i.plein{border-color:var(--gl)}
+.gym b{width:min(44%,11px);aspect-ratio:1;border-radius:50%;border:1.500px solid color-mix(in srgb,var(--gl) 55%,transparent)}
+.gym b:nth-child(-n+2){align-self:start;margin-top:22%}.gym b:nth-child(n+3){align-self:end;margin-bottom:22%}
+.gym b.on{background:var(--ballc);border-color:var(--ballc)}
+body[data-deco]{--ballc:#d8f23a}body[data-deco=epure]{--ballc:#d93a1c}
+.rep{justify-content:space-between;gap:12px;margin:0 0 6px;padding:12px 0;border-block:1px solid var(--line)}
+
+/* Présences : trois réponses égales, faciles à toucher */
+.choix{display:grid;gap:8px}
+body[data-deco] .choix button:not(.lnk):not(.pvp){min-height:54px;width:100%;font-size:18px}
+body[data-deco=arene] .choix button.go:not(.lnk):not(.pvp):not(.pst){font-size:25px}
+
+/* Sélecteurs à segments */
+body[data-deco] .seg{border:1px solid var(--bd);border-radius:var(--rb);background:var(--surf);padding:3px;gap:3px}
+body[data-deco] .seg a,body[data-deco] .seg button:not(.lnk):not(.pvp){flex:1 1 auto;min-height:42px;display:flex;align-items:center;justify-content:center;padding:6px 8px;border:0;border-radius:calc(var(--rb) - 3px);background:none;color:var(--mute);font:600 clamp(14px,3.900vw,17px)/1.1 Barlow,sans-serif;text-transform:none;box-shadow:none;clip-path:none}
+body[data-deco=epure] .seg a,body[data-deco=epure] .seg button:not(.lnk):not(.pvp){font-family:Manrope,sans-serif;font-size:clamp(13px,3.500vw,16px)}
+body[data-deco] .seg a.on,body[data-deco] .seg button.on:not(.lnk):not(.pvp){background:var(--acc);color:var(--acci);box-shadow:none}
+body[data-deco] .subtabs{background:transparent;position:static;gap:6px}
+body[data-deco] .subtabs button:not(.lnk):not(.pvp){font:600 15px/1.1 Barlow,sans-serif!important;min-height:42px!important;clip-path:none!important;padding:6px 4px!important;border:1px solid var(--bd)!important;border-radius:var(--rb)!important;text-transform:none!important}
+body[data-deco] .pq{margin:0 0 10px}
+body[data-deco] .pq summary,.pdet summary{cursor:pointer;min-height:40px;padding:9px 0;color:var(--mute);font-weight:600}
+.pq .note{margin:0 0 8px}
+
+/* Classement : une rangée par joueur */
+body[data-deco] .cls td{border-color:var(--line)}
+body[data-deco] .cls td:first-child{background:none;color:inherit;font:600 24px/1 var(--disp);text-indent:0;padding-left:8px}
+body[data-deco] .cls .lnk{text-decoration:none}
+body[data-deco] .cls .lnk:hover{text-decoration:underline}
+body[data-deco] .cls td.big{font-family:var(--disp);color:var(--ink);font-weight:600}
+body[data-deco] .plus{color:var(--hausse)}body[data-deco] .minus{color:var(--baisse)}
+body[data-deco=arene]{--hausse:#4be38a;--baisse:#ff8f78}body[data-deco=terrain]{--hausse:#b9f5c6;--baisse:#ffd0c2}body[data-deco=epure]{--hausse:#1c7a43;--baisse:#b82e13}
+body[data-deco] .cls tr.meRow td{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+@media(max-width:600px){
+ body[data-deco] .cls,body[data-deco] .cls tbody{display:block}
+ body[data-deco] .cls tr{display:grid;grid-template-columns:38px auto auto minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:11px 8px 11px 0;border-bottom:1px solid var(--line)}
+ body[data-deco] .cls td{display:block;padding:0;border:0;background:none!important;font-size:14px;color:var(--mute);text-align:start}
+ body[data-deco] .cls td::before{display:none}
+ body[data-deco] .cls td:nth-child(1){grid-area:1/1/3/2;align-self:center;text-align:center;font-size:26px;color:var(--mute)}
+ body[data-deco] .cls td:nth-child(2){grid-area:1/2/2/5;font-size:18px;color:var(--ink);line-height:1.25}
+ body[data-deco] .cls td:nth-child(3){grid-area:1/5/2/6;text-align:end;font-size:25px;line-height:1;color:var(--ink)}
+ body[data-deco] .cls td:nth-child(4){grid-area:2/5/3/6;text-align:end;font-weight:600}
+ body[data-deco] .cls td:nth-child(4).plus{color:var(--hausse)}body[data-deco] .cls td:nth-child(4).minus{color:var(--baisse)}
+ body[data-deco] .cls td:nth-child(5){grid-area:2/2/3/3}body[data-deco] .cls td:nth-child(6){grid-area:2/3/3/4}body[data-deco] .cls td:nth-child(7){grid-area:2/4/3/5}
+ body[data-deco] .cls td:nth-child(5)::before,body[data-deco] .cls td:nth-child(6)::before,body[data-deco] .cls td:nth-child(7)::before{display:inline;float:none;width:auto;margin:0 5px 0 0;font-size:14px;color:inherit}
+ body[data-deco] .cls td:nth-child(8){grid-area:3/2/4/6;padding-top:5px}
+ body[data-deco] .cls td:empty{display:none}
+ body[data-deco] .cls tr.meRow{background:color-mix(in srgb,var(--acc) 15%,transparent);box-shadow:inset 4px 0 0 var(--acc)}
+}
+body[data-deco] .cls tbody tr:nth-child(-n+3) td:first-child{color:var(--acc);font-weight:700}
+body[data-deco=epure] .cls tbody tr:nth-child(-n+3) td:first-child{color:var(--sig)}
+
+/* Ma fiche */
+.verifl{margin:-4px 0 16px}
+body[data-deco] .verifl button:not(.lnk):not(.pvp){font-size:15px;min-height:40px;padding:6px 12px}
+body[data-deco] .fhead{flex-wrap:nowrap;align-items:flex-start}
+body[data-deco] .fiche .fhead .twho{font-size:clamp(34px,10vw,46px);line-height:1;text-transform:none;margin-bottom:6px}
+body[data-deco=arene] .fiche .fhead .twho{text-transform:uppercase;font-size:clamp(42px,12vw,58px);line-height:.85}
+body[data-deco=epure] .fiche .fhead .twho{font-size:clamp(28px,8vw,40px)}
+body[data-deco] .fnum .big{font-family:var(--disp);font-size:clamp(40px,11vw,52px);line-height:.95;color:var(--ink);font-weight:700}
+body[data-deco] .fnum small{white-space:nowrap;font-size:14px}
+body[data-deco] .tier{font-size:13px;padding:2px 10px;line-height:1.4}
+body[data-deco] .cls .tier{font-size:12px;padding:0 7px}
+body[data-deco] .fh{font-size:23px;line-height:1.1;margin:24px 0 10px;font-weight:700}
+body[data-deco=arene] .fh{text-transform:uppercase;font-size:28px;font-weight:600}
+body[data-deco=epure] .fh{font-size:19px;letter-spacing:-.02em}
+body[data-deco] .pstats{gap:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surf);overflow:hidden}
+body[data-deco] .pstats div{background:none;border:0;border-radius:0;padding:12px 6px}
+body[data-deco] .pstats div+div{border-left:1px solid var(--line)}
+body[data-deco] .pstats .big{font-family:var(--disp);font-size:32px;color:var(--ink);font-weight:700}
+body[data-deco] .pstats small{font-size:13px}
+body[data-deco] .badge{border-radius:var(--r);background:var(--surf);box-shadow:none;border:1px solid var(--line);opacity:.55}
+body[data-deco] .badge.on{opacity:1;border-color:var(--bd)}
+body[data-deco] .badge.on .bg{box-shadow:none;background:var(--acc);color:var(--acci)}
+body[data-deco] .badge small{font-size:13px}
+body[data-deco] .spark{filter:none;color:var(--acc)}
+body[data-deco=epure] .spark{color:var(--sig)}
+
+/* Soirée en cours : les terrains */
+body[data-deco] .mine{border-radius:var(--r);clip-path:none;align-items:center;background:var(--acc);color:var(--acci);font-family:var(--disp);padding:12px 18px;margin:12px 0 16px}
+body[data-deco=arene] .mine{padding:14px 18px 9px;border-radius:0;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+body[data-deco] .mine small{font:600 15px/1.2 Barlow,sans-serif;color:inherit;text-transform:none;padding:0;white-space:nowrap}
+body[data-deco=epure] .mine .num{color:inherit}
+body[data-deco] .court{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:none;clip-path:none;color:var(--ink)}
+body[data-deco=terrain] .court{border:3px solid #fff;border-radius:3px;background:#174a8b;color:#fff}
+body[data-deco=arene] .court{clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));border:0;border-radius:0}
+body[data-deco] .court.me{outline:3px solid var(--acc);outline-offset:2px}
+body[data-deco=arene] .court.me{outline:0;background:var(--surf)}
+body[data-deco=epure] .court.me{outline-color:var(--sig)}
+body[data-deco] .court>h3{font:700 27px/1.1 var(--disp);font-style:normal;text-transform:none;padding:12px 16px 10px;animation:none;border:0}
+body[data-deco=arene] .court>h3{background:#1a4bd0;text-transform:uppercase;font-size:32px;padding:11px 24px 5px 16px}
+body[data-deco=arene] .court.me>h3{background:var(--acc)}
+body[data-deco=terrain] .court>h3{background:#0f2f5c}
+body[data-deco=epure] .court>h3{padding:16px 16px 4px;font-size:24px}
+body[data-deco] .court>h3 span{font:600 15px/1.3 Barlow,sans-serif;background:none;color:inherit;opacity:.9;padding:0;transform:none;text-transform:none}
+body[data-deco] .ppl{padding:12px 16px 14px}
+body[data-deco] .panel .ppl{padding:0}
+body[data-deco] .chip{flex-direction:row;justify-content:space-between;align-items:baseline;font:600 16px/1.25 Barlow,sans-serif;background:var(--surf2);border:1px solid transparent;border-radius:var(--rb);padding:8px 10px;color:var(--ink);text-transform:none}
+body[data-deco=terrain] .chip{background:#fff;color:#0f1b2b}
+body[data-deco] .chip small{font:500 14px/1.2 Barlow,sans-serif;background:none;color:var(--mute);padding:0;transform:none}
+body[data-deco=terrain] .chip small{color:#4b5a6a}
+body[data-deco] .chip.up{box-shadow:inset 4px 0 0 var(--hausse);border-left:1px solid transparent;padding-left:14px}
+body[data-deco] .chip.down{box-shadow:inset 4px 0 0 var(--baisse);border-left:1px solid transparent;padding-left:14px}
+body[data-deco=terrain] .chip.up{box-shadow:inset 4px 0 0 #1f8a3c}body[data-deco=terrain] .chip.down{box-shadow:inset 4px 0 0 #d1492a}
+body[data-deco] .chip.sel{outline:3px solid var(--acc)}
+body[data-deco] .mt{padding:14px 16px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+body[data-deco] .mt .lab{font:600 15px/1.3 Barlow,sans-serif;color:var(--mute);text-transform:none;letter-spacing:0;text-shadow:none;margin-bottom:8px}
+body[data-deco] .tm{clip-path:none;border:0;border-radius:0;background:var(--surf2);box-shadow:none;animation:none;padding:9px 12px 9px 14px;min-height:62px}
+body[data-deco] .mt>.tm:has(+.vs2){border-radius:var(--rb) var(--rb) 0 0}
+body[data-deco] .vs2+.tm{border-radius:0 0 var(--rb) var(--rb)}
+body[data-deco=terrain] .tm{color:#0f1b2b;background-color:#fff;padding-left:52px}
+body[data-deco] .tm .nm span{font:600 17px/1.3 Barlow,sans-serif;text-transform:none}
+body[data-deco=epure] .tm .nm span,body[data-deco=epure] .chip{font-family:Manrope,sans-serif;font-size:16px}
+body[data-deco] .tm .pts{font:700 42px/.95 var(--disp);text-shadow:none}
+body[data-deco=arene] .tm .pts{font-size:50px;padding-top:6px}
+body[data-deco] .tm.win{background-color:var(--surf2);box-shadow:inset 5px 0 0 var(--acc)}
+body[data-deco=epure] .tm.win{box-shadow:inset 5px 0 0 var(--sig)}
+body[data-deco=terrain] .tm.win{background-color:#fff;box-shadow:inset 5px 0 0 #1f8a3c}
+body[data-deco] .tm.win .pts{color:var(--ink)}body[data-deco=terrain] .tm.win .pts{color:#0f1b2b}
+body[data-deco=arene] .tm.win .pts{color:var(--acc)}
+body[data-deco] .tm.lose .nm,body[data-deco] .tm.lose .pts{color:var(--mute)}
+body[data-deco=terrain] .tm.lose .nm,body[data-deco=terrain] .tm.lose .pts{color:#5b6875}
+body[data-deco] .tm input{background:var(--bg);border:2px solid var(--bd);border-radius:var(--rb);color:var(--ink);font:700 28px/1 var(--disp);box-shadow:none;min-height:50px}
+body[data-deco] .tm input:focus{border-color:var(--acc);outline:0}
+/* Le filet entre les deux équipes */
+body[data-deco] .vs2{font-size:0;height:3px;margin:0;background:var(--acc);position:static}
+body[data-deco=epure] .vs2{background:#15171c}body[data-deco=terrain] .vs2{background:#e3f23a}
+body[data-deco] .vs2::after{content:none}
+body[data-deco] .mt .act button.go:not(.lnk):not(.pvp):not(.pst){width:100%}
+body[data-deco=terrain] .mt .act button:not(.go):not(.lnk):not(.pvp){background:#fff;color:#0f1b2b}
+body[data-deco] .stand{font:500 15px/1.5 Barlow,sans-serif;color:var(--mute);border-top:1px solid var(--line);padding:12px 16px 16px}
+body[data-deco=arene] .stand{padding-left:24px}
+body[data-deco] .toss{font-size:15px}
+body[data-deco] .tm .nm .dice{color:var(--acci);background:var(--acc);font:700 13px/1.3 Barlow,sans-serif;width:max-content}
+body[data-deco] .pvc{border:1px solid var(--line);border-radius:var(--rb);background:var(--surf)}
+body[data-deco] .pvc b{font:700 20px/1.1 var(--disp)}
+body[data-deco] .pvg{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+body[data-deco] .pvc button.pvp{font-size:16px;padding:7px 6px}
+body[data-deco] .pvc button.pvp.sel{background:var(--acc);color:var(--acci)}
+
+/* Trophées */
+body[data-deco] .tcard{clip-path:none;border:1px solid var(--line);border-radius:var(--r);box-shadow:none;background:var(--surf);color:var(--ink);align-items:center}
+body[data-deco=terrain] .tcard .note{color:var(--mute)}
+body[data-deco] .tcard svg{filter:none}
+body[data-deco] .tname{font:600 15px/1.3 Barlow,sans-serif;text-transform:none;letter-spacing:0}
+body[data-deco=terrain] .tname{color:var(--tc)}
+body[data-deco] .tcard .twho{font-size:30px}
+body[data-deco=arene] .tcard .twho{font-size:36px;font-style:normal}
+
+/* Pointer pour un joueur */
+body[data-deco] .ppl>button.pst:not(.lnk):not(.pvp){font:600 16px/1.2 Barlow,sans-serif;padding:8px 6px;clip-path:none;border-radius:var(--rb);text-transform:none}
+
+/* Messages de la ligue */
+.msgs{display:grid;gap:12px}
+body[data-deco] .msg{margin:0}
+body[data-deco] .msg h3{font:700 25px/1.1 var(--disp);margin:0 0 6px}
+body[data-deco=epure] .msg h3{font-size:19px}
+.msg .mb{margin:0 0 8px;font-size:17px;white-space:pre-wrap}
+.msg .note{margin:0 0 12px}
+body[data-deco] .msg.neuf{border-color:var(--acc)}
+body[data-deco] .msg button:not(.lnk):not(.pvp){font-size:15px;min-height:40px;padding:6px 12px}
+
+/* Cartes et pied de page */
+body[data-deco] dialog{background:var(--surf);color:var(--ink);border:1px solid var(--bd);border-radius:var(--r);padding:20px}
+body[data-deco=terrain] dialog{color:#fff}
+body[data-deco] #pmT{font:700 32px/1.05 var(--disp)}
+body[data-deco=epure] #pmT{font-size:25px;letter-spacing:-.02em}
+body[data-deco] footer.deco{padding:20px 16px 26px;border-top:1px solid var(--line);gap:8px;justify-content:center}
+body[data-deco] footer.deco button:not(.lnk):not(.pvp){min-height:40px;padding:6px 13px;font-size:15px}
+body[data-deco] footer.deco button.on:not(.lnk):not(.pvp){background:var(--acc);color:var(--acci)}
+body[data-deco] #logout{float:none;position:static}
+body[data-deco=epure] footer.deco{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){body[data-deco] *{animation-duration:.01ms!important}}
+/* Ajustements */
+body[data-deco]{--txt:var(--ink)}body[data-deco=terrain]{--txt:#fff}
+body[data-deco] .fnum .big,body[data-deco] .pstats .big,body[data-deco] .cls td.big,body[data-deco] .cls td:nth-child(2),body[data-deco] .cls td:nth-child(3){color:var(--txt)}
+body[data-deco] .cls tr td:nth-child(3).big{color:var(--txt)}
+body[data-deco] button.lnk{transform:none;font:inherit;font-weight:700;letter-spacing:0;text-transform:none;padding:0;background:none;box-shadow:none;border-radius:0;color:inherit}
+body[data-deco] .cls button.lnk{padding:6px 0;margin:-6px 0}
+body[data-deco] .pill.live{box-shadow:none}
+body[data-deco] .ctls:has(#saisonSel){grid-template-columns:1.450fr 1fr}
+body[data-deco] .subtabs{display:flex;flex-wrap:wrap}
+body[data-deco] .subtabs button:not(.lnk):not(.pvp){flex:1 1 30%}
+@media(min-width:640px){body[data-deco] .subtabs button:not(.lnk):not(.pvp){flex:1 1 0}}
+body[data-deco] .hero{margin-top:10px}
+@media(max-width:760px){body[data-deco] nav a{flex:1 1 auto;padding-inline:2px;font-size:clamp(10.500px,3.050vw,13px)}}
+@media(max-width:340px){body[data-deco] .ctls,body[data-deco] .ctls:has(#saisonSel){grid-template-columns:1fr}}
+body[data-deco] .tm{position:relative;overflow:hidden;background-color:var(--surf2);background-image:none;animation:none}
+body[data-deco=terrain] .tm{background-color:#fff;background-repeat:no-repeat;background-position:13px center;background-size:26px auto}
+body[data-deco] .tm.win{background-image:none;box-shadow:none;animation:none}
+body[data-deco] .tm.win::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--acc)}
+body[data-deco=epure] .tm.win::before{background:var(--sig)}body[data-deco=terrain] .tm.win::before{background:#1f8a3c}
+body[data-deco=terrain] .vs2+.tm{background-image:var(--p2)}
+body[data-deco] .chip.up,body[data-deco] .chip.down,body[data-deco=terrain] .chip.up,body[data-deco=terrain] .chip.down{box-shadow:none;border:1px solid transparent;padding-left:10px;justify-content:flex-start}
+body[data-deco] .chip small{margin-left:auto}
+.chip.up::before,.chip.down::before{content:"▲";font-size:12px;color:var(--hausse);flex:none}
+.chip.down::before{content:"▼";color:var(--baisse)}
+body[data-deco=terrain] .chip.up::before{color:#1f8a3c}body[data-deco=terrain] .chip.down::before{color:#c23c1f}
+body[data-deco] .mine{font-size:clamp(25px,7vw,36px);line-height:1;gap:12px}
+body[data-deco=arene] .mine{font-size:clamp(29px,8vw,42px)}
+body[data-deco=epure] .mine{font-size:clamp(20px,5.600vw,30px)}
+body[data-deco] .mine .num{font-size:1.600em;margin-right:auto}
+body[data-deco=terrain] .mine{border:0;background-image:none}
+body[data-deco] .tcard .twho,body[data-deco] .tcard .twhat{color:var(--txt)}
+body[data-deco] .duo .fh{margin:0 0 4px}
+body[data-deco=terrain]{--p1:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2064%27%3E%3Crect%20x%3D%273%27%20y%3D%272%27%20width%3D%2734%27%20height%3D%2740%27%20rx%3D%2715%27%20fill%3D%27%23e63946%27%20stroke%3D%27%23a3222d%27%20stroke-width%3D%273%27/%3E%3Crect%20x%3D%2714%27%20y%3D%2740%27%20width%3D%2712%27%20height%3D%2722%27%20rx%3D%274%27%20fill%3D%27%231d1d1d%27/%3E%3Cpath%20d%3D%27M15%2046h10M15%2051h10M15%2056h10%27%20stroke%3D%27%23555%27%20stroke-width%3D%271.5%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2720%27%20r%3D%275%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.35%27/%3E%3C/svg%3E");--p2:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2064%27%3E%3Crect%20x%3D%273%27%20y%3D%272%27%20width%3D%2734%27%20height%3D%2740%27%20rx%3D%2715%27%20fill%3D%27%23ffb703%27%20stroke%3D%27%23c98a00%27%20stroke-width%3D%273%27/%3E%3Crect%20x%3D%2714%27%20y%3D%2740%27%20width%3D%2712%27%20height%3D%2722%27%20rx%3D%274%27%20fill%3D%27%231d1d1d%27/%3E%3Cpath%20d%3D%27M15%2046h10M15%2051h10M15%2056h10%27%20stroke%3D%27%23555%27%20stroke-width%3D%271.5%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2720%27%20r%3D%275%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.35%27/%3E%3C/svg%3E")}
+body[data-deco=terrain] .mt>.tm:has(+.vs2){background-image:var(--p1)}
+body[data-deco=terrain] .tname,body[data-deco=arene] .tname{color:color-mix(in srgb,var(--tc) 55%,#fff)}
+body[data-deco=arene] .hero{margin-top:18px}
+body[data-deco] #logout:not(.lnk):not(.pvp){color:var(--mute);background:none;border:1px solid var(--bd);border-radius:var(--rb)}
+body[data-deco] .cls tbody tr td:first-child{background:none;padding-left:8px}
+body[data-deco] .list li>button,body[data-deco] .list li>.row>button{flex:none}
+body[data-deco] .cls tbody tr:nth-child(n) td:first-child{padding-left:8px;background:none}
+@media(max-width:600px){body[data-deco] .cls tbody tr:nth-child(n) td:first-child{padding-left:0}}
+@media(min-width:601px){body[data-deco] .cls tbody tr:nth-child(n) td:first-child{padding:10px 8px!important;text-align:start!important;text-indent:0!important}}
+/* Lisibilité : chaque texte atteint au moins 4,5 pour 1 */
+body[data-deco=terrain]{--mute:#e2f3e6;--surf:#1b5230;--surf2:#22603a;background:#276a3c repeating-linear-gradient(90deg,transparent 0 38px,rgb(0 0 0 /.05) 38px 40px)}
+body[data-deco=epure]{--mute:#4f5560;--hausse:#146637}
+body[data-deco] .badge{opacity:1}
+body[data-deco] .badge:not(.on) b,body[data-deco] .badge:not(.on) small{color:var(--mute)}
+body[data-deco] .badge:not(.on){border-style:dashed;border-color:var(--bd);background:none}
+body[data-deco] .badge:not(.on) .bg{background:var(--surf2);color:var(--mute)}
+body[data-deco] .chip.gone{opacity:1;color:var(--mute);background:transparent;border:1px dashed var(--bd)}
+body[data-deco=terrain] .chip.gone,body[data-deco=terrain] .chip.gone small{color:#e2f3e6}
+body[data-deco] .ppl>button.pst.pg-absent{opacity:1}
+body[data-deco] .pg-remplacant{--pc:#2466bd}body[data-deco] .pg-absent{--pc:#b53a28}body[data-deco] .pg-present{--pc:#237a37}
+body[data-deco] .subtabs .bdg{background:#d3205a}
+body[data-deco] .ppl>button small{opacity:1}
+body[data-deco=epure] .tname{color:color-mix(in srgb,var(--tc) 45%,#0b0b0f)}
+@media(max-width:760px){body[data-deco] nav a{font-size:clamp(11px,3.050vw,13px)}}
+body[data-deco=terrain] .badge.on{background:var(--surf)}
+body[data-deco=terrain] .cls tr.meRow{background:rgb(0 0 0 /.22)}
+body[data-deco=terrain] .cls tr.meRow td{background:none}
+@media(min-width:601px){body[data-deco=terrain] .cls tr.meRow td{background:rgb(0 0 0 /.22)}}
+body[data-deco=terrain] .tname{color:color-mix(in srgb,var(--tc) 48%,#fff)}
+body[data-deco] .fhead>div:first-child{min-width:0;flex:1}body[data-deco] .fiche .fhead .twho{overflow-wrap:anywhere}
+@media(max-width:340px){body[data-deco] .fnum small{white-space:normal}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
-  <button id="logout" hidden>Changer de code</button>
   <h1>Ligue de pickleball du jeudi</h1>
   <p id="sub">Chargement…</p>
   <p id="fete" hidden></p>
   <nav id="nav">
-    <a href="#soiree" data-v="soiree">Soirée</a>
-    <a href="#presences" data-v="presences">Présences</a>
-    <a href="#classement" data-v="classement">Classement</a>
-    <a href="#fiche" data-v="fiche">Ma fiche</a>
-    <a href="#ligue" data-v="ligue">La ligue</a>
-    <a href="#admin" data-v="admin" id="navAdmin" hidden>Admin</a>
+    <a href="#soiree" data-v="soiree"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M2.5 12h19M5 8.5h14M5 15.5h14M12 3v5.5M12 15.5V21"/></svg><span>Soirée</span><em class="nb" hidden></em></a>
+    <a href="#presences" data-v="presences"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.4"/></svg><span>Présences</span><em class="nb" hidden></em></a>
+    <a href="#classement" data-v="classement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M4.5 21v-7h5v7M9.5 21V4h5v17M14.5 21V10h5v11"/></svg><span>Classement</span><em class="nb" hidden></em></a>
+    <a href="#fiche" data-v="fiche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.700-7 8-7s7.400 2.600 8 7"/></svg><span>Ma fiche</span><em class="nb" hidden></em></a>
+    <a href="#ligue" data-v="ligue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><g fill="currentColor" stroke="none"><circle cx="12" cy="12" r="1.400"/><circle cx="8" cy="9" r="1.400"/><circle cx="16" cy="9" r="1.400"/><circle cx="8" cy="15" r="1.400"/><circle cx="16" cy="15" r="1.400"/><circle cx="12" cy="6.500" r="1.200"/><circle cx="12" cy="17.500" r="1.200"/></g></svg><span>La ligue</span><em class="nb" hidden></em></a>
+    <a href="#admin" data-v="admin" id="navAdmin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg><span>Admin</span><em class="nb" hidden></em></a>
   </nav>
 </header>
 <main id="app"><p class="note">Chargement…</p></main>
-<footer class="deco">Décor : <button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 1er janv. 2027 c</p></footer>
+<footer class="deco"><span>Décor</span><button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><button id="logout" hidden>Changer de code</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 2 janv. 2027</p></footer>
 <dialog id="pushMsg" aria-labelledby="pmT"><p class="note" style="margin:0 0 4px;text-transform:uppercase;letter-spacing:.06em">Message de la ligue</p><h2 id="pmT" style="margin:0 0 10px"></h2><p id="pmB" style="margin:0 0 16px;white-space:pre-wrap;font-size:18px;line-height:1.4"></p><div class="row"><button class="go" id="pmGo" hidden></button><button id="pmOk">OK</button></div></dialog>
 <dialog id="dlg"><p id="dlgTxt"></p><div class="row"><button id="dlgNo">Annuler</button><button class="go" id="dlgYes">Confirmer</button></div></dialog>
 <div class="toast" id="toast"></div>
@@ -412,10 +740,10 @@ async function load(){
     if(!S.admin&&me&&!oldApi){try{for(const r of (await rpc('my_rsvp',{p_code:code,p_player:me}))||[])S.rsvp[r.night+'__'+r.player]=r}catch(x){}}
     S.scores=Object.fromEntries(st.scores.map(s=>[s.id,s]));
     S.pronos=Object.fromEntries((st.pronos||[]).map(x=>[x.night+'__'+x.player,x])); S.ver++;
-    S.ready=1; render(); showPushMsg(); seasonalOnce();
+    S.ready=1; S.panne=0; render(); showPushMsg(); seasonalOnce();
   }catch(e){
     if(/Code invalide/.test(e.message)){code=null;ls.set('pbcode',null);S.ready=0;render();toast('Code de ligue invalide')}
-    else if(!S.ready){$('app').innerHTML='<p class="note">Impossible de joindre la ligue pour l\'instant. Vérifie ta connexion.</p>'}
+    else if(!S.ready){S.panne=1;render()}
   }
 }
 // Compteur anonyme d'utilisation des fonctions de motivation (une fois par fonction et par jour, sur cet appareil).
@@ -667,7 +995,7 @@ function myPayPanel(id){
 }
 function vFiche(){
   const {R,st:ST}=deep(), {D,pal}=deep(skNow()), id=ficheId||ls.get('pbme'), all=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
-  let h=`<div class="row" style="margin-bottom:12px"><button data-act="goVerif">📱 Vérifier mon téléphone</button></div>`+saisonPicker()+`<div class="row" style="margin-bottom:14px"><label for="ficheSel">Fiche de</label><select id="ficheSel"><option value="">Choisis un joueur</option>${all.map(([x,p])=>`<option value="${esc(x)}"${x===id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+  let h=`<div class="ctls">`+saisonPicker()+`<div class="row ctl"><label for="ficheSel">Fiche de</label><select id="ficheSel"><option value="">Choisis un joueur</option>${all.map(([x,p])=>`<option value="${esc(x)}"${x===id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div></div>${!id||id===ls.get('pbme')?'<p class="verifl"><button data-act="goVerif">📱 Vérifier mon téléphone</button></p>':''}`;
   if(!id||!S.players[id])return h+`<p class="note">Choisis un joueur pour voir sa fiche.</p>`;
   const o=D[id]||{b:{},hist:[],mates:{},opps:{},best:Number(S.players[id].seed)||0,pts:0}, r=R[id]||1500, lp=ladder().pos[id];
   track('fiche');
@@ -1031,7 +1359,7 @@ const curSaison=()=>{const d=isoLocal(new Date());return (SAISONS.find(s=>d>=s.f
 let saisonSel=ls.get('pbsaison')||'';
 const skNow=()=>saisonSel&&(saisonSel==='all'||SAISONS.some(x=>x.k===saisonSel))?saisonSel:curSaison();
 const inSaison=(d,k)=>{if(k==='all')return true;const s=SAISONS.find(x=>x.k===k);return !s||(d>=s.from&&d<=s.to)};
-const saisonPicker=()=>`<div class="row" style="margin-bottom:12px"><label for="saisonSel">Saison</label><select id="saisonSel">${SAISONS.map(s=>`<option value="${s.k}"${skNow()===s.k?' selected':''}>${s.label}</option>`).join('')}<option value="all"${skNow()==='all'?' selected':''}>Toutes les saisons</option></select></div>`;
+const saisonPicker=()=>`<div class="row ctl"><label for="saisonSel">Saison</label><select id="saisonSel">${SAISONS.map(s=>`<option value="${s.k}"${skNow()===s.k?' selected':''}>${s.label}</option>`).join('')}<option value="all"${skNow()==='all'?' selected':''}>Toutes les saisons</option></select></div>`;
 function blocFor(d){const s=S.season||{};if(s.first||s.last)return s;return BLOCS.find(b=>d<=addD(b.last,3))||{}}
 function festive(now=new Date()){
   const d=isoLocal(now),md=d.slice(5),y=now.getFullYear(),se=blocFor(d),inR=(a,b)=>d>=a&&d<=b;
@@ -1115,8 +1443,10 @@ async function tierPushes(nid){const {R,st}=deep();let n=0;
 function vLogin(){return `<div class="panel" style="max-width:460px"><h2>Entrer dans la ligue</h2><p>Entre le code de ligue que l'organisateur t'a donné. Un administrateur entre ici son code administrateur.</p><form id="login" class="row"><input id="codeIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Code de ligue" style="flex:1"><button class="go">Entrer</button></form></div>`}
 function whoBar(){
   const act=Object.entries(S.players).filter(([,p])=>p.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
-  return `<div class="row" style="margin-bottom:14px"><label for="meSel">Je suis</label><select id="meSel"><option value="">Choisis ton nom</option>${act.map(([id,p])=>`<option value="${esc(id)}"${id===ls.get('pbme')?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+  return `<div class="row ctl"><label for="meSel">Je suis</label><select id="meSel"><option value="">Choisis ton nom</option>${act.map(([id,p])=>`<option value="${esc(id)}"${id===ls.get('pbme')?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
 }
+// Le gymnase vu d'en haut : 8 terrains, 4 places chacun, remplis au rythme des confirmations.
+function gym(c){return `<div class="gym" role="img" aria-label="${c} places prises sur ${MAXC*4}">${Array.from({length:MAXC},(_,i)=>{const k=Math.max(0,Math.min(4,c-i*4));return `<i class="${k===4?'plein':k?'part':''}">${[0,1,2,3].map(j=>`<b${j<k?' class="on"':''}></b>`).join('')}</i>`}).join('')}</div>`}
 function vSoiree(){
   const ns=nightsSorted(); if(!ns.length)return `<p class="hero">Aucune soirée</p><p>${S.admin?'Crée la première soirée dans l\'onglet Admin.':'L\'organisateur n\'a pas encore créé de soirée.'}</p>`;
   // Soirée affichée par défaut : celle en cours; sinon la dernière terminée pendant 3 jours (trophées); sinon la prochaine.
@@ -1127,11 +1457,12 @@ function vSoiree(){
   const n=(nightManual&&S.nights[curNight])||pick; curNight=n.id;
   // Quand la soirée change d'étape (ronde 2 lancée par quelqu'un d'autre), on affiche la ronde en cours.
   if(n.id+':'+n.status!==lastStage){lastStage=n.id+':'+n.status;curRound=null}
-  const {R}=compute(); let h=whoBar()+`<div class="bar"><select id="nightSel" aria-label="Soirée">${ns.map(x=>`<option value="${esc(x.id)}"${x.id===n.id?' selected':''}>${esc(fmtDate(x.id))}</option>`).join('')}</select>`;
+  const {R}=compute(); let h=`<div class="ctls">`+whoBar()+`<div class="row ctl"><label for="nightSel">Soirée</label><select id="nightSel">${ns.map(x=>`<option value="${esc(x.id)}"${x.id===n.id?' selected':''}>${esc(fmtDate(x.id))}</option>`).join('')}</select></div></div>`;
   const lab={inscription:'Inscriptions ouvertes',r1:'Ronde 1 en cours',r2:'Ronde 2 en cours',fini:'Soirée terminée'}[n.status];
-  h+=`<span class="pill${n.status==='r1'||n.status==='r2'?' live':''}">${lab}</span></div>`;
+  h+=`<p class="etat"><span class="pill${n.status==='r1'||n.status==='r2'?' live':''}">${lab}</span></p>`;
   if(n.status==='inscription'){const L=lineup(n.id),c=L.P.length,w=L.order.length-L.play;
-    return h+`<p class="hero">${c} confirmés</p><p>${L.play/4} terrain(s) complet(s)${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${L.miss} joueur(s) pour compléter un terrain de plus.`:''}${S.admin&&L.Rm.length?` ${L.Rm.length} remplaçant(s) disponible(s).`:''} Donne ta réponse dans l'onglet Présences.</p>`+(S.admin?preview(n)+`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
+    const pl=(x,a,b)=>`${x} ${x>1?b:a}`,me0=ls.get('pbme'),rp=me0&&S.players[me0]?S.rsvp[n.id+'__'+me0]?.status:undefined;
+    return h+`<p class="hero">${pl(c,'confirmé','confirmés')}</p>${gym(Math.min(c,MAXC*4))}<p>${pl(L.play/4,'terrain complet','terrains complets')}${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${pl(L.miss,'joueur','joueurs')} pour compléter un terrain de plus.`:''}${S.admin&&L.Rm.length?` ${pl(L.Rm.length,'remplaçant disponible','remplaçants disponibles')}.`:''}</p><div class="row rep">${me0&&S.players[me0]?`<span>${rp?`Ta réponse : <b>${presLabel(rp)}</b>`:"Tu n'as pas encore répondu."}</span>`:''}<button class="${rp?'':'go'}" data-act="goHash" data-h="presences">${rp?'Modifier':'Donner ma réponse'}</button></div>`+(S.admin?preview(n)+`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
   const r=curRound&&n['r'+curRound]&&Object.keys(n['r'+curRound]).length?curRound:(n.status==='r1'?1:2); curRound=r;
   const cs=n['r'+r]||{}, last=Object.keys(cs).length, mc=myCourt(n,r);
   if(n.status==='fini')h+=vTrophies(n.id);
@@ -1215,13 +1546,13 @@ function vPresences(){
   const act=Object.entries(S.players).filter(([,p])=>p.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
   const mine=ls.get('pbme'), L=lineup(n.id), st=mine&&S.rsvp[n.id+'__'+mine]?.status, now=Date.now(), dl=deadlineMs(n.id), cl=callMs(n.id), closed=now>=dl, call=now>=cl, open=openSpots(n.id);
   const ab=answers(n.id,'absent'), none=act.filter(([id,p])=>!p.sub_only&&!S.rsvp[n.id+'__'+id]);
-  let h=`<h2 style="font-size:32px;margin:0 0 6px">${esc(fmtDate(n.id))}</h2><div class="panel">`+whoBar();
+  let h=`<h2 class="vt">${esc(fmtDate(n.id).replace(/^./,x=>x.toUpperCase()))}</h2><div class="panel">`+whoBar();
   const so=mine&&S.players[mine]?.sub_only;
   h+=closed?`<p class="pill" style="margin:0 0 10px">Présences fermées depuis mercredi midi</p>`:`<p class="note" style="margin:0 0 10px">Réponds avant <b>mercredi midi</b>. Sans réponse à ce moment-là, tu es considéré absent.</p>`;
   if(mine&&S.players[mine]){
     if(!closed){
       if(so)h+=`<p style="margin:0 0 10px"><b>Tu es inscrit comme remplaçant.</b> Indique si tu es disponible : si une place se libère, un administrateur peut te l'offrir${S.autoOffer?', puis les places libres sont offertes à tous le jeudi midi':''}.</p>`;
-      h+=`<div class="row">${PRES.filter(([k])=>!(so&&k==='present')).map(([k,l])=>`<button data-act="pres" data-s="${k}" data-p="${esc(mine)}" class="${st===k?'go':''}">${st===k?'✓ ':''}${l}</button>`).join('')}</div>${st?`<p style="margin:10px 0 0"><button data-act="pres" data-s="" data-p="${esc(mine)}">Effacer ma réponse</button></p>`:''}`;
+      h+=`<div class="choix">${PRES.filter(([k])=>!(so&&k==='present')).map(([k,l])=>`<button data-act="pres" data-s="${k}" data-p="${esc(mine)}" class="${st===k?'go':''}">${st===k?'✓ ':''}${l}</button>`).join('')}</div>${st?`<p style="margin:10px 0 0"><button data-act="pres" data-s="" data-p="${esc(mine)}">Effacer ma réponse</button></p>`:''}`;
     }else{
       h+=`<p style="margin:0 0 10px">Ta réponse : <b>${st?presLabel(st):'Sans réponse (considéré absent)'}</b></p>`;
       if(st==='present')h+=`<button class="warn" data-act="late" data-p="${esc(mine)}">Je dois annuler</button>`;
@@ -1232,8 +1563,8 @@ function vPresences(){
   if(st==='present')h+=calButton(n.id);
   if(st==='remplacant'&&!S.rsvp[n.id+'__'+mine]?.offer_ts)h+=`<p style="margin:10px 0 0"><b>Tu es en réserve.</b> Si un administrateur t'offre une place, tu recevras une notification et tu devras confirmer que tu es encore disponible.</p>`;
   h+=`</div>`+remindPanel();
-  if(L.miss&&S.admin)h+=`<p class="pill live" style="margin:14px 0 0">Il manque ${L.miss} joueur(s) pour compléter le terrain ${L.play/4+1}</p>`;
-  h+=`<h2>${L.P.length} confirmés</h2><ol class="list">${L.P.map((x,i)=>`<li><span>${i+1}. ${esc(name(x.player))}${S.admin&&x.sub_confirmed?' <small class="note">(remplaçant)</small>':''}</span><span class="pill">${L.inn.has(x.player)?'Joue':'En attente'}</span></li>`).join('')}</ol>`;
+  if(L.miss&&S.admin)h+=`<p class="pill live" style="margin:14px 0 0">Il manque ${L.miss} ${L.miss>1?'joueurs':'joueur'} pour compléter le terrain ${L.play/4+1}</p>`;
+  h+=`<h2>${L.P.length} confirmés</h2><ol class="list">${L.P.map((x,i)=>`<li><span>${i+1}. ${esc(name(x.player))}${S.admin&&x.sub_confirmed?' <small class="note">(remplaçant)</small>':''}</span><span class="${L.inn.has(x.player)?'note':'pill'}">${L.inn.has(x.player)?'Joue':'En attente'}</span></li>`).join('')}</ol>`;
   if(S.admin){
     if(L.blocked.length)h+=`<p class="note">Non placés (liste discrète) : ${L.blocked.map(x=>esc(name(x))).join(', ')}</p>`;
     if(L.Rm.length)h+=`<h2>${L.Rm.length} remplaçant(s) disponible(s)</h2><p class="note">Visible seulement par les administrateurs. ${!call?`Période des administrateurs jusqu'à ${esc(fmtHeure(cl))}.${S.autoOffer?' Ensuite, les places libres sont offertes automatiquement.':''}`:''} ${OFFER_NOTE}</p><ol class="list">${L.Rm.map(x=>subRow(n.id,x.player)).join('')}</ol>`;
@@ -1250,10 +1581,10 @@ function vClassement(){
   if(!all.length)return `<p class="hero">Aucun joueur</p><p class="note">La liste des joueurs sera chargée par l'organisateur.</p>`;
   const rows=clsSort==='cote'?[...all].sort((a,b)=>R[b[0]]-R[a[0]]):[...all].sort((a,b)=>(pos[a[0]]??999)-(pos[b[0]]??999)||R[b[0]]-R[a[0]]);
   const tro=id=>{const c=pal[id];return c?TROPH.filter(t=>c[t.k]).map(t=>`<span class="tb" style="--tc:${t.col}" title="${t.name}">${c[t.k]}&nbsp;${t.name.replace(/^Le /,'').split(/[ -]/).pop()}</span>`).join(' '):''};
-  const tabs=`<div class="row" style="margin-bottom:10px"><button data-act="clsSort" data-s="echelle" class="${clsSort!=='cote'?'go':''}">Échelle</button><button data-act="clsSort" data-s="cote" class="${clsSort==='cote'?'go':''}">Cote</button></div>`;
-  const expl=clsSort==='cote'?`<p class="note">Cote Elo : une victoire contre plus fort rapporte plus, et un gros écart ajoute un bonus. La cote change une fois par soirée. Un nouveau joueur bouge plus vite pendant ses 12 premiers matchs. Une absence ne change pas la cote.</p>`
-    :`<p class="note">L'échelle décide où chacun commence le jeudi : les présents remplissent les terrains dans l'ordre de leur rang, 4 par terrain. Après chaque soirée, on reprend l'ordre de fin de soirée (le 1er de chaque terrain monte, le 4e descend). Un absent recule de 4 places. Au début de chaque saison, l'échelle est refaite selon la cote.</p>`;
-  return saisonPicker()+tabs+expl+`<table class="stack"><thead><tr><th>${clsSort==='cote'?'#':'Rang'}</th><th>Joueur</th><th class="r">Cote</th><th class="r">Dernière soirée</th><th class="r">V-D</th><th class="r">Diff.</th><th class="r">Soirées</th><th>Trophées</th></tr></thead><tbody>${rows.map(([id,p],i)=>{const t=st[id],z=D[id]||E,d=Math.round(t.last),df=z.pf-z.pa;return `<tr${id===ls.get('pbme')?' class="meRow"':''}><td>${clsSort==='cote'?i+1:(pos[id]??'R')}</td><td><button class="lnk" data-act="fiche" data-p="${esc(id)}">${esc(p.name)}</button>${fiTag(st[id])}${p.sub_only?' <span class="tier" style="--tc:#c9ced6">Remplaçant</span>':''}${S.admin&&p.blocked?' <span class="tier" style="--tc:#ff7a59">Non placé</span>':''}</td><td class="r big">${Math.round(R[id])}</td><td class="r ${d>0?'plus':d<0?'minus':''}">${t.lastNight?(d>0?'+':'')+d:''}</td><td class="r">${z.wins}-${z.l}</td><td class="r">${df>0?'+':''}${df}</td><td class="r">${z.nset.size}</td><td>${tro(id)}</td></tr>`}).join('')}</tbody></table>`;
+  const tabs=`<div class="seg"><button data-act="clsSort" data-s="echelle" class="${clsSort!=='cote'?'on':''}" aria-pressed="${clsSort!=='cote'}">Échelle</button><button data-act="clsSort" data-s="cote" class="${clsSort==='cote'?'on':''}" aria-pressed="${clsSort==='cote'}">Cote</button></div>`;
+  const expl=clsSort==='cote'?`<details class="pq"><summary>Comment marche la cote?</summary><p class="note">Cote Elo : une victoire contre plus fort rapporte plus, et un gros écart ajoute un bonus. La cote change une fois par soirée. Un nouveau joueur bouge plus vite pendant ses 12 premiers matchs. Une absence ne change pas la cote.</p></details>`
+    :`<details class="pq"><summary>Comment marche l'échelle?</summary><p class="note">L'échelle décide où chacun commence le jeudi : les présents remplissent les terrains dans l'ordre de leur rang, 4 par terrain. Après chaque soirée, on reprend l'ordre de fin de soirée (le 1er de chaque terrain monte, le 4e descend). Un absent recule de 4 places. Au début de chaque saison, l'échelle est refaite selon la cote.</p></details>`;
+  return saisonPicker()+tabs+expl+`<table class="stack cls"><thead><tr><th>${clsSort==='cote'?'#':'Rang'}</th><th>Joueur</th><th class="r">Cote</th><th class="r">Dernière soirée</th><th class="r">V-D</th><th class="r">Diff.</th><th class="r">Soirées</th><th>Trophées</th></tr></thead><tbody>${rows.map(([id,p],i)=>{const t=st[id],z=D[id]||E,d=Math.round(t.last),df=z.pf-z.pa;return `<tr${id===ls.get('pbme')?' class="meRow"':''}><td>${clsSort==='cote'?i+1:(pos[id]??'R')}</td><td><button class="lnk" data-act="fiche" data-p="${esc(id)}">${esc(p.name)}</button>${fiTag(st[id])}${p.sub_only?' <span class="tier" style="--tc:#c9ced6">Remplaçant</span>':''}${S.admin&&p.blocked?' <span class="tier" style="--tc:#ff7a59">Non placé</span>':''}</td><td class="r big">${Math.round(R[id])}</td><td class="r ${d>0?'plus':d<0?'minus':''}">${t.lastNight?(d>0?'+':'')+d:''}</td><td class="r">${z.wins}-${z.l}</td><td class="r">${df>0?'+':''}${df}</td><td class="r">${z.nset.size}</td><td>${tro(id)}</td></tr>`}).join('')}</tbody></table>`;
 }
 const RULES_DEFAUT=`## Les soirées
 La ligue joue le jeudi soir, de 19 h 15 à 20 h 45, au Centre sportif du collège Laval, en double, sur un maximum de 8 terrains. Les soirées sont créées automatiquement pendant la saison.
@@ -1441,7 +1772,7 @@ function regFilter(){const q=regQtxt.trim().toLowerCase().normalize('NFD').repla
   document.querySelectorAll('details[data-reg]').forEach(d=>{const i=+d.dataset.reg,r=REG[i],hay=(r.t+' '+r.k+' '+r.h.replace(/<[^>]+>/g,' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const ok=!q||hay.includes(q);d.style.display=ok?'':'none';if(ok)n++;if(q&&ok)d.open=true});
   const e=document.getElementById('regNone');if(e)e.style.display=n?'none':''}
 function vReglement(){
-  return `<div class="seg" role="tablist" aria-label="Section"><a href="#ligue">Notre ligue</a><a href="#reglement" class="on" aria-current="page">Règlements</a><a href="#ecrire">Écrire</a></div>
+  return `<div class="seg" role="tablist" aria-label="Section"><a href="#ligue">Notre ligue</a><a href="#reglement" class="on" aria-current="page">Règlements</a><a href="#messages">Messages</a><a href="#ecrire">Écrire</a></div>
   <div class="panel"><h1 style="margin-top:0">Règlement du jeu</h1>
   <p class="note" style="margin-top:0">Résumé maison du Règlement officiel 2026 de USA Pickleball, adapté à notre façon de jouer : pointage rallye, un seul serveur par tour, et service à gauche quand le pointage est impair. Les numéros entre parenthèses renvoient aux règles officielles. En cas de doute, le règlement officiel a préséance. Les règles propres à la ligue sont dans « Notre ligue ».</p>
   <input id="regQ" type="search" placeholder="Chercher : cuisine, ligne, service…" value="${esc(regQtxt)}" aria-label="Chercher dans le règlement" style="width:100%;margin:6px 0 10px">
@@ -1458,7 +1789,7 @@ function vLigue(){
   const txt=S.rules||RULES_DEFAUT, me=ls.get('pbme')||'', all=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
   const regles=rulesEdit&&S.admin?`<textarea id="rulesTxt" style="min-height:420px">${esc(txt)}</textarea><p class="note">Une ligne qui commence par « ## » devient un titre. Une ligne qui commence par « - » devient un point de liste.</p><div class="row"><button class="go" data-act="rulesSave">Enregistrer</button><button data-act="rulesCancel">Annuler</button>${S.rules?'<button class="warn" data-act="rulesReset">Revenir au texte d&#39;origine</button>':''}</div>`
     :fmtRules(txt)+(S.admin?`<div class="row" style="margin-top:12px"><button data-act="rulesEdit">Modifier ce texte</button></div>`:'');
-  return `<div class="seg" role="tablist" aria-label="Section"><a href="#ligue" class="on" aria-current="page">Notre ligue</a><a href="#reglement">Règlements</a><a href="#ecrire">Écrire</a></div>
+  return `<div class="seg" role="tablist" aria-label="Section"><a href="#ligue" class="on" aria-current="page">Notre ligue</a><a href="#reglement">Règlements</a><a href="#messages">Messages</a><a href="#ecrire">Écrire</a></div>
   <div class="panel"><h1 style="margin-top:0">Fonctionnement de la ligue</h1>${regles}</div>
 `;
 }
@@ -1474,8 +1805,25 @@ async function loadReplies(force){
   try{if(needMe){RP.me=(await rpc('my_replies',{p_code:code,p_player:me}))||[];RP.meFor=me;if(RP.me.some(r=>!r.lu))rpc('reply_seen',{p_code:code,p_player:me}).catch(()=>{})}}catch(e){RP.me=RP.me||[];RP.meFor=me;toast('Réponses : '+e.message)}
   RP.busy=false;if(view==='ecrire'||view==='admin')render();
 }
-const SEG_ECRIRE='<div class="seg" role="tablist" aria-label="Section"><a href="#ligue">Notre ligue</a><a href="#reglement">Règlements</a><a href="#ecrire" class="on" aria-current="page">Écrire</a></div>';
+const SEG_ECRIRE='<div class="seg" role="tablist" aria-label="Section"><a href="#ligue">Notre ligue</a><a href="#reglement">Règlements</a><a href="#messages">Messages</a><a href="#ecrire" class="on" aria-current="page">Écrire</a></div>';
 const repBy=r=>r.by_player&&S.players[r.by_player]?name(r.by_player):'un administrateur';
+// ---------- Messages de la ligue (annonces et vœux gardés par le serveur) ----------
+const LM={rows:null,err:false,busy:false,at:0,neuf(){const v=Number(ls.get('pbmsgvu')||0);return view==='messages'?0:(this.rows||[]).filter(m=>Number(m.id)>v).length}};
+async function loadMsgs(force){
+  if(LM.busy||!code||!S.ready||(!force&&Date.now()-LM.at<60000))return;LM.busy=true;LM.at=Date.now();
+  const avant=JSON.stringify(LM.rows)+LM.err;
+  try{LM.rows=await rpc('league_messages',{p_code:code})||[];LM.err=false;const v=Number(ls.get('pbmsgvu')||0),q=LM.rows.filter(m=>Number(m.id)>v);if(PUSHMSG&&q.length===1&&q[0].title===PUSHMSG.t)ls.set('pbmsgvu',String(q[0].id))}catch(e){LM.err=true}
+  LM.busy=false;if(JSON.stringify(LM.rows)+LM.err!==avant)render();
+}
+function vMessages(){
+  if(Date.now()-LM.at>60000)setTimeout(()=>loadMsgs(),0);
+  const L=LM.rows,vu=Number(ls.get('pbmsgvu')||0),top=Math.max(0,...(L||[]).map(m=>Number(m.id)));
+  if(LM.vu0===undefined)LM.vu0=vu;if(top>vu)ls.set('pbmsgvu',String(top));
+  const when=d=>{const x=new Date(d).toLocaleString('fr-CA',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).replace(/ 1 /,' 1er ');return x.charAt(0).toUpperCase()+x.slice(1)};
+  return `<div class="seg" role="tablist" aria-label="Section"><a href="#ligue">Notre ligue</a><a href="#reglement">Règlements</a><a href="#messages" class="on" aria-current="page">Messages</a><a href="#ecrire">Écrire</a></div>
+  <h2 class="vt">Messages de la ligue</h2>
+  ${L===null?`<p class="note">${LM.err?'Les messages ne sont pas disponibles pour le moment. Réessaie plus tard.':'Chargement…'}</p>`:L.length?`<div class="msgs">${L.map(m=>`<article class="panel msg${Number(m.id)>LM.vu0?' neuf':''}"><h3>${esc(m.title)}${Number(m.id)>LM.vu0?' <span class="pill live">Nouveau</span>':''}</h3><p class="mb">${esc(m.body)}</p><p class="note">${esc(when(m.created))}</p><div class="row"><button data-act="msgVoir" data-m="${m.id}">Revoir la carte</button>${S.admin?`<button class="warn" data-act="msgDel" data-m="${m.id}">Effacer</button>`:''}</div></article>`).join('')}</div>`:'<p class="note">Aucun message pour l\'instant. Les annonces de la ligue seront gardées ici.</p>'}`;
+}
 function vEcrire(){
   const me=ls.get('pbme')||'', all=Object.entries(S.players).filter(([,p])=>p.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
   if(me&&(RP.meFor!==me||Date.now()-RP.atMe>15000))setTimeout(()=>loadReplies(),0);
@@ -1493,7 +1841,7 @@ function vEcrire(){
 // Envoie une notification libre à tous ceux qui ont activé les rappels. La carte et l'animation suivent les mots du message.
 function annoncePanel(){
   return `<div class="panel"><h2 style="margin-top:0">Annonce à tous les joueurs</h2>
-  <p class="note" style="margin-top:0">Notification envoyée à tous ceux qui ont activé les rappels (${(S.push||[]).length} joueur(s)). En la touchant, le joueur voit le message au complet. Une animation s'ajoute pour les occasions spéciales (Bonne année, Saint-Valentin, Noël, fin de saison…).</p>
+  <p class="note" style="margin-top:0">Notification envoyée à tous ceux qui ont activé les rappels (${(S.push||[]).length} joueur(s)). En la touchant, le joueur voit le message au complet. Le message reste aussi dans La ligue, sous Messages. Une animation s'ajoute pour les occasions spéciales (Bonne année, Saint-Valentin, Noël, fin de saison…).</p>
   <input id="annT" maxlength="60" placeholder="Titre (ex. : Soirée annulée)" style="width:100%;margin-bottom:8px">
   <textarea id="annB" maxlength="240" placeholder="Ton message (240 caractères au plus)" style="min-height:90px"></textarea>
   <div class="row" style="margin-top:10px"><button data-act="annPrev">Aperçu</button><button class="go" data-act="annSend">Envoyer à tous</button></div></div>`;
@@ -1502,7 +1850,7 @@ function comPanel(){
   if(RP.admin===null||Date.now()-RP.atAdm>15000)setTimeout(()=>loadReplies(),0);
   const C=S.comments||[], u=C.filter(c=>!c.lu).length;
   const when=c=>new Date(c.created).toLocaleString('fr-CA',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
-  return `<div class="panel"><h2>Commentaires des joueurs${u?` (${u} non lu${u>1?'s':''})`:''}</h2>${C.length?`<ul class="list">${C.map(c=>`<li style="display:block"><p style="margin:0 0 4px${c.lu?';opacity:.7':''}"><strong>${c.player?esc(name(c.player)):'Sans nom'}</strong> <span class="note">${esc(when(c))}</span>${(RP.admin||[]).some(r=>r.comment_id==c.id)?' <span class="pill">✓ Répondu</span>':c.lu?'':' <span class="pill">Nouveau</span>'}</p><p style="margin:0 0 8px;white-space:pre-wrap${c.lu?';opacity:.8':''}">${esc(c.body)}</p>${(RP.admin||[]).filter(r=>r.comment_id==c.id).map(r=>`<div style="margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--ball)"><p class="note" style="margin:0 0 4px">Répondu par <b>${esc(repBy(r))}</b>, ${esc(when(r))}${r.hidden_player?' · effacé par le joueur':''}</p><p style="margin:0 0 6px;white-space:pre-wrap">${esc(r.body)}</p><button class="warn" data-act="repDel" data-r="${r.id}" style="min-height:34px;padding:4px 10px;font-size:14px">Effacer cette réponse</button></div>`).join('')}${c.player?`<textarea id="rep-${c.id}" maxlength="2000" placeholder="Répondre à ${esc(name(c.player))}" style="margin:0 0 8px;min-height:70px"></textarea>`:''}<div class="row">${c.player?`<button class="go" data-act="comReply" data-c="${c.id}" data-p="${esc(c.player)}">Répondre</button>`:''}<button data-act="com" data-c="${c.id}" data-do="${c.lu?'nonlu':'lu'}">${c.lu?'Marquer non lu':'Marquer lu'}</button><button class="warn" data-act="com" data-c="${c.id}" data-do="supprimer">Supprimer</button></div></li>`).join('')}</ul>`:'<p class="note">Aucun commentaire pour l\'instant.</p>'}</div>`;
+  return `<div class="panel"><h2>Commentaires des joueurs${u?` (${u} non lu${u>1?'s':''})`:''}</h2>${C.length?`<ul class="list">${C.map(c=>`<li style="display:block"><p style="margin:0 0 4px"><strong>${c.player?esc(name(c.player)):'Sans nom'}</strong> <span class="note">${esc(when(c))}</span>${(RP.admin||[]).some(r=>r.comment_id==c.id)?' <span class="pill">✓ Répondu</span>':c.lu?'':' <span class="pill">Nouveau</span>'}</p><p style="margin:0 0 8px;white-space:pre-wrap${c.lu?';color:var(--mute)':''}">${esc(c.body)}</p>${(RP.admin||[]).filter(r=>r.comment_id==c.id).map(r=>`<div style="margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--ball)"><p class="note" style="margin:0 0 4px">Répondu par <b>${esc(repBy(r))}</b>, ${esc(when(r))}${r.hidden_player?' · effacé par le joueur':''}</p><p style="margin:0 0 6px;white-space:pre-wrap">${esc(r.body)}</p><button class="warn" data-act="repDel" data-r="${r.id}" style="min-height:34px;padding:4px 10px;font-size:14px">Effacer cette réponse</button></div>`).join('')}${c.player?`<textarea id="rep-${c.id}" maxlength="2000" placeholder="Répondre à ${esc(name(c.player))}" style="margin:0 0 8px;min-height:70px"></textarea>`:''}<div class="row">${c.player?`<button class="go" data-act="comReply" data-c="${c.id}" data-p="${esc(c.player)}">Répondre</button>`:''}<button data-act="com" data-c="${c.id}" data-do="${c.lu?'nonlu':'lu'}">${c.lu?'Marquer non lu':'Marquer lu'}</button><button class="warn" data-act="com" data-c="${c.id}" data-do="supprimer">Supprimer</button></div></li>`).join('')}</ul>`:'<p class="note">Aucun commentaire pour l\'instant.</p>'}</div>`;
 }
 const STATUTS={inscription:'Inscription',r1:'Ronde 1',r2:'Ronde 2',fini:'Terminée'};
 let allNights=false, calEdit=null;
@@ -1656,6 +2004,7 @@ function payPanel(){
 }
 // Champs et menus qu'une actualisation ne doit pas effacer pendant qu'on les remplit.
 const KEEP_SEL=['fixOut','fixIn','leftSel','comWho'];
+function navBadge(v,n,lab){const e=document.querySelector(`nav a[data-v="${v}"] .nb`);if(!e)return;e.hidden=!n;e.textContent=n||'';if(n)e.setAttribute('aria-label',lab);else e.removeAttribute('aria-label')}
 function render(){
   const f=document.activeElement, fid=f&&f.id, sel=f&&f.selectionStart;
   // On garde ce que la personne a tapé sans l'avoir enregistré, et les panneaux qu'elle a ouverts.
@@ -1664,13 +2013,13 @@ function render(){
   for(const id of KEEP_SEL){const e=$(id);if(e&&e.value)keepSel[id]=e.value}
   for(const e of document.querySelectorAll('#app select[id^="fill_"]'))if(e.value)keepSel[e.id]=e.value;
   for(const e of document.querySelectorAll('#app details[open]>summary'))openD.add(e.textContent);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===(['reglement','ecrire'].includes(view)?'ligue':view));
-  $('navAdmin').hidden=!S.admin; {const u=(S.comments||[]).filter(c=>!c.lu).length;$('navAdmin').textContent=u?`Admin (${u})`:'Admin'} $('nav').hidden=!code; $('logout').hidden=!code;
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===(['reglement','ecrire','messages'].includes(view)?'ligue':view));
+  $('navAdmin').hidden=!S.admin; {const u=(S.comments||[]).filter(c=>!c.lu).length;navBadge('admin',u,`${u} message(s) non lu(s)`);navBadge('ligue',LM.neuf(),`${LM.neuf()} message(s) de la ligue à lire`)} $('nav').hidden=!code; $('logout').hidden=!code;
   {const t0=todayIso(),ns=nightsSorted(),live=ns.find(x=>x.status==='r1'||x.status==='r2'),nx=[...ns].reverse().find(x=>x.status==='inscription'&&x.id>=t0),last=ns.find(x=>x.status==='fini');
    $('sub').textContent=!code||!S.ready?'8 terrains, montée et descente, cote Elo':live?`Soirée en cours : ${fmtDate(live.id)}`:nx?`Prochaine soirée : ${fmtDate(nx.id)}`:last?`Dernière soirée : ${fmtDate(last.id)}`:'8 terrains, montée et descente, cote Elo'}
   if(!code){$('app').innerHTML=vLogin();return}
-  if(!S.ready){$('app').innerHTML='<p class="note">Chargement de la ligue…</p>';return}
-  $('app').innerHTML=banner()+offerCard()+{soiree:vSoiree,presences:vPresences,classement:vClassement,fiche:vFiche,ligue:vLigue,admin:vAdmin,verif:vVerif,reglement:vReglement,ecrire:vEcrire}[view]();
+  if(!S.ready){$('app').innerHTML=S.panne?'<div class="panel"><h2>Impossible de joindre la ligue</h2><p>Vérifie ta connexion, puis réessaie.</p><button class="go" data-act="retry">Réessayer</button></div>':'<p class="note">Chargement de la ligue…</p>';return}
+  $('app').innerHTML=banner()+offerCard()+{soiree:vSoiree,presences:vPresences,classement:vClassement,fiche:vFiche,ligue:vLigue,admin:vAdmin,verif:vVerif,reglement:vReglement,ecrire:vEcrire,messages:vMessages}[view]();
   for(const id in keep){const e=$(id);if(e&&e.defaultValue===keep[id][1])e.value=keep[id][0]}
   for(const id in keepSel){const e=$(id);if(e&&[...e.options].some(o=>o.value===keepSel[id]))e.value=keepSel[id]}
   if(openD.size)for(const e of document.querySelectorAll('#app details>summary'))if(openD.has(e.textContent))e.parentElement.open=true;
@@ -1678,7 +2027,7 @@ function render(){
 }
 
 // ---------- Événements ----------
-document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const v=$('codeIn').value.trim();if(!v)return;code=v;ls.set('pbcode',v);S.ready=0;render();await load()});
+document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const v=$('codeIn').value.trim();if(!v)return;code=v;ls.set('pbcode',v);S.ready=0;render();await load();loadMsgs(true)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&t.dataset.f){drafts[t.dataset.k]={...(drafts[t.dataset.k]||{}),[t.dataset.f]:t.value,open:true}}});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='nightSel'){curNight=t.value;nightManual=true;curRound=null;swapMode=false;render()}
@@ -1805,13 +2154,16 @@ document.addEventListener('click',async e=>{
     if(busy)return;busy=true;try{const who=$('comWho').value;await rpc('send_comment',{p_code:code,p_player:who,p_body:t});$('comTxt').value='';
       for(const [aid,ap] of Object.entries(S.players))if(ap.is_admin&&ap.active!==false)fetch(`${SUPABASE_URL}/functions/v1/rappels`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,type:'perso',player:aid,title:'Nouveau message d\'un joueur',body:`${name(who)} a écrit aux administrateurs. Ouvre Admin, puis Messages.`})}).catch(()=>{});toast('Merci! Ton message a été envoyé aux administrateurs. Leur réponse arrivera ici.')}catch(x){toast(x.message)}finally{busy=false}
     if(S.admin)await load();return}
+  if(a==='retry'){S.panne=0;render();await load();loadMsgs(true);return}
+  if(a==='msgVoir'){const m=(LM.rows||[]).find(x=>String(x.id)===b.dataset.m);if(m)showMsgCard({t:m.title,b:m.body},true);return}
+  if(a==='msgDel'){if(!await ask('Effacer ce message pour tout le monde?','Effacer'))return;try{await rpc('league_message_delete',{p_code:code,p_id:Number(b.dataset.m)});toast('Message effacé')}catch(x){toast(x.message)}loadMsgs(true);return}
   if(a==='repDel'){if(!await ask('Effacer cette réponse? Le joueur ne la verra plus.','Effacer'))return;try{await rpc('admin_reply_delete',{p_code:code,p_id:Number(b.dataset.r)});toast('Réponse effacée')}catch(x){toast(x.message)}loadReplies(true);return}
   if(a==='repHide'){if(!await ask('Effacer cet échange de ton côté?','Effacer'))return;const me=ls.get('pbme');try{await rpc('my_reply_hide',{p_code:code,p_player:me,p_id:Number(b.dataset.r)});RP.me=(RP.me||[]).filter(r=>String(r.id)!==b.dataset.r);toast('Échange effacé');render()}catch(x){toast(x.message)}return}
   if(a==='annPrev'||a==='annSend'){const t=($('annT')?.value||'').trim(),bd=($('annB')?.value||'').trim();if(!t||!bd){toast('Écris un titre et un message');return}
     if(a==='annPrev'){showMsgCard({t,b:bd},true);return}
     if(!await ask(`Envoyer « ${t} » à tous les joueurs qui ont activé les rappels?`,'Envoyer'))return;if(busy)return;busy=true;
     try{const r=await fetch(`${SUPABASE_URL}/functions/v1/rappels`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,type:'annonce',title:t,body:bd})});const j=await r.json();
-      if(j.error)throw new Error(j.error);$('annT').value='';$('annB').value='';toast(`Annonce envoyée à ${j.sent??0} téléphone(s)`)}catch(x){toast('Envoi impossible : '+x.message)}finally{busy=false}return}
+      if(j.error)throw new Error(j.error);$('annT').value='';$('annB').value='';toast(`Annonce envoyée à ${j.sent??0} téléphone(s)`);loadMsgs(true)}catch(x){toast('Envoi impossible : '+x.message)}finally{busy=false}return}
   if(a==='comReply'){const id=b.dataset.c,pl=b.dataset.p,t=($('rep-'+id)?.value||'').trim();if(!t){toast('Écris ta réponse avant de l\'envoyer');return}
     const c=(S.comments||[]).find(x=>String(x.id)===String(id));if(busy)return;busy=true;
     try{await rpc('admin_reply',{p_code:code,p_comment:Number(id),p_player:pl,p_question:c?.body||null,p_body:t,p_by:ls.get('pbme')||null});
@@ -1885,7 +2237,7 @@ document.addEventListener('click',async e=>{
       toast('Joueurs chargés');const e=$('bulk');if(e)e.value=''}catch(err){toast(err.message)}finally{busy=false}await load()}
   if(a==='delP'&&await ask(`Retirer ${name(b.dataset.id)} de la ligue? Ses pointages passés seront ignorés dans les cotes.`))await act('admin_delete_player',{p_id:b.dataset.id},'Joueur retiré');
 });
-function route(){const h=location.hash.slice(1);view=['soiree','presences','classement','fiche','ligue','admin','verif','reglement','ecrire'].includes(h)?h:'soiree';if(view==='ecrire')RP.atMe=0;if(view==='admin')RP.atAdm=0;render()}
+function route(){const h=location.hash.slice(1),v0=view;view=['soiree','presences','classement','fiche','ligue','admin','verif','reglement','ecrire','messages'].includes(h)?h:'soiree';if(view==='messages'){LM.vu0=undefined;LM.at=0}if(view==='ecrire')RP.atMe=0;if(view==='admin')RP.atAdm=0;render();if(view!==v0)scrollTo(0,0)}
 addEventListener('hashchange',()=>{route();if(Date.now()-lastLoad>30000)load()});
 // Rafraîchit toutes les 8 secondes, sauf pendant qu'on tape un pointage.
 // Rafraîchissement automatique économe (un match dure de 10 à 15 minutes) :
@@ -1895,11 +2247,11 @@ let lastLoad=0;
 setInterval(()=>{if(!code||busy||document.visibilityState!=='visible'||(document.activeElement&&document.activeElement.tagName==='INPUT'))return;
   const live=Object.values(S.nights).some(n=>n.status==='r1'||n.status==='r2');if(Date.now()-lastLoad>=(live?120000:900000))load()},10000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
-function setDeco(d){if(!['arene','terrain','epure'].includes(d))d='arene';document.body.dataset.deco=d;ls.set('pbdeco',d);for(const x of document.querySelectorAll('footer.deco button'))x.classList.toggle('on',x.dataset.d===d);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d==='epure'?'#0b0b0f':d==='arene'?'#0a1430':'#1a4f8f'}
+function setDeco(d){if(!['arene','terrain','epure'].includes(d))d='arene';document.body.dataset.deco=d;ls.set('pbdeco',d);for(const x of document.querySelectorAll('footer.deco button'))x.classList.toggle('on',x.dataset.d===d);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d==='epure'?'#ffffff':d==='arene'?'#0a1430':'#17457f'}
 setDeco(ls.get('pbdeco')||'arene');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;syncPush()}).catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncPush()});
-code=ls.get('pbcode'); route(); load();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncPush();loadMsgs()}});
+code=ls.get('pbcode'); route(); load().then(()=>loadMsgs(),()=>{});
 }
 </script>
 </body>
