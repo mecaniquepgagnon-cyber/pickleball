@@ -258,7 +258,7 @@ button.lnk{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;te
 /* Filet de sécurité : un nom très long, sans espace, ne fait jamais déborder l'écran. */
 button.lnk,#app p,.panel li>span,#app h2,#app h3,.hero,.chip{overflow-wrap:anywhere}
 .chip>small{flex:none}
-/* Boutons « Pointer pour un joueur » : compacts, pour que les longs noms tiennent sur un petit téléphone. */
+/* Boutons « Pointer pour un joueur » : compacts, pour que les longs noms tiennent sur un petit téléphone. */
 .ppl>button{padding:6px 8px;line-height:1.2;min-width:0;overflow-wrap:break-word}.ppl>button small{display:block;font-weight:500;opacity:.85}
 body[data-deco=arene] .ppl>button{padding:6px 12px;font-size:19px;letter-spacing:0;line-height:1.05}
 button.lnk:focus-visible{outline:3px solid var(--ball)}
@@ -858,6 +858,26 @@ body[data-deco=arene] .gyms .tr.plein .su{fill:#3b70f5}body[data-deco=arene] .gy
 body[data-deco=arene] .est{opacity:.18}
 body[data-deco] .gyms::after{height:22px}
 .h1{stop-opacity:.26}
+/* Noms complets : la carte laisse toujours toute sa place à la cote */
+body[data-deco] .fhead>div:not(.fnum){flex:1 1 0;min-width:0}
+body[data-deco] .fhead>.fnum{flex:none}
+body[data-deco] .fhead{gap:14px;background:linear-gradient(118deg,var(--f-su) 0 55%,var(--f-cu) 55.300% 100%)}
+body[data-deco] .fhead::before{background:linear-gradient(118deg,transparent 54.600%,#fff 54.600% 55.400%,transparent 55.400%),linear-gradient(28deg,transparent 64%,rgb(255 255 255 /.28) 64% 64.600%,transparent 64.600%)}
+body[data-deco] .fiche .fhead .twho{font-size:clamp(34px,10.500vw,60px);overflow-wrap:break-word;hyphens:auto}
+body[data-deco] .fiche .fhead .twho.long{font-size:clamp(26px,7.800vw,46px)}
+body[data-deco] .fnum .big{font-size:clamp(48px,13.500vw,70px)}
+body[data-deco] .fnum small{display:block;line-height:1.25}
+body[data-deco] .ctl select{padding-left:12px;padding-right:4px;font-size:16px}
+body[data-deco] .ctls:has(#ficheSel){grid-template-columns:1.150fr 1fr}
+body[data-deco] .ctls:has(#ficheSel) select{font-size:15px;padding-left:10px}
+.an{align-items:flex-start}.an[style*="84%"]{top:auto!important;bottom:12px;align-items:flex-end}.an[style*="5%"]:not([style*="84"]){top:12px!important}
+.an b{white-space:normal;max-width:47%;font-size:clamp(17px,5vw,24px);overflow-wrap:anywhere;text-wrap:balance;line-height:1.02}
+.lie{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+body[data-deco] header #logo canvas{position:absolute;left:max(5vw,16px);top:max(12px,env(safe-area-inset-top));width:36px;height:36px;display:block}
+body[data-deco] .tabl .hero,body[data-deco] .tabl .hero small,body[data-deco] .tabl .pill{white-space:nowrap;overflow-wrap:normal;flex:none}
+body[data-deco] .ctls:has(#ficheSel){grid-template-columns:1.350fr 1fr}
+@media(max-width:400px){body[data-deco] .tabl{gap:6px}body[data-deco] .tabl .hero{font-size:17vw;gap:6px}body[data-deco] .tabl .hero small{font-size:15px}body[data-deco] .tabl .pill{font-size:12.500px;padding:3px 9px}body[data-deco] .ctls:has(#ficheSel) select{font-size:14px}}
+@media(max-width:340px){body[data-deco] .tabl{flex-direction:column;gap:8px}body[data-deco] .tabl .pill{order:-1}}
 
 /* 3D */
 .gyms::before{content:"";position:absolute;inset:0 0 auto;height:31%;z-index:1;pointer-events:none;opacity:0}.gyms.en3d::before{opacity:1}body[data-deco=arene] .gyms::before{background:linear-gradient(#0a1129 20%,transparent)}body[data-deco=terrain] .gyms::before{background:linear-gradient(#a9dcf7 20%,transparent)}body[data-deco=epure] .gyms::before{background:linear-gradient(#eef0f4 20%,transparent)}
@@ -895,7 +915,7 @@ body[data-deco] .cine button:not(.lnk):not(.pvp){position:absolute;right:max(5vw
   </nav>
 </header>
 <main id="app"><p class="note">Chargement…</p></main>
-<footer class="deco"><span>Décor</span><button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><button id="b3d" aria-pressed="true">3D</button><button id="logout" hidden>Changer de code</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 3 janv. 2027</p></footer>
+<footer class="deco"><span>Décor</span><button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><button id="b3d" aria-pressed="true">3D</button><button id="logout" hidden>Changer de code</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 3 janv. 2027 b</p></footer>
 <dialog id="pushMsg" aria-labelledby="pmT"><p class="note" style="margin:0 0 4px;text-transform:uppercase;letter-spacing:.06em">Message de la ligue</p><h2 id="pmT" style="margin:0 0 10px"></h2><p id="pmB" style="margin:0 0 16px;white-space:pre-wrap;font-size:18px;line-height:1.4"></p><div class="row"><button class="go" id="pmGo" hidden></button><button id="pmOk">OK</button></div></dialog>
 <dialog id="dlg"><p id="dlgTxt"></p><div class="row"><button id="dlgNo">Annuler</button><button class="go" id="dlgYes">Confirmer</button></div></dialog>
 <div class="toast" id="toast"></div>
@@ -1224,7 +1244,7 @@ function vFiche(){
   if(!id||!S.players[id])return h+`<p class="note">Choisis un joueur pour voir sa fiche.</p>`;
   const o=D[id]||{b:{},hist:[],mates:{},opps:{},best:Number(S.players[id].seed)||0,pts:0}, r=R[id]||1500, lp=ladder().pos[id];
   track('fiche');
-  h+=`<section class="fiche"><div class="fhead" data-s3="balle">${balle}<div><div class="twho">${esc(S.players[id].name)}</div><span class="tier" style="--tc:#c6ff2e">${lp?`Rang ${lp} dans l'échelle`:'Remplaçant'}</span></div><div class="fnum"><span class="big">${Math.round(r)}</span><small>cote · record ${Math.round(Math.max(o.best,r))}</small></div></div>`;
+  h+=`<section class="fiche"><div class="fhead" data-s3="balle">${balle}<div><div class="twho${S.players[id].name.split(/[ -]/).some(w=>w.length>9)?" long":""}">${esc(S.players[id].name)}</div><span class="tier" style="--tc:#c6ff2e">${lp?`Rang ${lp} dans l'échelle`:'Remplaçant'}</span></div><div class="fnum"><span class="big">${Math.round(r)}</span><small>cote actuelle<br>record ${Math.round(Math.max(o.best,r))}</small></div></div>`;
   {const f=ST[id];if(f&&f.fi<1)h+=`<div class="panel" style="margin:10px 0"><p style="margin:0 0 6px"><b>Fiabilité de la cote : ${Math.round(f.fi*100)} %</b> (${f.nm} match${f.nm>1?'s':''} sur ${N_PROV})</p><div class="tierbar" style="--tc:#8fa3bd"><div style="width:${Math.round(f.fi*100)}%"></div></div><p class="note" style="margin:6px 0 0">${id===ls.get('pbme')?'Comme nouveau joueur, ta cote bouge plus vite pour trouver ton niveau.':'Comme nouveau joueur, sa cote bouge plus vite pour trouver son niveau.'} Elle se stabilise après ${N_PROV} matchs.</p></div>`}
   if(id===ls.get('pbme'))h+=myPayPanel(id);
   h+=bilanPanel(id);
@@ -1254,7 +1274,7 @@ function vFiche(){
 function vTrophies(nid){const t=deep().tro[nid];if(t&&ls.get('trofx')!==nid){ls.set('trofx',nid);setTimeout(()=>playFx('confetti',9000),500)}
   if(!t)return `<div class="panel"><p class="note">Pas assez de pointages pour remettre les trophées de cette soirée.</p></div>`;
   const f=faits(nid); track('trophees');if(f.length)track('faits');
-  return `<section class="troph"><h2>Les trophées de la soirée</h2>${(()=>{const o=[t[0],t[2],t[1]].filter(Boolean);return `<div class="podium" data-s3="trophees" data-v="${o.map(x=>x.col).join(",")}"><div class="pn">${o.map(x=>`<b>${esc(name(x.who))}</b>`).join("")}</div></div>`})()}<div class="tgrid">${t.map(x=>`<div class="tcard" style="--tc:${x.col}">${cup(x.col)}<div><div class="tname">${x.name}</div><div class="twho">${esc(name(x.who))}</div><div class="twhat">${x.what}</div><p class="note">${esc(x.why)}</p></div></div>`).join('')}</div>
+  return `<section class="troph"><h2>Les trophées de la soirée</h2>${(()=>{const o=[t[0],t[2],t[1]].filter(Boolean);return `<div class="podium" data-s3="trophees" data-v="${o.map(x=>x.col).join(",")}"><div class="pn">${o.map(x=>`<b>${esc(nomCourt(x.who))}</b>`).join("")}</div></div>`})()}<div class="tgrid">${t.map(x=>`<div class="tcard" style="--tc:${x.col}">${cup(x.col)}<div><div class="tname">${x.name}</div><div class="twho">${esc(name(x.who))}</div><div class="twhat">${x.what}</div><p class="note">${esc(x.why)}</p></div></div>`).join('')}</div>
   ${f.length?`<h2 style="margin-top:18px">Faits saillants</h2><ul class="list faits">${f.map(([a,b])=>`<li><span><b>${a}</b><br>${esc(b)}</span></li>`).join('')}</ul>`:''}
   <div class="row" style="margin-top:12px"><button data-act="shareImg" data-n="${esc(nid)}">📸 Partager l'image de la soirée</button></div>
   ${S.admin?`<div class="row" style="margin-top:12px"><button class="go" data-act="copyRecap" data-n="${esc(nid)}">Copier le résumé pour Messenger</button><button data-act="annTroph" data-n="${esc(nid)}">Annoncer par notification</button></div>`:''}</section>`}
@@ -1391,7 +1411,7 @@ function lastCourt(x,before){const ns=Object.values(S.nights).filter(n=>n.status
   for(const n of ns)for(const r of [2,1])for(const [c,ids] of Object.entries(n['r'+r]||{}))if(ids.includes(x))return Number(c);return null}
 // Ordre de départ d'une soirée : réguliers selon l'échelle; remplaçants insérés un terrain plus bas que leur dernier terrain,
 // ou selon leur cote s'ils n'ont jamais joué (suggestion : un administrateur peut ensuite déplacer les joueurs).
-// Aperçu des terrains (administrateurs) : même calcul que « Générer les terrains ». Les échanges faits dans l'aperçu
+// Aperçu des terrains (administrateurs) : même calcul que « Générer les terrains ». Les échanges faits dans l'aperçu
 // sont gardés sur le serveur (n.pre) et partagés entre admins; ils sont ignorés si la liste des présents a changé.
 let pvSel=null;
 function plan(n){
@@ -1409,7 +1429,7 @@ function preview(n){
   const P=plan(n);
   if(P.play<4)return `<details class="pv" open><summary>Aperçu des terrains</summary><p class="note">Il faut au moins 4 joueurs confirmés pour former un terrain.</p></details>`;
   const nm=x=>`<button class="pvp${pvSel===x?' sel':''}" data-act="pvsw" data-p="${esc(x)}">${esc(name(x))}${!P.changed&&P.note[x]?`<small>${esc(P.note[x])}</small>`:''}</button>`;
-  let h=`<details class="pv" open><summary>Aperçu des terrains${P.changed?' <span class="pill">modifié</span>':''}</summary><p class="note">Ce que donnera « Générer les terrains ». Touche un joueur, puis un autre, pour les échanger (aussi avec la liste d'attente). Les autres admins voient les mêmes échanges.</p>`;
+  let h=`<details class="pv" open><summary>Aperçu des terrains${P.changed?' <span class="pill">modifié</span>':''}</summary><p class="note">Ce que donnera « Générer les terrains ». Touche un joueur, puis un autre, pour les échanger (aussi avec la liste d'attente). Les autres admins voient les mêmes échanges.</p>`;
   if(P.stale)h+=`<p class="note"><b>Les présences ont changé depuis les échanges : retour à l'ordre automatique.</b></p>`;
   h+=`<div class="pvg">`;
   for(let c=1;c<=P.play/4;c++)h+=`<div class="pvc"><b>Terrain ${c}</b>${P.inn.slice((c-1)*4,c*4).map(nm).join('')}</div>`;
@@ -1455,14 +1475,14 @@ function myCourt(n,r){const me=ls.get('pbme');if(!me)return null;const cs=n['r'+
 // ---------- Rappels (notifications) ----------
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // Fenêtre intégrée d'une autre application (Facebook, Messenger, Instagram, etc.) : ni installation ni rappels possibles.
-// Ces fenêtres peuvent se déclarer « plein écran » : on ne les prend jamais pour l'application installée.
+// Ces fenêtres peuvent se déclarer « plein écran » : on ne les prend jamais pour l'application installée.
 const IN_APP_RE=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Orca-Android|Instagram|Line\/|Snapchat|musical_ly|Bytedance|TikTok|LinkedInApp|Twitter|GSA\/|Pinterest|KAKAOTALK/i;
 const uaInApp=IN_APP_RE.test(navigator.userAgent)||(/Android/i.test(navigator.userAgent)&&/; wv\)/.test(navigator.userAgent));
 const standalone=!uaInApp&&(isIOS?navigator.standalone===true:['standalone','fullscreen','minimal-ui'].some(m=>matchMedia(`(display-mode: ${m})`).matches));
 const pushOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
 async function enablePush(){
-  const me=ls.get('pbme'); if(!me){toast('Choisis d\'abord ton nom dans « Je suis »');return}
+  const me=ls.get('pbme'); if(!me){toast('Choisis d\'abord ton nom dans « Je suis »');return}
   try{
     const perm=await Notification.requestPermission(); if(perm!=='granted'){toast('Notifications refusées. Tu peux les permettre dans les réglages du téléphone.');return}
     const reg=swReg||await navigator.serviceWorker.ready;
@@ -1496,7 +1516,7 @@ async function callReminders(type,player){
 async function announce(nid){const txt=trophyText(nid);if(!txt)return;
   try{const r=await fetch(`${SUPABASE_URL}/functions/v1/rappels`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,type:'annonce',title:'Les trophées de la soirée!',body:txt})});const j=await r.json();if(j.error)throw new Error(j.error);toast(`Trophées annoncés à ${j.sent} téléphone(s)`)}catch(e){toast('Annonce impossible: '+e.message)}}
 // Bandeau d'installation et de rappels : visible sur téléphone tant que l'application n'est pas installée
-// ou que les rappels ne sont pas activés. « Plus tard » le cache 3 jours.
+// ou que les rappels ne sont pas activés. « Plus tard » le cache 3 jours.
 const isMobile=isIOS||/Android|Mobi/i.test(navigator.userAgent), isAndroid=/Android/i.test(navigator.userAgent);
 const inAppBrowser=!standalone&&(uaInApp||(isIOS&&!/Safari\//.test(navigator.userAgent)));
 let installEvt=null;
@@ -1508,27 +1528,27 @@ const fmtHM=ms=>new Date(ms).toLocaleTimeString('fr-CA',{hour:'numeric',minute:'
 function subRow(nid,x){const r=S.rsvp[nid+'__'+x];
   if(r&&r.offer_ts)return `<li><span>${esc(name(x))}<br><small class="note">Place offerte à ${esc(fmtHM(Number(r.offer_ts)))} : en attente de sa confirmation${Date.now()-Number(r.offer_ts)>=3*3600e3?' (plus de 3 h)':''}</small></span><span class="row" style="gap:6px;justify-content:flex-end"><button data-act="withdrawOffer" data-n="${esc(nid)}" data-p="${esc(x)}">Retirer l'offre</button><button class="go" data-act="answerOfferAdm" data-n="${esc(nid)}" data-p="${esc(x)}">Confirmé en personne</button></span></li>`;
   return `<li><span>${esc(name(x))}</span><button class="go" data-act="offerSub" data-n="${esc(nid)}" data-p="${esc(x)}">Offrir la place</button></li>`}
-const OFFER_NOTE='Touche « Offrir la place » : le remplaçant reçoit une notification et doit confirmer qu\'il est encore disponible. Tant qu\'il n\'a pas confirmé, la place n\'est pas comblée. Sans réponse après 3 h, les administrateurs sont avisés.';
+const OFFER_NOTE='Touche « Offrir la place » : le remplaçant reçoit une notification et doit confirmer qu\'il est encore disponible. Tant qu\'il n\'a pas confirmé, la place n\'est pas comblée. Sans réponse après 3 h, les administrateurs sont avisés.';
 function myOffers(){const me=ls.get('pbme');if(!me)return [];return Object.values(S.rsvp).filter(r=>r.player===me&&r.offer_ts&&r.status==='remplacant'&&S.nights[r.night]&&S.nights[r.night].status!=='fini').sort((a,b)=>a.night.localeCompare(b.night))}
 function offerCard(){return myOffers().map(r=>`<div class="panel" style="margin-bottom:16px;border:2px solid var(--accent,#c6ff2e)"><h2>Une place t'est offerte!</h2><p>${esc(name(r.player))}, un administrateur t'offre une place ${esc(fmtDate(r.night))}. Es-tu encore disponible?</p><div class="row" style="gap:8px"><button class="go" data-act="offerYes" data-n="${esc(r.night)}">Je confirme</button><button class="warn" data-act="offerNo" data-n="${esc(r.night)}">Je ne peux plus</button></div></div>`).join('')}
 const UA=navigator.userAgent, isSamsung=/SamsungBrowser/i.test(UA), iosOther=isIOS&&/CriOS|FxiOS|EdgiOS/i.test(UA);
 const inAppName=/Instagram/i.test(UA)?'Instagram':/Orca|Messenger/i.test(UA)?'Messenger':/FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)?'Facebook':/Snapchat/i.test(UA)?'Snapchat':/musical_ly|Bytedance|TikTok/i.test(UA)?'TikTok':/LinkedInApp/i.test(UA)?'LinkedIn':/Twitter/i.test(UA)?'X (Twitter)':/GSA\//.test(UA)?'l\'application Google':'';
 function goExternal(u){if(typeof window.__goExternal==="function")return window.__goExternal(u);location.href=u}
 const SITE_URL=location.origin+location.pathname, INSTALL_URL=SITE_URL+'?installer=1';
-// Arrivé avec le bouton « Ouvrir dans le navigateur » : on montre l'étape suivante même si « Plus tard » avait été touché.
+// Arrivé avec le bouton « Ouvrir dans le navigateur » : on montre l'étape suivante même si « Plus tard » avait été touché.
 if(/[?&]installer=1/.test(location.search)){ls.set('pbbanner',null);try{history.replaceState(null,'',SITE_URL+location.hash)}catch(x){}}
 const stepList=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 const bnBox=(n,title,body)=>`<div class="panel banner" data-step="${n}"><h2 style="margin-top:0">${title}</h2>${body}<div class="row"><button data-act="bannerLater">Plus tard</button></div></div>`;
 let bnHidden=false;
 function diagPanel(){const dm=['standalone','fullscreen','minimal-ui','browser'].filter(m=>matchMedia(`(display-mode: ${m})`).matches).join(', ')||'aucun';
   const pb=Number(ls.get('pbbanner')||0);
-  return `<div class="panel"><h2 style="margin-top:0">Diagnostic</h2><p class="note" style="word-break:break-word">Téléphone : ${isIOS?'iPhone':isAndroid?'Android':'autre'}${isMobile?'':' (ordinateur)'}<br>Fenêtre d'une autre application : ${inAppBrowser?'oui ('+esc(inAppName||'inconnue')+')':'non'}<br>Application installée : ${standalone?'oui':'non'} (mode ${esc(dm)})<br>« Plus tard » actif : ${pb>Date.now()?'oui, jusqu\'au '+esc(new Date(pb).toLocaleString('fr-CA')):'non'}<br>Installation directe offerte : ${installEvt?'oui':'non'}<br>Rappels possibles : ${pushOK?'oui':'non'}, activés : ${pushIsOn()?'oui':'non'}<br>${esc(navigator.userAgent)}</p><div class="row"><button data-act="diagReset">Réafficher le bandeau</button></div></div>`}
+  return `<div class="panel"><h2 style="margin-top:0">Diagnostic</h2><p class="note" style="word-break:break-word">Téléphone : ${isIOS?'iPhone':isAndroid?'Android':'autre'}${isMobile?'':' (ordinateur)'}<br>Fenêtre d'une autre application : ${inAppBrowser?'oui ('+esc(inAppName||'inconnue')+')':'non'}<br>Application installée : ${standalone?'oui':'non'} (mode ${esc(dm)})<br>« Plus tard » actif : ${pb>Date.now()?'oui, jusqu\'au '+esc(new Date(pb).toLocaleString('fr-CA')):'non'}<br>Installation directe offerte : ${installEvt?'oui':'non'}<br>Rappels possibles : ${pushOK?'oui':'non'}, activés : ${pushIsOn()?'oui':'non'}<br>${esc(navigator.userAgent)}</p><div class="row"><button data-act="diagReset">Réafficher le bandeau</button></div></div>`}
 function banner(){
   if(location.hash==='#diag')return diagPanel();
   if(!isMobile)return '';
-  // Dans Facebook ou Messenger, le bandeau revient à chaque ouverture : « Plus tard » le cache seulement pour cette fois.
+  // Dans Facebook ou Messenger, le bandeau revient à chaque ouverture : « Plus tard » le cache seulement pour cette fois.
   if(inAppBrowser&&!bnHidden){
-    // Android : le navigateur habituel du téléphone (comme « Ouvrir dans un navigateur externe »). iPhone : Safari, seul à pouvoir installer sur les anciens iPhone.
+    // Android : le navigateur habituel du téléphone (comme « Ouvrir dans un navigateur externe »). iPhone : Safari, seul à pouvoir installer sur les anciens iPhone.
     const br=isIOS?'Safari':'ton navigateur', btn=isIOS?'Ouvrir dans Safari':'Ouvrir dans le navigateur', menu=isIOS?'Ouvrir dans le navigateur externe':'Ouvrir dans un navigateur externe';
     return bnBox(1,`Ouvre le site dans ${br}`,
       `<p>${inAppName?inAppName.charAt(0).toUpperCase()+inAppName.slice(1):'Cette application'} ne permet pas d'installer l'application de la ligue. Sans elle, tu ne reçois pas les rappels.</p>
@@ -1540,11 +1560,11 @@ function banner(){
   if(!standalone){
     let how, btn='', help;
     if(isIOS){how=stepList([`Touche <b>Partager</b> (le carré avec une flèche, ${iosOther?'en haut à droite, à côté de l\'adresse':'en bas de l\'écran'}).`,'Choisis <b>Sur l\'écran d\'accueil</b>.','Touche <b>Ajouter</b>.']);
-      help='Tu ne trouves pas « Sur l\'écran d\'accueil »? Touche d\'abord la boussole ou <b>Ouvrir dans Safari</b>.'}
+      help='Tu ne trouves pas « Sur l\'écran d\'accueil »? Touche d\'abord la boussole ou <b>Ouvrir dans Safari</b>.'}
     else if(installEvt){btn='<div class="row" style="margin:10px 0"><button class="go" data-act="install">Installer l\'application</button></div>';how=stepList(['Touche <b>Installer l\'application</b>.','Confirme avec <b>Installer</b>.'])}
     else if(isSamsung)how=stepList(['Touche le menu <b>☰</b> en bas à droite.','Choisis <b>Ajouter la page à</b>, puis <b>Écran d\'accueil</b>.','Touche <b>Ajouter</b>.']);
     else how=stepList(['Touche les <b>3 points ⋮</b> en haut à droite.','Choisis <b>Ajouter à l\'écran d\'accueil</b> (ou <b>Installer l\'application</b>).','Touche <b>Installer</b>.']);
-    if(isAndroid&&!isSamsung)help='Tu ne trouves pas « Ajouter à l\'écran d\'accueil »? Dans le menu des 3 points, choisis d\'abord <b>Ouvrir dans le navigateur</b> (ou <b>Ouvrir dans Chrome</b>).';
+    if(isAndroid&&!isSamsung)help='Tu ne trouves pas « Ajouter à l\'écran d\'accueil »? Dans le menu des 3 points, choisis d\'abord <b>Ouvrir dans le navigateur</b> (ou <b>Ouvrir dans Chrome</b>).';
     return bnBox(2,'Installe l\'application',`${btn}${how}<p>Ouvre ensuite la ligue avec la nouvelle icône.</p>${help?`<p class="note">${help}</p>`:''}`);
   }
   if(!pushOK||pushIsOn())return '';
@@ -1560,7 +1580,7 @@ function remindPanel(){
   if(on)return t+`<p>Les rappels sont activés. Tant que tu n'as pas répondu, tu recevras un rappel le jeudi soir, le dimanche à 16 h, le mardi à 9 h et le mercredi à 9 h (dernier appel avant la fermeture de midi).</p><button data-act="pushOff">Désactiver les rappels</button></div>`;
   if(isIOS&&!standalone)return t+`<p>Sur iPhone, installe d'abord l'application : ouvre ce site dans <b>Safari</b>, touche le bouton <b>Partager</b> puis <b>Sur l'écran d'accueil</b>. Ouvre ensuite l'application à partir de l'icône et reviens ici.</p></div>`;
   if(!pushOK)return t+`<p class="note">Ce navigateur ne permet pas les notifications. Essaie avec Chrome sur Android ou Safari sur iPhone.</p></div>`;
-  return t+`<p>Reçois un rappel pour confirmer ta présence chaque semaine.</p><button class="go" data-act="pushOn"${me?'':' disabled'}>Activer les rappels</button>${me?'':'<p class="note">Choisis d\'abord ton nom dans « Je suis ».</p>'}</div>`;
+  return t+`<p>Reçois un rappel pour confirmer ta présence chaque semaine.</p><button class="go" data-act="pushOn"${me?'':' disabled'}>Activer les rappels</button>${me?'':'<p class="note">Choisis d\'abord ton nom dans « Je suis ».</p>'}</div>`;
 }
 function buildRemind(){
   const n=presNight(); if(!n){toast('Aucune soirée en inscription');return ''}
@@ -1679,6 +1699,19 @@ function pion(P,x,z,cls,t=0){const [a,b,k]=P(x,0,z),s=k*(6.4);return `<g class="
 function terr(P,x,z,cls,t=0){const q=(a,b,c,d)=>pts([P(a,0,b),P(c,0,b),P(c,0,d),P(a,0,d)]),n=z+22,l=(a,b,c,d)=>{const u=P(a,0,b),v=P(c,0,d);return `M${u[0].toFixed(1)} ${u[1].toFixed(1)}L${v[0].toFixed(1)} ${v[1].toFixed(1)}`};
   return `<g class="tr ${cls}" style="--t:${t}ms"><polygon class="so" points="${q(x-3,z-4,x+23,z+48)}"/><polygon class="su" points="${q(x,z,x+20,z+44)}"/><polygon class="cu" points="${q(x,z+15,x+20,z+29)}"/><path class="li" d="${l(x,z+15,x+20,z+15)}${l(x,z+29,x+20,z+29)}${l(x+10,z,x+10,z+15)}${l(x+10,z+29,x+10,z+44)}"/><polygon class="li" points="${q(x,z,x+20,z+44)}"/></g>`}
 function filet(P,x,z){const n=z+22,a=P(x-1,0,n),b=P(x+21,0,n),c=P(x+21,3,n),d=P(x-1,3,n);return `<polygon class="fi" points="${pts([a,b,c,d])}"/><path class="ba" d="M${d[0].toFixed(1)} ${d[1].toFixed(1)}L${c[0].toFixed(1)} ${c[1].toFixed(1)}"/>`}
+// La balle de l'en-tête tourne doucement, et s'élance quand on change d'onglet.
+const nomCourt=x=>{const n=name(x),p=n.split(' ');return n.length>15&&p.length>1?p[0]+' '+p[p.length-1][0]+'.':n};
+let elan=0;
+function tourneLogo(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=document.createElement('canvas'),g=c.getContext('2d');if(!g)return;const D=Math.min(3,devicePixelRatio||1)*36,r=D/2-.5;c.width=c.height=D;c.setAttribute('aria-hidden','true');
+  const N=34,A=Math.PI*(3-Math.sqrt(5)),H=Array.from({length:N},(_,i)=>{const y=1-2*(i+.5)/N,q=Math.sqrt(1-y*y);return [Math.cos(A*i)*q,y,Math.sin(A*i)*q]});
+  const fond=g.createRadialGradient(D*.36,D*.28,0,D*.45,D*.42,D*.62);fond.addColorStop(0,'#fbff9a');fond.addColorStop(.5,'#dcf03a');fond.addColorStop(1,'#8ea312');
+  let a=0,av=0;const dessin=()=>{g.clearRect(0,0,D,D);g.fillStyle=fond;g.beginPath();g.arc(D/2,D/2,r,0,7);g.fill();const s=Math.sin(a),k=Math.cos(a),ci=Math.cos(.42),si=Math.sin(.42);
+    for(const [x0,y0,z0] of H){const x1=x0*k+z0*s,z=z0*k-x0*s,x=x1*ci-y0*si,y=x1*si+y0*ci;if(z<.1)continue;const X=D/2+x*r*.95,Y=D/2+y*r*.95,w=r*.125;g.save();g.translate(X,Y);g.rotate(Math.atan2(y,x));g.fillStyle='#5d6c08';g.beginPath();g.ellipse(0,0,w*z,w,0,0,7);g.fill();g.fillStyle='#2b3304';g.beginPath();g.ellipse(w*.12,w*.16,w*z*.8,w*.8,0,0,7);g.fill();g.restore()}};
+  dessin();$('logo').replaceChildren(c);
+  const pas=t=>{if(t-av>=40){const dt=av?Math.min(.1,(t-av)/1000):0;av=t;a+=dt*(.9+elan);elan*=Math.pow(.12,dt);if(scrollY<90)dessin()}requestAnimationFrame(pas)};requestAnimationFrame(pas);
+}
 let gymVu='';
 // Les 8 terrains vus des estrades : chaque confirmation place un joueur, chaque terrain complet allume son projecteur.
 function gym(c){const P=persp(250,200,24,78,64),G=[-50,-23.5,3,29.5],cle=c+'/'+curNight,neuf=gymVu!==cle;gymVu=cle;let sol='',lum='',haut='',halo='';
@@ -1694,7 +1727,7 @@ function gym(c){const P=persp(250,200,24,78,64),G=[-50,-23.5,3,29.5],cle=c+'/'+c
   return `<div class="gyms${neuf?' neuf':''}" data-s3="gym" data-v="${c}" role="img" aria-label="${c} places prises sur ${MAXC*4}"><svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop class="f1" offset="0"/><stop class="f2" offset="1"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop class="m1" offset="0"/><stop class="m2" offset="1"/></linearGradient><linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop class="l1" offset="0"/><stop class="l2" offset="1"/></linearGradient><radialGradient id="gH"><stop class="h1" offset="0"/><stop class="h1" offset=".45"/><stop class="l2" offset="1"/></radialGradient><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient></defs>
   <rect class="mur" x="-400" width="1200" height="136" fill="url(#gM)"/><path class="est" d="M-400 104H800M-400 114H800M-400 124H800"/><rect x="-400" y="134" width="1200" height="210" fill="url(#gS)"/><g class="lum">${halo}</g>${sol}${haut}<g class="lum"><path class="rl" d="M60 94H340M112 117H288"/>${lum}</g></svg></div>`}
 // L'affiche du match : un seul terrain, les deux équipes de part et d'autre du filet.
-function affiche(a,b){const P=persp(215,200,-34,34,26),moi=ls.get('pbme'),av=b.includes(moi)?'b':'a',ba=av==='a'?'b':'a',N=(ids,y,c)=>`<div class="an ${c}" style="top:${y}%">${ids.map(x=>`<b>${esc(name(x))}</b>`).join('')}</div>`;
+function affiche(a,b){const P=persp(215,200,-34,34,26),moi=ls.get('pbme'),av=b.includes(moi)?'b':'a',ba=av==='a'?'b':'a',N=(ids,y,c)=>`<div class="an ${c}" style="top:${y}%">${ids.map(x=>`<b>${esc(nomCourt(x))}</b>`).join('')}</div>`;
   return `<div class="affi" data-s3="match" data-v="${av}"><svg viewBox="40 0 320 256" aria-hidden="true">${terr(P,-10,0,'plein')}${pion(P,-5,38,ba)}${pion(P,5,38,ba)}${filet(P,-10,0)}${pion(P,-5,5,av)}${pion(P,5,5,av)}</svg>${N(av==='a'?b:a,5,'e'+ba)}${N(av==='a'?a:b,84,'e'+av)}</div>`}
 // La balle X-40 : sphère percée, calculée une fois.
 const balle=(()=>{let s='';const N=46,g=Math.PI*(3-Math.sqrt(5)),H=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=g*i;let p=[Math.cos(t)*r,y,Math.sin(t)*r];const a=.5,b=.35;p=[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];p=[p[0]*Math.cos(b)+p[2]*Math.sin(b),p[1],-p[0]*Math.sin(b)+p[2]*Math.cos(b)];if(p[2]>.12)H.push(p)}
@@ -1707,7 +1740,7 @@ function vSoiree(){
   // Soirée affichée par défaut : celle en cours; sinon la dernière terminée pendant 3 jours (trophées); sinon la prochaine.
   const live=ns.find(x=>x.status==='r1'||x.status==='r2'), done=ns.find(x=>x.status==='fini'), next=presNight();
   const pick=live||(done&&isoLocal(new Date())<=addD(done.id,3)?done:null)||next||ns[0];
-  // Un choix fait à la main dans le menu tient jusqu'à ce que la soirée « du moment » change (nouvelle soirée lancée, soirée terminée, etc.).
+  // Un choix fait à la main dans le menu tient jusqu'à ce que la soirée « du moment » change (nouvelle soirée lancée, soirée terminée, etc.).
   if(pick.id+':'+pick.status!==lastPick){lastPick=pick.id+':'+pick.status;nightManual=false}
   const n=(nightManual&&S.nights[curNight])||pick; curNight=n.id;
   // Quand la soirée change d'étape (ronde 2 lancée par quelqu'un d'autre), on affiche la ronde en cours.
@@ -1749,7 +1782,7 @@ function vSoiree(){
     h+=`<div class="stand">${sd.map((x,i)=>`${i+1}. ${esc(name(x.id))} ${x.w} V, ${x.d>0?'+':''}${x.d}`).join(' · ')}</div></section>`;
   }
   h+='</div>';
-  {const Rm=answers(n.id,'remplacant');if(S.admin&&n.status!=='fini'&&Rm.length)h+=`<div class="panel" style="margin-top:16px"><h2>Remplaçants disponibles</h2><p class="note">${OFFER_NOTE} Une fois confirmé pendant la soirée, le remplaçant passe en attente; échange-le ensuite avec « Déplacer des joueurs ».</p><ul class="list">${Rm.map(x=>subRow(n.id,x.player)).join('')}</ul></div>`}
+  {const Rm=answers(n.id,'remplacant');if(S.admin&&n.status!=='fini'&&Rm.length)h+=`<div class="panel" style="margin-top:16px"><h2>Remplaçants disponibles</h2><p class="note">${OFFER_NOTE} Une fois confirmé pendant la soirée, le remplaçant passe en attente; échange-le ensuite avec « Déplacer des joueurs ».</p><ul class="list">${Rm.map(x=>subRow(n.id,x.player)).join('')}</ul></div>`}
   if(S.admin&&(n.status==='r1'||n.status==='r2')){const here=Object.values(n['r'+r]||{}).flat().filter(x=>!(x in (n.left||{}))).sort((a,b)=>name(a).localeCompare(name(b),'fr')),lf=Object.keys(n.left||{});
     h+=`<details class="panel" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Un joueur doit partir</summary><p class="note">Ses matchs restants comptent comme des défaites 21-0 pour lui seulement. Son partenaire n'est pas touché. Les 3 autres continuent en rotation, sans pointage. Il est classé dernier de son terrain et descend. En ronde 2, un administrateur peut combler sa place avec un joueur de la liste d'attente ou un remplaçant sur place; les matchs de ce terrain comptent alors normalement.</p>
     <div class="row" style="margin:6px 0"><select id="leftSel" aria-label="Joueur qui part"><option value="">Choisis le joueur</option>${here.map(x=>`<option value="${esc(x)}">${esc(name(x))}</option>`).join('')}</select><button class="warn" data-act="left" data-n="${esc(n.id)}" data-r="${r}">Confirmer son départ</button></div>
@@ -1761,7 +1794,7 @@ function vSoiree(){
       if(todo.length||filled.length){h+=`<div class="panel" style="margin-top:16px"><h2>Combler une place en ronde 2</h2><p class="note">Un joueur de la liste d'attente ou un remplaçant sur place peut prendre la place du joueur parti. Les matchs de ce terrain comptent alors normalement. S'il n'y a personne, les 3 autres jouent en rotation, sans pointage.</p>
         ${todo.map(x=>`<div class="row" style="margin:6px 0"><span style="flex:1 1 100%">Place de ${esc(name(x))}</span>${cand.length?`<select id="fill_${esc(x)}" aria-label="Qui prend la place de ${esc(name(x))}"><option value="">Choisis le joueur</option>${cand.map(y=>`<option value="${esc(y)}">${esc(name(y))}${isReg(y)?'':' (remplaçant)'}</option>`).join('')}</select><button class="go" data-act="fill" data-n="${esc(n.id)}" data-p="${esc(x)}">Combler</button>`:`<small class="note">Personne en attente ni remplaçant sur place.</small>`}</div>`).join('')}
         ${filled.length?`<ul class="list">${filled.map(x=>`<li><span>${esc(name(n.left[x].fill.p))} remplace ${esc(name(x))}</span><button data-act="unfill" data-n="${esc(n.id)}" data-p="${esc(x)}">Annuler le remplacement</button></li>`).join('')}</ul>`:''}</div>`}}
-    if(n.status==='r1'){const subs=Object.values(n.r1||{}).flat().filter(x=>!isReg(x));if(subs.length){const so=startOrder(n.id,subs).note;h+=`<div class="panel" style="margin-top:16px"><h2>Placement des remplaçants</h2><p class="note">Suggestion de l'application. Ajuste au besoin avec « Déplacer des joueurs ».</p><ul class="list">${subs.map(x=>`<li><span>${esc(name(x))}</span><small class="note">${esc(so[x]||'')}</small></li>`).join('')}</ul></div>`}}}
+    if(n.status==='r1'){const subs=Object.values(n.r1||{}).flat().filter(x=>!isReg(x));if(subs.length){const so=startOrder(n.id,subs).note;h+=`<div class="panel" style="margin-top:16px"><h2>Placement des remplaçants</h2><p class="note">Suggestion de l'application. Ajuste au besoin avec « Déplacer des joueurs ».</p><ul class="list">${subs.map(x=>`<li><span>${esc(name(x))}</span><small class="note">${esc(so[x]||'')}</small></li>`).join('')}</ul></div>`}}}
   if(S.admin){const inN=new Set([...Object.values(n.r1||{}).flat(),...Object.values(n.r2||{}).flat()]),outs=[...inN].filter(x=>S.players[x]).sort((a,b)=>name(a).localeCompare(name(b),'fr')),ins=Object.entries(S.players).filter(([id])=>!inN.has(id)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
     h+=`<details class="panel" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Corriger un joueur pour toute la soirée</summary><p class="note">À utiliser quand une personne a joué à la place d'une autre dès le début (ou depuis un certain match). Tous les terrains et tous les pointages de cette soirée sont transférés au bon joueur, et les cotes sont recalculées.</p>
     <div class="row" style="margin:6px 0"><label for="fixOut" style="min-width:130px">Inscrit par erreur</label><select id="fixOut"><option value="">Choisis</option>${outs.map(x=>`<option value="${esc(x)}">${esc(name(x))}</option>`).join('')}</select></div>
@@ -1846,9 +1879,9 @@ const RULES_DEFAUT=`## Les soirées
 La ligue joue le jeudi soir, de 19 h 15 à 20 h 45, au Centre sportif du collège Laval, en double, sur un maximum de 8 terrains. Les soirées sont créées automatiquement pendant la saison.
 
 ## Confirmer sa présence
-Dans l'onglet Présences, choisis « Je serai là », « Disponible pour remplacer » ou « Je serai absent(e) », avant le mercredi midi. Sans réponse à ce moment-là, tu es considéré absent.
+Dans l'onglet Présences, choisis « Je serai là », « Disponible pour remplacer » ou « Je serai absent(e) », avant le mercredi midi. Sans réponse à ce moment-là, tu es considéré absent.
 Des rappels sont envoyés à ceux qui n'ont pas répondu : le jeudi à la fin des parties, le dimanche à 16 h, le mardi à 9 h et le mercredi à 9 h (dernier appel).
-Annuler après le mercredi midi reste possible (bouton « Je dois annuler »), mais avertis aussi un administrateur.
+Annuler après le mercredi midi reste possible (bouton « Je dois annuler »), mais avertis aussi un administrateur.
 
 ## Les remplaçants
 Jusqu'au jeudi midi, les administrateurs offrent les places libres aux remplaçants de leur choix. Le remplaçant reçoit une notification et doit confirmer qu'il est encore disponible; sa place est comblée seulement quand il a confirmé.
@@ -1892,7 +1925,7 @@ Une règle peut être changée au besoin, sur décision de la majorité des admi
 ## Une question, une idée?
 Écris aux administrateurs avec le formulaire au bas de cette page.`;
 let rulesEdit=false;
-function fmtRules(t){return t.replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('## ')?`<h2>${esc(l.slice(3))}</h2>`:l.startsWith('- ')?`<p>• ${esc(l.slice(2))}</p>`:`<p>${esc(l)}</p>`).join('')}
+function fmtRules(t){return t.replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('## ')?`<h2>${esc(l.slice(3))}</h2>`:l.startsWith('- ')?`<p>• ${esc(l.slice(2))}</p>`:`<p>${esc(l)}</p>`).join('')}
 // ---------- Vérifier mon téléphone ----------
 // Liste de contrôle pour chaque joueur, sur son propre téléphone. Lien à partager : adresse du site + #verif
 let verifSub;
@@ -1932,7 +1965,7 @@ function vVerif(){
 // le serveur change de côté après chaque point gagné (14.A.4), l'équipe qui reprend le service ne change pas de côté.
 const REG=[
  {t:'Le pointage rallye',k:'point pointage rallye annonce 21 gagner partie',h:`<p>Chaque échange donne un point, peu importe quelle équipe sert (14.A.2). L'équipe qui gagne l'échange prend le service si elle ne l'avait pas.</p>
-<p>On annonce <b>deux chiffres</b> : d'abord le pointage de l'équipe au service, puis celui de l'équipe qui reçoit, par exemple « 7 – 5 » (14.A.3). Il n'y a pas de numéro de serveur.</p>
+<p>On annonce <b>deux chiffres</b> : d'abord le pointage de l'équipe au service, puis celui de l'équipe qui reçoit, par exemple « 7 – 5 » (14.A.3). Il n'y a pas de numéro de serveur.</p>
 <p><b>Règle de la ligue :</b> la première équipe à 21 gagne, même par un seul point et même si elle reçoit.</p>`},
  {t:'Qui sert et de quel côté',k:'service serveur côté droite gauche position changer rotation',h:`<p>Une seule personne sert par équipe à chaque tour (14.A.5). Dès que l'équipe au service perd un échange, le service passe à l'autre équipe.</p>
 <p class="pill" style="display:block;border-radius:12px;padding:10px 12px"><b>Le truc :</b> c'est le pointage de l'équipe au service qui décide du côté. Pointage pair : on sert à droite. Pointage impair : on sert à gauche. Toujours.</p>
@@ -1956,7 +1989,7 @@ const REG=[
 <p>Si tu étais dans la cuisine, tes deux pieds doivent en être sortis avant ta prochaine volée (11.A.3).</p>
 <p>Une balle qui a rebondi peut être frappée de n'importe où, cuisine comprise.</p>`},
  {t:'Les appels de ligne',k:'ligne out in appel doute partenaire adversaire',h:`<p>Chaque équipe appelle les lignes de son côté du terrain (8.A). Une balle qui touche la ligne est bonne, sauf la ligne de la cuisine au service (8.B, 8.C).</p>
-<p>Pour dire « out », il faut avoir vu de l'espace entre la balle et la ligne. Dans le doute, la balle est bonne : le doute profite à l'adversaire (8.D, 8.E).</p>
+<p>Pour dire « out », il faut avoir vu de l'espace entre la balle et la ligne. Dans le doute, la balle est bonne : le doute profite à l'adversaire (8.D, 8.E).</p>
 <p>On appelle vite, de vive voix ou d'un geste de la main (8.F). Si deux partenaires ne s'entendent pas, la balle est bonne (8.H).</p>
 <p>On peut demander l'avis de l'adversaire avant le service suivant. Sa réponse tranche (8.I). Les spectateurs ne sont jamais consultés (8.J).</p>`},
  {t:'Les fautes les plus courantes',k:'faute filet toucher corps double frappe poteau poteaux badminton hors limites',h:`<p>Il y a faute quand la balle sort des limites, reste de ton côté du filet ou rebondit deux fois avant d'être frappée (10.B, 10.C).</p>
@@ -1982,7 +2015,7 @@ const REGQ=[
  ['Un service qui tombe sur la ligne de la cuisine est bon.',false,'C\'est une faute. Toutes les autres lignes sont bonnes au service (8.C).'],
  ['Je peux me tenir dans la cuisine pour frapper une balle qui a rebondi.',true,'La cuisine interdit seulement les volées (11.A).'],
  ['Une balle qui touche la ligne de fond est out.',false,'Une balle sur la ligne est bonne (8.B).'],
- ['Mon partenaire dit « out » et moi je l\'ai vue bonne : la balle est bonne.',true,'Quand les partenaires ne s\'entendent pas, la balle est bonne (8.H).'],
+ ['Mon partenaire dit « out » et moi je l\'ai vue bonne : la balle est bonne.',true,'Quand les partenaires ne s\'entendent pas, la balle est bonne (8.H).'],
  ['Pour un service avec rebond, je peux lancer la balle vers le sol pour qu\'elle rebondisse plus haut.',false,'On doit simplement la laisser tomber (7.D.2).'],
  ['La balle frappe un poteau au-dessus du filet : on reprend l\'échange.',false,'Règle de la ligue : une balle qui touche un poteau est toujours une faute du joueur qui l\'a frappée.'],
  ['À 20 – 20, l\'équipe qui reçoit et gagne l\'échange remporte la partie.',true,'Règle de la ligue : la première équipe à 21 gagne, même en recevant.']
@@ -2017,7 +2050,7 @@ function regSimPanel(){
   if(!regSim)regReset('A');const s=regSim, o=s.srv==='A'?'B':'A', fin=s.sc.A>=21||s.sc.B>=21;
   return `<div class="panel" id="regSimBox"><h2 style="margin-top:0">Simulateur : qui sert?</h2>
   <p class="note" style="margin-top:0">Touche l'équipe qui gagne chaque échange. Équipe A en bas, équipe B en haut. Pointage pair : service à droite. Impair : à gauche.</p>
-  <p class="hero" style="font-size:30px;margin:6px 0">« ${s.sc[s.srv]} – ${s.sc[o]} »</p>
+  <p class="hero" style="font-size:30px;margin:6px 0">« ${s.sc[s.srv]} – ${s.sc[o]} »</p>
   <p style="margin:0">${fin?'<b>Partie terminée.</b>':`Au service : <b>${s.srv}${s.who}</b>, du côté ${regSide(s.srv,s.who)==='droite'?'droit':'gauche'}.`}</p>
   ${regCourt()}
   <p class="note">${esc(s.msg)}</p>
@@ -2030,7 +2063,7 @@ function regFilter(){const q=regQtxt.trim().toLowerCase().normalize('NFD').repla
 function vReglement(){
   return `<div class="seg" role="tablist" aria-label="Section"><a href="#ligue">Notre ligue</a><a href="#reglement" class="on" aria-current="page">Règlements</a><a href="#messages">Messages</a><a href="#ecrire">Écrire</a></div>
   <div class="panel"><h1 style="margin-top:0">Règlement du jeu</h1>
-  <p class="note" style="margin-top:0">Résumé maison du Règlement officiel 2026 de USA Pickleball, adapté à notre façon de jouer : pointage rallye, un seul serveur par tour, et service à gauche quand le pointage est impair. Les numéros entre parenthèses renvoient aux règles officielles. En cas de doute, le règlement officiel a préséance. Les règles propres à la ligue sont dans « Notre ligue ».</p>
+  <p class="note" style="margin-top:0">Résumé maison du Règlement officiel 2026 de USA Pickleball, adapté à notre façon de jouer : pointage rallye, un seul serveur par tour, et service à gauche quand le pointage est impair. Les numéros entre parenthèses renvoient aux règles officielles. En cas de doute, le règlement officiel a préséance. Les règles propres à la ligue sont dans « Notre ligue ».</p>
   <input id="regQ" type="search" placeholder="Chercher : cuisine, ligne, service…" value="${esc(regQtxt)}" aria-label="Chercher dans le règlement" style="width:100%;margin:6px 0 10px">
   <p id="regNone" class="note" style="display:none">Aucun résultat. Essaie un autre mot.</p>
   ${REG.map((r,i)=>`<details data-reg="${i}"${regOpen.has(i)?' open':''} style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:700;font-size:18px">${esc(r.t)}</summary><div style="margin-top:6px">${r.h}</div></details>`).join('')}</div>
@@ -2043,7 +2076,7 @@ document.addEventListener('input',e=>{if(e.target.id==='regQ'){regQtxt=e.target.
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.reg!==undefined&&!regQtxt){d.open?regOpen.add(+d.dataset.reg):regOpen.delete(+d.dataset.reg)}},true);
 function vLigue(){
   const txt=S.rules||RULES_DEFAUT, me=ls.get('pbme')||'', all=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
-  const regles=rulesEdit&&S.admin?`<textarea id="rulesTxt" style="min-height:420px">${esc(txt)}</textarea><p class="note">Une ligne qui commence par « ## » devient un titre. Une ligne qui commence par « - » devient un point de liste.</p><div class="row"><button class="go" data-act="rulesSave">Enregistrer</button><button data-act="rulesCancel">Annuler</button>${S.rules?'<button class="warn" data-act="rulesReset">Revenir au texte d&#39;origine</button>':''}</div>`
+  const regles=rulesEdit&&S.admin?`<textarea id="rulesTxt" style="min-height:420px">${esc(txt)}</textarea><p class="note">Une ligne qui commence par « ## » devient un titre. Une ligne qui commence par « - » devient un point de liste.</p><div class="row"><button class="go" data-act="rulesSave">Enregistrer</button><button data-act="rulesCancel">Annuler</button>${S.rules?'<button class="warn" data-act="rulesReset">Revenir au texte d&#39;origine</button>':''}</div>`
     :fmtRules(txt)+(S.admin?`<div class="row" style="margin-top:12px"><button data-act="rulesEdit">Modifier ce texte</button></div>`:'');
   return `<div class="seg" role="tablist" aria-label="Section"><a href="#ligue" class="on" aria-current="page">Notre ligue</a><a href="#reglement">Règlements</a><a href="#messages">Messages</a><a href="#ecrire">Écrire</a></div>
   <div class="panel"><h1 style="margin-top:0">Fonctionnement de la ligue</h1>${regles}</div>
@@ -2184,7 +2217,7 @@ function vAdmin(){
   const h=`<div class="subtabs" role="tablist">${T.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-act="atab" data-t="${k}" class="${k===tab?'go':''}">${l}${k==='messages'&&u?`<span class="bdg">${u}</span>`:''}</button>`).join('')}</div>`;
   if(tab==='soirees')return h+saisonAlerte()+nightsPanel()+calPanel();
   if(tab==='joueurs')return h+`  <div class="panel"><h2>Ajouter un joueur</h2><div class="row"><input id="newName" placeholder="Nom" aria-label="Nom"><input id="newSeed" inputmode="numeric" style="width:100px" value="${isFinite(low)?Math.round(low):1500}" aria-label="Cote de départ"><button class="go" data-act="addP">Ajouter</button></div><p class="note">Par défaut, la cote du dernier joueur actif: il commence au dernier terrain.</p></div>
-  <div class="panel"><h2>Charger le classement initial</h2><textarea id="bulk" placeholder="Un nom par ligne, du 1er au dernier"></textarea><p class="note">Un nom par ligne, du 1er au dernier : les cotes de départ vont de ${SEED_TOP} à ${SEED_BOT}. Format avancé accepté : « Nom ; cote » ou « Nom ; cote ; R » pour un remplaçant seulement. Un nom déjà présent voit sa cote de départ remplacée.</p><button class="go" data-act="bulk">Charger</button></div>
+  <div class="panel"><h2>Charger le classement initial</h2><textarea id="bulk" placeholder="Un nom par ligne, du 1er au dernier"></textarea><p class="note">Un nom par ligne, du 1er au dernier : les cotes de départ vont de ${SEED_TOP} à ${SEED_BOT}. Format avancé accepté : « Nom ; cote » ou « Nom ; cote ; R » pour un remplaçant seulement. Un nom déjà présent voit sa cote de départ remplacée.</p><button class="go" data-act="bulk">Charger</button></div>
   <div class="panel"><h2>Joueurs (${ps.length})</h2><table class="stack"><thead><tr><th>Nom</th><th class="r">Départ</th><th class="r">Ajust.</th><th class="r">Cote</th><th>Actif</th><th>Rempl.</th><th>Admin</th><th>Non placé</th><th></th></tr></thead><tbody>${ps.map(([id,p])=>`<tr><td><input data-pf="name" data-id="${esc(id)}" value="${esc(p.name)}" aria-label="Nom"></td><td class="r"><input data-pf="seed" data-id="${esc(id)}" value="${esc(p.seed)}" inputmode="numeric" style="width:80px" aria-label="Cote de départ"></td><td class="r"><input data-pf="adj" data-id="${esc(id)}" value="${esc(p.adj||0)}" inputmode="numeric" style="width:70px" aria-label="Ajustement"></td><td class="r big">${Math.round(R[id])}</td><td><input type="checkbox" data-pf="active" data-id="${esc(id)}"${p.active!==false?' checked':''} aria-label="Actif" style="min-height:24px;width:24px"></td><td><input type="checkbox" data-so="${esc(id)}"${p.sub_only?' checked':''} aria-label="Remplaçant seulement" style="min-height:24px;width:24px">${p.sub_only&&canOffer(id)?`<button data-act="offerReg" data-id="${esc(id)}" style="font-size:13px">Offrir régulier</button>`:''}</td><td><input type="checkbox" data-adm="${esc(id)}"${p.is_admin?' checked':''} aria-label="Administrateur" style="min-height:24px;width:24px"></td><td><input type="checkbox" data-blk="${esc(id)}"${p.blocked?' checked':''} aria-label="Non placé (liste discrète)" style="min-height:24px;width:24px"></td><td><button class="warn" data-act="delP" data-id="${esc(id)}">Retirer</button></td></tr>`).join('')}</tbody></table><p class="note"><b>Admin</b> : reçoit le rappel des administrateurs du jeudi 9 h. <b>Non placé</b> (liste discrète, visible seulement par les administrateurs) : le joueur peut répondre, mais il reste en attente et n'est jamais placé ni avisé pour un remplacement. <b>Offrir régulier</b> : apparaît pour un remplaçant qui a joué au moins 2 soirées, s'il y a moins de 32 réguliers actifs.</p></div>`;
   if(tab==='messages')return h+annoncePanel()+comPanel()+`
   <div class="panel"><h2>Rappels</h2><p>${S.push.length} joueur(s) ont activé les rappels sur leur téléphone${S.push.length?': '+S.push.map(id=>esc(name(id))).join(', '):''}.</p><p class="note">Envoi automatique, seulement à ceux qui n'ont pas répondu : jeudi à la fin des parties (pour la semaine suivante), dimanche 16 h, mardi 9 h et mercredi 9 h (dernier appel). Mercredi midi, les présences ferment et les non-répondants sont avisés qu'ils sont considérés absents. Jeudi 9 h, rappel aux administrateurs. ${S.autoOffer?'Jeudi midi, les places libres sont offertes aux remplaçants et aux non-répondants.':'Les places libres sont offertes par les administrateurs (offre automatique éteinte, voir Outils).'}</p>
@@ -2216,7 +2249,7 @@ function usagePanel(){const u=S.usage||{};const keys=Object.keys(USAGE_LBL);
 // ---------- Inscriptions et paiements (version projet) ----------
 // Aucune information personnelle : seulement le nom déjà dans l'application, le statut et les initiales de l'administrateur.
 let paySeason=null;
-// Initiales de l'administrateur : la case, sinon la valeur gardée, sinon les initiales du nom choisi sous « Je suis ».
+// Initiales de l'administrateur : la case, sinon la valeur gardée, sinon les initiales du nom choisi sous « Je suis ».
 function myInitials(){const f=$('payIni'),v=(f&&f.value.trim())||ls.get('pbinit')||'';if(v)return v.toUpperCase().slice(0,4);
   const me=S.players[ls.get('pbme')];return me?me.name.split(/[\s-]+/).filter(Boolean).map(w=>w[0]).join('').toUpperCase().slice(0,4):''}
 const money=v=>v==null||v===''?'':Number(v).toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
@@ -2235,8 +2268,8 @@ function payPanel(){
   const subN=b?Object.values(S.nights).filter(n=>n.id>=b.first&&n.id<=b.last&&n.status!=='inscription').sort((a,c)=>c.id.localeCompare(a.id)):[];
   const subRows=subN.flatMap(n=>[...new Set([...Object.values(n.r1||{}).flat(),...Object.values(n.r2||{}).flat()])].filter(x=>S.players[x]&&!isReg(x)).map(x=>[n.id,x]));
   let h=`<div class="panel banner"><h2 style="margin-top:0">Inscriptions et paiements</h2>
-  <p class="note">Aucune information personnelle : seulement le nom, le statut et les initiales de l'administrateur qui a reçu le paiement. Les joueurs ne voient rien tant que « Afficher aux joueurs » n'est pas coché.</p>
-  <div class="row"><label for="paySeasonSel">Saison</label><select id="paySeasonSel">${SAISONS.map(x=>`<option value="${esc(x.k)}"${x.k===k?' selected':''}>${esc(x.label)}</option>`).join('')}</select><label for="payIni">Tes initiales</label><input id="payIni" value="${esc(ini)}" maxlength="4" style="width:80px" placeholder="ex. PG"></div>
+  <p class="note">Aucune information personnelle : seulement le nom, le statut et les initiales de l'administrateur qui a reçu le paiement. Les joueurs ne voient rien tant que « Afficher aux joueurs » n'est pas coché.</p>
+  <div class="row"><label for="paySeasonSel">Saison</label><select id="paySeasonSel">${SAISONS.map(x=>`<option value="${esc(x.k)}"${x.k===k?' selected':''}>${esc(x.label)}</option>`).join('')}</select><span class="lie"><label for="payIni">Tes initiales</label><input id="payIni" value="${esc(ini)}" maxlength="4" style="width:80px" placeholder="ex. PG"></span></div>
   <h3 class="fh">Tarifs et modalités</h3>
   <div class="row" style="margin:6px 0"><label for="feeReg" style="min-width:190px">Régulier, pour la saison ($)</label><input id="feeReg" inputmode="decimal" style="width:110px" value="${esc(f.regular_amount??'')}"></div>
   <div class="row" style="margin:6px 0"><label for="feeDue" style="min-width:190px">Date limite des réguliers</label><input type="date" id="feeDue" value="${esc(f.due??'')}"></div>
@@ -2251,7 +2284,7 @@ function payPanel(){
   ${k>=payDefault()?(()=>{const toSub=regs.filter(([id,p])=>!p.sub_only&&!R(id)?.registered),toReg=regs.filter(([id,p])=>p.sub_only&&R(id)?.registered);
     return ins.length&&(toSub.length||toReg.length)?`<div class="panel" style="margin:10px 0"><h3 class="fh" style="margin-top:0">Appliquer les inscriptions</h3><p class="note">Les inscrits deviennent réguliers et les autres deviennent remplaçants, pour ${esc(saisonLabel(k))}. À faire une fois la liste des inscrits complète.</p>${toSub.length?`<p>Deviendront remplaçants : ${toSub.map(([,p])=>esc(p.name)).join(', ')}</p>`:''}${toReg.length?`<p>Deviendront réguliers : ${toReg.map(([,p])=>esc(p.name)).join(', ')}</p>`:''}<button class="go" data-act="regApply">Appliquer</button></div>`:''})():''}
   ${late.length?`<p class="pill live">En retard depuis le ${esc(fmtCourt(f.due))} : ${late.map(([id])=>esc(name(id))).join(', ')}</p>`:''}
-  <p class="note">Coche « Inscrit » pour chaque régulier de la saison. Le montant par défaut est le tarif de la saison; change-le au besoin (prorata). « Payé » enregistre tes initiales et la date du jour.</p>
+  <p class="note">Coche « Inscrit » pour chaque régulier de la saison. Le montant par défaut est le tarif de la saison; change-le au besoin (prorata). « Payé » enregistre tes initiales et la date du jour.</p>
   <ul class="list paylist">${regs.map(([id,p])=>{const r=R(id);return `<li><span>${esc(p.name)}${p.sub_only?' <small class="note">(remplaçant)</small>':''}${r?.paid?`<br><small class="note">Reçu par ${esc(r.paid_by||'')} ${r.paid_at?esc(fmtCourt(String(r.paid_at).slice(0,10))):''}</small>`:''}</span><span class="pc"><label><input type="checkbox" data-reg="${esc(id)}"${r?.registered?' checked':''}> Inscrit</label><input data-regamt="${esc(id)}" inputmode="decimal" value="${esc(r?.amount??'')}" placeholder="${esc(f.regular_amount??'$')}" aria-label="Montant de ${esc(p.name)}"${r?.registered?'':' disabled'}><label><input type="checkbox" data-regpaid="${esc(id)}"${r?.paid?' checked':''}${r?.registered?'':' disabled'}> Payé</label></span></li>`}).join('')}</ul>
   <h3 class="fh" style="margin-top:18px">Remplaçants (payé sur place, par soirée)</h3>
   ${subRows.length?`<ul class="list paylist">${subRows.map(([nid,x])=>{const q=S.subpays[nid+'__'+x];return `<li><span>${esc(name(x))}<br><small class="note">${esc(fmtCourt(nid))} · ${money(q?.amount??f.sub_amount)}${q?.paid?` · reçu par ${esc(q.paid_by||'')}`:''}</small></span><span class="pc"><label><input type="checkbox" data-subpay="${esc(nid)}|${esc(x)}"${q?.paid?' checked':''}> Payé</label></span></li>`}).join('')}</ul>`:'<p class="note">Aucun remplaçant n\'a encore joué cette saison.</p>'}
@@ -2302,19 +2335,19 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='payIni'){ls.set('pbinit',t.value.trim().toUpperCase());toast('Initiales enregistrées');return}
   if(t.dataset.reg||t.dataset.regamt||t.dataset.regpaid){const k=paySeason||payDefault(),id=t.dataset.reg||t.dataset.regamt||t.dataset.regpaid,r=S.regs[k+'__'+id]||{},f=S.fees[k]||{},ini=myInitials();
     const reg=t.dataset.reg?t.checked:!!r.registered, paid=t.dataset.regpaid?t.checked:(t.dataset.reg&&!t.checked?false:!!r.paid);
-    if(paid&&!r.paid&&!ini){t.checked=false;toast('Entre d\'abord tes initiales dans la case « Tes initiales », en haut de la section');const fi=$('payIni');if(fi){fi.scrollIntoView({block:'center'});fi.focus()}return}
+    if(paid&&!r.paid&&!ini){t.checked=false;toast('Entre d\'abord tes initiales dans la case « Tes initiales », en haut de la section');const fi=$('payIni');if(fi){fi.scrollIntoView({block:'center'});fi.focus()}return}
     const amt=t.dataset.regamt?(t.value.trim()===''?null:Number(t.value.replace(',','.'))):(r.amount??(f.regular_amount??null));
     if(amt!=null&&!isFinite(amt)){toast('Montant invalide');return}
     await act('admin_reg_save',{p_season:k,p_player:id,p_registered:reg,p_amount:amt,p_paid:paid,p_by:paid?(r.paid?r.paid_by:ini):null,p_note:r.note||null},paid&&!r.paid?`Paiement de ${name(id)} noté`:'Enregistré');return}
   if(t.dataset.subpay){const [nid,x]=t.dataset.subpay.split('|'),ini=myInitials(),f=S.fees[paySeason||payDefault()]||{};
-    if(t.checked&&!ini){t.checked=false;toast('Entre d\'abord tes initiales dans la case « Tes initiales », en haut de la section');const fi=$('payIni');if(fi){fi.scrollIntoView({block:'center'});fi.focus()}return}
+    if(t.checked&&!ini){t.checked=false;toast('Entre d\'abord tes initiales dans la case « Tes initiales », en haut de la section');const fi=$('payIni');if(fi){fi.scrollIntoView({block:'center'});fi.focus()}return}
     await act('admin_subpay_save',{p_night:nid,p_player:x,p_paid:t.checked,p_by:t.checked?ini:null,p_amount:f.sub_amount??null},t.checked?'Paiement noté':'Paiement retiré');return}
   if(t.dataset.so){await act('admin_set_sub_only',{p_id:t.dataset.so,p_flag:t.checked},t.checked?'Remplaçant seulement':'Joueur actif régulier')}
   if(t.dataset.adm){await act('admin_set_flag',{p_id:t.dataset.adm,p_flag:'is_admin',p_value:t.checked},t.checked?'Administrateur ajouté':'Administrateur retiré')}
   if(t.dataset.blk){await act('admin_set_flag',{p_id:t.dataset.blk,p_flag:'blocked',p_value:t.checked},t.checked?'Joueur non placé (liste discrète)':'Joueur placé normalement')}
   if(t.dataset.act==='status'){const n=S.nights[t.dataset.n];if(!n)return;const to=t.value,from=n.status;
     const eff={inscription:'Les joueurs pourront de nouveau changer leur présence.',r1:'Les pointages de la ronde 1 pourront être entrés ou corrigés.',r2:'Les pointages de la ronde 2 pourront être entrés ou corrigés.',fini:'Les cotes et les trophées seront calculés avec les pointages entrés.'}[to];
-    const msg=`Passer la soirée du ${fmtDate(n.id)} de « ${STATUTS[from]} » à « ${STATUTS[to]} »? ${eff}${from==='fini'?' Les trophées de cette soirée seront retirés jusqu\'à ce qu\'elle soit terminée de nouveau.':''}`;
+    const msg=`Passer la soirée du ${fmtDate(n.id)} de « ${STATUTS[from]} » à « ${STATUTS[to]} »? ${eff}${from==='fini'?' Les trophées de cette soirée seront retirés jusqu\'à ce qu\'elle soit terminée de nouveau.':''}`;
     if(!await ask(msg)){render();return} await saveNight({...n,status:to},'Étape changée')}
   if(t.dataset.pf){const id=t.dataset.id,p={...S.players[id]};if(!S.players[id])return;let v=t.type==='checkbox'?t.checked:t.value.trim();
     if(t.dataset.pf==='seed'||t.dataset.pf==='adj'){v=Number(v);if(!isFinite(v)){toast('Nombre invalide');return}}
@@ -2425,7 +2458,7 @@ document.addEventListener('click',async e=>{
   if(a==='repHide'){if(!await ask('Effacer cet échange de ton côté?','Effacer'))return;const me=ls.get('pbme');try{await rpc('my_reply_hide',{p_code:code,p_player:me,p_id:Number(b.dataset.r)});RP.me=(RP.me||[]).filter(r=>String(r.id)!==b.dataset.r);toast('Échange effacé');render()}catch(x){toast(x.message)}return}
   if(a==='annPrev'||a==='annSend'){const t=($('annT')?.value||'').trim(),bd=($('annB')?.value||'').trim();if(!t||!bd){toast('Écris un titre et un message');return}
     if(a==='annPrev'){showMsgCard({t,b:bd},true);return}
-    if(!await ask(`Envoyer « ${t} » à tous les joueurs qui ont activé les rappels?`,'Envoyer'))return;if(busy)return;busy=true;
+    if(!await ask(`Envoyer « ${t} » à tous les joueurs qui ont activé les rappels?`,'Envoyer'))return;if(busy)return;busy=true;
     try{const r=await fetch(`${SUPABASE_URL}/functions/v1/rappels`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,type:'annonce',title:t,body:bd})});const j=await r.json();
       if(j.error)throw new Error(j.error);$('annT').value='';$('annB').value='';toast(`Annonce envoyée à ${j.sent??0} téléphone(s)`);loadMsgs(true)}catch(x){toast('Envoi impossible : '+x.message)}finally{busy=false}return}
   if(a==='comReply'){const id=b.dataset.c,pl=b.dataset.p,t=($('rep-'+id)?.value||'').trim();if(!t){toast('Écris ta réponse avant de l\'envoyer');return}
@@ -2501,7 +2534,7 @@ document.addEventListener('click',async e=>{
       toast('Joueurs chargés');const e=$('bulk');if(e)e.value=''}catch(err){toast(err.message)}finally{busy=false}await load()}
   if(a==='delP'&&await ask(`Retirer ${name(b.dataset.id)} de la ligue? Ses pointages passés seront ignorés dans les cotes.`))await act('admin_delete_player',{p_id:b.dataset.id},'Joueur retiré');
 });
-function route(){const h=location.hash.slice(1),v0=view;view=['soiree','presences','classement','fiche','ligue','admin','verif','reglement','ecrire','messages'].includes(h)?h:'soiree';if(view==='messages'){LM.vu0=undefined;LM.at=0}if(view==='ecrire')RP.atMe=0;if(view==='admin')RP.atAdm=0;render();if(view!==v0){scrollTo(0,0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('app').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'})}}
+function route(){const h=location.hash.slice(1),v0=view;view=['soiree','presences','classement','fiche','ligue','admin','verif','reglement','ecrire','messages'].includes(h)?h:'soiree';if(view==='messages'){LM.vu0=undefined;LM.at=0}if(view==='ecrire')RP.atMe=0;if(view==='admin')RP.atAdm=0;render();if(view!==v0){elan=13;scrollTo(0,0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('app').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'})}}
 addEventListener('hashchange',()=>{route();if(Date.now()-lastLoad>30000)load()});
 // Rafraîchit toutes les 8 secondes, sauf pendant qu'on tape un pointage.
 // Rafraîchissement automatique économe (un match dure de 10 à 15 minutes) :
@@ -2515,7 +2548,7 @@ function setDeco(d){if(!['arene','terrain','epure'].includes(d))d='arene';docume
 setDeco(ls.get('pbdeco')||'arene');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;syncPush()}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncPush();loadMsgs()}});
-$('logo').innerHTML=balle;majBouton3d();setTimeout(charger3d,350);code=ls.get('pbcode'); route(); load().then(()=>loadMsgs(),()=>{});
+$('logo').innerHTML=balle;majBouton3d();setTimeout(charger3d,350);tourneLogo();code=ls.get('pbcode'); route(); load().then(()=>loadMsgs(),()=>{});
 }
 </script>
 </body>
