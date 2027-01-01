@@ -19,7 +19,9 @@ self.addEventListener('notificationclick', e => {
   // On joint le titre et le texte à l'adresse : l'application les affiche à l'ouverture, avec une animation selon l'occasion.
   try { const u = new URL(url, self.registration.scope); u.searchParams.set('n', JSON.stringify({ t: e.notification.title || '', b: e.notification.body || '' })); url = u.toString(); } catch (x) {}
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) { if ('focus' in c) { c.navigate(url); return c.focus(); } }
+    for (const c of list) {
+      if ('navigate' in c) return c.navigate(url).then(w => (w || c).focus()).catch(() => self.clients.openWindow(url));
+    }
     return self.clients.openWindow(url);
   }));
 });
