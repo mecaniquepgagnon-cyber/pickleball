@@ -315,6 +315,7 @@ body[data-deco=epure] .spark{color:var(--acc)}
 .pdet summary{cursor:pointer;font-weight:600;margin:8px 0;min-height:32px}
 #fete{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:99px;background:var(--ball);color:#1b2a05;font-weight:700;font-size:14px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+#pushMsg[open]{position:fixed;inset:0;margin:auto;height:fit-content;z-index:55;box-shadow:0 0 0 100vmax rgb(0 0 0/.35),0 20px 60px rgb(0 0 0/.5)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:104px;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:98px;margin-inline-start:-104px;white-space:normal;font-size:13px;font-style:normal;font-weight:500;line-height:1.35;letter-spacing:0;text-transform:none}.stack td input:not([type=checkbox]){max-width:100%;box-sizing:border-box}.stack td input[data-pf=name]{width:100%}.stack td:empty{display:none}.match{grid-template-columns:minmax(0,1fr)}}
 .seg{display:flex;gap:0;margin:0 0 14px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .seg a{flex:1 1 0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px 4px;font:700 clamp(14px,4.2vw,18px)/1.1 "Barlow Condensed",Barlow,sans-serif;text-transform:uppercase;letter-spacing:0;color:var(--mute);text-decoration:none}
@@ -342,7 +343,8 @@ body[data-deco=epure] .seg a.on{background:#0b0b0f;color:#fff}
   </nav>
 </header>
 <main id="app"><p class="note">Chargement…</p></main>
-<footer class="deco">Décor : <button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 20 déc. 21 h 30</p></footer>
+<footer class="deco">Décor : <button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 1er janv. 2027</p></footer>
+<dialog id="pushMsg" aria-labelledby="pmT"><p class="note" style="margin:0 0 4px;text-transform:uppercase;letter-spacing:.06em">Message de la ligue</p><h2 id="pmT" style="margin:0 0 10px"></h2><p id="pmB" style="margin:0 0 16px;white-space:pre-wrap;font-size:18px;line-height:1.4"></p><div class="row"><button class="go" id="pmGo" hidden></button><button id="pmOk">OK</button></div></dialog>
 <dialog id="dlg"><p id="dlgTxt"></p><div class="row"><button id="dlgNo">Annuler</button><button class="go" id="dlgYes">Confirmer</button></div></dialog>
 <div class="toast" id="toast"></div>
 <script>
@@ -410,7 +412,7 @@ async function load(){
     if(!S.admin&&me&&!oldApi){try{for(const r of (await rpc('my_rsvp',{p_code:code,p_player:me}))||[])S.rsvp[r.night+'__'+r.player]=r}catch(x){}}
     S.scores=Object.fromEntries(st.scores.map(s=>[s.id,s]));
     S.pronos=Object.fromEntries((st.pronos||[]).map(x=>[x.night+'__'+x.player,x])); S.ver++;
-    S.ready=1; render(); seasonalOnce();
+    S.ready=1; render(); showPushMsg(); seasonalOnce();
   }catch(e){
     if(/Code invalide/.test(e.message)){code=null;ls.set('pbcode',null);S.ready=0;render();toast('Code de ligue invalide')}
     else if(!S.ready){$('app').innerHTML='<p class="note">Impossible de joindre la ligue pour l\'instant. Vérifie ta connexion.</p>'}
@@ -1077,6 +1079,21 @@ function playFx(kind,ms=14000){
   requestAnimationFrame(frame);
 }
 let fxShown='';
+// ---------- Message d'une notification touchée ----------
+// Le service worker ajoute ?n={"t":titre,"b":texte} à l'adresse ouverte. On affiche le message, avec une animation selon l'occasion.
+const PUSHMSG=(()=>{try{const q=new URLSearchParams(location.search).get('n');if(!q)return null;history.replaceState(null,'',location.pathname+location.hash);const m=JSON.parse(q);return m&&(m.t||m.b)?m:null}catch(e){return null}})();
+const PM_FX=[[/bonne année|merci pour cette année/i,'reveillon'],[/valentin/i,'hearts'],[/patrick/i,'shamrock'],[/pâques/i,'eggs'],[/fête nationale|saint-jean/i,'lys'],[/fête du canada/i,'maple'],[/halloween/i,'halloween'],[/noël/i,'noel'],[/merci pour la saison|nouveau palier|saison recommence/i,'confetti']];
+const PM_GO=[[/réponse des administrateurs/i,'ecrire','Voir la réponse'],[/nouveau message d'un joueur/i,'admin','Voir le message'],[/place libre|places libres/i,'soiree','Voir la place'],[/présence|réponds|confirme|seras-tu là|jeudi prochain/i,'presences','Répondre maintenant'],[/palier|saison|parcours/i,'fiche','Voir ma fiche']];
+let pmShown=false;
+function showPushMsg(){
+  if(!PUSHMSG||pmShown)return;pmShown=true;const d=$('pushMsg'),txt=(PUSHMSG.t||'')+' '+(PUSHMSG.b||'');
+  $('pmT').textContent=PUSHMSG.t||'Ligue de pickleball';$('pmB').textContent=PUSHMSG.b||'';
+  const go=PM_GO.find(([r])=>r.test(txt)),g=$('pmGo');
+  if(go&&!(go[1]==='admin'&&!S.admin)){g.hidden=false;g.textContent=go[2];g.onclick=()=>{d.close();if(go[1]==='admin'){adminTab='messages';ls.set('pbatab','messages')}location.hash='#'+go[1];if(view===go[1])render()}}else g.hidden=true;
+  $('pmOk').onclick=()=>d.close();
+  try{d.show()}catch(e){d.setAttribute('open','')}
+  const fx=PM_FX.find(([r])=>r.test(txt));if(fx){fxShown=isoLocal(new Date())+'|'+(festive()||{}).txt;setTimeout(()=>playFx(fx[1],11000),350)}
+}
 function seasonalOnce(){const f=festive(),b=$('fete');if(!f){b.hidden=true;return}b.textContent=f.txt;b.hidden=false;
   const key=isoLocal(new Date())+'|'+f.txt;if(f.anim&&fxShown!==key){fxShown=key;setTimeout(()=>playFx(f.anim),600)}}
 // Palier : célébration à l'écran quand mon palier monte
