@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pickleball">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Orbitron:wght@700&family=Teko:wght@500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600&family=Orbitron:wght@700&family=Teko:wght@500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: tableau de marque de club sportif, net et rapide sur un téléphone au bord du terrain
@@ -653,12 +653,236 @@ body[data-deco=terrain] .cls tr.meRow td{background:none}
 body[data-deco=terrain] .tname{color:color-mix(in srgb,var(--tc) 48%,#fff)}
 body[data-deco] .fhead>div:first-child{min-width:0;flex:1}body[data-deco] .fiche .fhead .twho{overflow-wrap:anywhere}
 @media(max-width:340px){body[data-deco] .fnum small{white-space:normal}}
+
+/* ============================================================
+   Un même gymnase, trois éclairages
+   Arène : soir de match. Terrain : plein jour. Épuré : maquette blanche.
+   Équipe A bleue, équipe B corail, la balle jaune pour tout ce qui compte.
+   ============================================================ */
+body[data-deco]{--a:#2f7bff;--b:#ff5a4d;--disp:"Barlow Condensed",Barlow,sans-serif;--it:italic;--bas:rgb(0 0 0 /.28)}
+body[data-deco=arene]{--bg:#0b1430;--surf:#121d44;--surf2:#1c2a5c;--line:#26366e;--bd:#34478a;--mute:#aebbe2;--acc:#d8f23a;--acci:#101a08;--ground:#0a1129;--navbg:#0b1433;--navi:#a5b4de;--r:14px;--rb:10px;
+ --f-so:#12205a;--f-su:#2b5fe0;--f-cu:#1b3fa8;--f-li:#fff;--f1:#0d1740;--f2:#18296b;--m1:#070c20;--m2:#131f55;--est:#22327a;--gs1:#101c50;--gs2:#0a1129;--lum:#eaf2ff;--ombre:#050916}
+body[data-deco=terrain]{--surf:#17492b;--surf2:#215c38;--acc:#f0ea2e;--acci:#1c2405;--ground:#22663a;--navbg:#123c70;--r:14px;--rb:10px;--a:#2a72d8;--b:#e8503a;
+ --f-so:#2f8a4c;--f-su:#2f78d6;--f-cu:#4aa062;--f-li:#fff;--m1:#7cc4f2;--m2:#d6eefb;--est:#ffffff;--gs1:#2f8a4c;--gs2:#22663a;--lum:#fff6c2;--ombre:#0d3019}
+body[data-deco=epure]{--surf:#fff;--surf2:#eceef2;--acc:#14161c;--acci:#fff;--sig:#e0401f;--ground:#f1f2f5;--r:18px;--rb:12px;--a:#2b5fe0;--b:#e0401f;
+ --f-so:#dfe3ea;--f-su:#fafbfd;--f-cu:#e9ecf2;--f-li:#9aa3b3;--m1:#f9fafc;--m2:#e9ecf2;--est:#d3d8e2;--gs1:#e3e6ed;--gs2:#f1f2f5;--lum:#fff;--ombre:#aab1c0}
+body[data-deco=arene]{background:var(--ground)}body[data-deco=arene]::before{content:none}
+body[data-deco=terrain]{background:var(--ground)}body[data-deco=epure]{background:var(--ground)}
+
+/* Typographie : une seule famille, large en graisse, penchée comme une frappe */
+body[data-deco] #app h2,body[data-deco] .fh,body[data-deco] .hero,body[data-deco] .twho,body[data-deco] .mine,body[data-deco] .court>h3,body[data-deco] .msg h3,body[data-deco] #pmT{font-family:var(--disp);font-weight:800;font-style:italic;letter-spacing:0;text-transform:none}
+body[data-deco=arene] #app h2{font-size:29px}body[data-deco=arene] #app h2.vt{font-size:38px}body[data-deco=arene] .fh{font-size:26px}
+body[data-deco=epure] #app h2{font-size:27px}body[data-deco=epure] #app h2.vt{font-size:36px}body[data-deco=epure] .fh{font-size:24px}
+body[data-deco] #app h1{font:italic 800 34px/1.02 var(--disp);letter-spacing:0}
+
+/* En-tête : écusson de la ligue, une seule bande */
+body[data-deco] header{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:10px;background:var(--navbg);border:0;box-shadow:none}
+body[data-deco] header h1,body[data-deco=arene] header h1,body[data-deco=terrain] header h1,body[data-deco=epure] header h1{font:italic 800 clamp(23px,6.400vw,32px)/1 var(--disp);letter-spacing:0;text-transform:none;padding:0 0 0 46px;min-height:0}
+body[data-deco] header p#sub{padding-left:46px;margin:2px 0 0;font-size:14px;color:var(--navi)}
+body[data-deco] header .balle{position:absolute;left:max(5vw,16px);top:max(12px,env(safe-area-inset-top));width:36px;height:36px}
+body[data-deco] #fete{margin:8px 0 0 46px;text-transform:none;letter-spacing:0;font:700 14px/1.4 Barlow,sans-serif;background:var(--acc);color:var(--acci)}
+body[data-deco=epure] header{border-bottom:1px solid var(--line)}
+@media(max-width:600px){body[data-deco=terrain] header{background-size:auto}}
+
+/* La balle */
+.balle{display:block}.b1{stop-color:#fbff9a}.b2{stop-color:#dcf03a}.b3{stop-color:#8ea312}.tr1{fill:#5d6c08}.tr2{fill:#2b3304}
+
+/* Le gymnase */
+.gyms{position:relative;margin:0 calc(50% - 50vw);width:100vw;height:clamp(250px,70vw,430px);margin-top:-16px;margin-bottom:-10px;overflow:hidden}
+.gyms svg{display:block;width:100%;height:100%}
+.gyms::after{content:"";position:absolute;inset:auto 0 0;height:46px;background:linear-gradient(transparent,var(--ground));pointer-events:none}
+.m1{stop-color:var(--m1)}.m2{stop-color:var(--m2)}.s1{stop-color:var(--gs1)}.s2{stop-color:var(--gs2)}
+.est{stroke:var(--est);stroke-width:2;fill:none;opacity:.45}
+.so{fill:var(--f-so)}.su{fill:var(--f-su)}.cu{fill:var(--f-cu)}
+.li{fill:none;stroke:var(--f-li);stroke-width:1.200;stroke-linejoin:round}
+.li0{fill:none;stroke:var(--f-li);stroke-width:1;opacity:.6}
+.fi{fill:var(--ombre);opacity:.55}.ba{stroke:#fff;stroke-width:1.600;fill:none}body[data-deco=epure] .ba{stroke:#14161c}
+.tr.vide{opacity:.42}.tr.part{opacity:.8}
+.pion .om{fill:var(--ombre);opacity:.5}.pion .co{fill:var(--ballc)}.pion .ov{fill:#000;opacity:.2}.pion .hl{fill:#fff;opacity:.75}
+body[data-deco=epure] .pion .co{fill:var(--sig)}
+.fa{fill:var(--lum);opacity:.11}.la{fill:var(--lum);opacity:.95}
+body[data-deco=terrain] .fa,body[data-deco=terrain] .la,body[data-deco=epure] .fa,body[data-deco=epure] .la{display:none}
+@keyframes tombe{from{transform:translateY(-46px);opacity:0}60%{opacity:1}80%{transform:translateY(2px)}to{transform:none;opacity:1}}
+@keyframes allume{0%{opacity:0}30%{opacity:1}45%{opacity:.15}100%{opacity:1}}
+.gyms.neuf .pion{animation:tombe .42s cubic-bezier(.3,.7,.4,1) var(--t) backwards}
+.gyms.neuf .fa,.gyms.neuf .ha{animation:allume .5s linear calc(var(--t) + 260ms) backwards}
+/* Le pointage des présences, accroché au-dessus du jeu */
+.tabl{position:absolute;left:max(5vw,16px);right:max(5vw,16px);top:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:1}
+body[data-deco] .tabl .hero{margin:0;font-size:clamp(64px,19vw,104px);line-height:.8;color:var(--txt);display:flex;align-items:flex-end;gap:8px}
+body[data-deco] .tabl .hero small{font:600 17px/1.15 Barlow,sans-serif;font-style:normal;padding-bottom:4px}
+body[data-deco=terrain] .tabl .hero{color:#0e2f58}
+body[data-deco=terrain] .tabl .pill{background:#0e2f58;border:0;color:#fff}
+body[data-deco] .ctls{margin-bottom:0;padding:16px 0 18px}
+body[data-deco] .gyms+p{font-size:17px;margin-top:0}
+.scene{display:block}
+body[data-deco] .rep{border:0;padding:4px 0 10px;display:grid;gap:10px}
+body[data-deco] .rep .go{width:100%}
+
+/* Boutons : une vraie touche, avec une épaisseur qui s'enfonce */
+body[data-deco] button:not(.lnk):not(.pvp),body[data-deco=arene] button.go:not(.lnk):not(.pvp):not(.pst){clip-path:none;border-radius:var(--rb);border:0;box-shadow:inset 0 -3px 0 var(--bas),inset 0 1px 0 rgb(255 255 255 /.14);padding:10px 16px 12px}
+body[data-deco=epure]{--bas:rgb(20 22 28 /.12)}
+body[data-deco] button.go:not(.lnk):not(.pvp),body[data-deco=arene] button.go:not(.lnk):not(.pvp):not(.pst),body[data-deco=arene] .choix button.go:not(.lnk):not(.pvp):not(.pst){font:800 21px/1.1 var(--disp);font-style:italic;text-transform:none;padding:12px 20px 15px;box-shadow:inset 0 -4px 0 rgb(0 0 0 /.3),inset 0 2px 0 rgb(255 255 255 /.35)}
+body[data-deco] button.warn:not(.lnk):not(.pvp){box-shadow:inset 0 0 0 1.500px var(--warn);background:none}
+body[data-deco] button:not(.lnk):not(.pvp):active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 0 rgb(0 0 0 /.3);filter:none}
+body[data-deco] .subtabs button:not(.lnk):not(.pvp){border:0!important;padding:8px 4px 10px!important}
+body[data-deco] .subtabs button.go:not(.lnk):not(.pvp){font:800 18px/1.1 var(--disp)!important;font-style:italic!important}
+body[data-deco] .seg{border:0;background:rgb(0 0 0 /.24);padding:4px;box-shadow:inset 0 1px 3px rgb(0 0 0 /.3)}
+body[data-deco=epure] .seg{background:#dfe2e8;box-shadow:none}
+body[data-deco] .seg a,body[data-deco] .seg button:not(.lnk):not(.pvp){box-shadow:none;padding:6px 8px}
+body[data-deco] .seg a.on,body[data-deco] .seg button.on:not(.lnk):not(.pvp){font:800 clamp(16px,4.600vw,20px)/1.1 var(--disp);font-style:italic;box-shadow:inset 0 -3px 0 rgb(0 0 0 /.25)}
+body[data-deco] select{border:0;background-color:var(--surf2);color:var(--txt);font-weight:600}
+body[data-deco=terrain] select{background-color:#fff;color:#0f1b2b}body[data-deco=epure] select{background-color:#fff;color:#14161c}
+body[data-deco] .panel{border:0;box-shadow:inset 0 1px 0 rgb(255 255 255 /.07)}
+body[data-deco=epure] .panel{box-shadow:0 1px 0 #d9dde5}
+
+/* Présences : trois cartes de réponse */
+body[data-deco] .choix button:not(.lnk):not(.pvp){min-height:62px;font:700 21px/1.1 var(--disp);text-align:left;padding:10px 18px 13px;display:flex;align-items:center;gap:14px}
+body[data-deco] .choix button::before{content:"";width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 3px currentColor;opacity:.55}
+body[data-deco] .choix button.go::before{opacity:1;background:currentColor;box-shadow:none;-webkit-mask:radial-gradient(circle at 50% 50%,#000 0 0);clip-path:path("M13 0a13 13 0 1 0 0 26 13 13 0 0 0 0-26zM11.300 18.800 5.500 13l2.300-2.300 3.500 3.500 7-7 2.300 2.300z")}
+
+/* Classement */
+.ecu{position:relative;display:inline-grid;place-items:center;width:38px;height:42px;vertical-align:middle}
+.ecu svg{position:absolute;inset:0;width:100%;height:100%}
+.ecu i{position:relative;font:italic 800 23px/1 var(--disp);color:#1b1503;padding-right:2px;margin-top:-3px}
+.e1{--c1:#fff0a8;--c2:#f0b90b;--c3:#b87a00}.e2{--c1:#f7faff;--c2:#b7c3d6;--c3:#7c8aa2}.e3{--c1:#ffd3ac;--c2:#d98443;--c3:#96501c}
+.k1{fill:var(--c3)}.k2{fill:var(--c1)}.k3{fill:var(--c2);clip-path:polygon(0 0,50% 0,50% 100%,0 100%)}
+body[data-deco] .cls td:first-child{font:italic 800 25px/1 var(--disp)}
+body[data-deco] .cls td.big{font-weight:800;font-style:italic;font-size:27px}
+body[data-deco] .tier{font-weight:700}
+@media(max-width:600px){
+ body[data-deco] .cls tbody{display:grid;gap:6px}
+ body[data-deco] .cls tr{border:0;border-radius:var(--rb);background:var(--surf);padding:11px 14px 11px 8px;grid-template-columns:42px auto auto minmax(0,1fr) auto}
+ body[data-deco] .cls tr:nth-child(-n+3){padding-block:15px}
+ body[data-deco] .cls tr:nth-child(-n+3) td:nth-child(2){font:italic 800 25px/1.1 var(--disp)}
+ body[data-deco] .cls tr:nth-child(-n+3) td:nth-child(3){font-size:32px}
+ body[data-deco] .cls tr.meRow,body[data-deco=terrain] .cls tr.meRow{background:var(--surf);box-shadow:inset 0 0 0 2.500px var(--acc)}
+ body[data-deco] .cls td:nth-child(1){color:var(--mute)}
+}
+body[data-deco] .cls td:first-child .ecu{margin:-4px 0}
+
+/* Ma fiche : la carte du joueur */
+body[data-deco] .fhead{position:relative;overflow:hidden;min-height:196px;border-radius:var(--r);padding:16px 18px;background:linear-gradient(118deg,var(--f-su) 0 46%,var(--f-cu) 46.300% 100%);align-items:flex-end;isolation:isolate;color:#fff}
+body[data-deco] .fhead::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(118deg,transparent 45.600%,#fff 45.600% 46.400%,transparent 46.400%),linear-gradient(28deg,transparent 64%,rgb(255 255 255 /.28) 64% 64.600%,transparent 64.600%)}
+body[data-deco] .fhead .balle{position:absolute;right:-34px;top:-40px;width:172px;height:172px;z-index:-1;transform:rotate(12deg);filter:drop-shadow(-8px 14px 12px rgb(0 0 0 /.35))}
+body[data-deco=epure] .fhead{--f-su:#14161c;--f-cu:#2a2e39}
+body[data-deco] .fiche .fhead .twho{font-size:clamp(42px,12.500vw,64px);line-height:.88;color:#fff;margin-bottom:10px;text-transform:none}
+body[data-deco] .fnum .big{font:italic 800 clamp(52px,15vw,72px)/.82 var(--disp);color:#fff}
+body[data-deco] .fnum small{color:#fff;font-weight:500}
+body[data-deco] .fhead .tier{background:#fff;color:#14161c;font-size:14px}
+body[data-deco] .pstats{border:0;background:var(--surf)}
+body[data-deco] .pstats .big{font:italic 800 36px/1 var(--disp)}
+body[data-deco] .badge .bg{border-radius:0;clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%);width:46px;height:50px;font:italic 800 21px/1 var(--disp)}
+body[data-deco] .badge{grid-template-columns:46px minmax(0,1fr)}
+body[data-deco] .badge.on{border:0;background:var(--surf)}
+body[data-deco] .badge.on .bg{background:linear-gradient(140deg,#fff0a8,#f0b90b 48%,#b87a00 52%,#e6a90a);color:#1b1503}
+body[data-deco] .badge.on b{font-weight:700}
+
+/* Pendant la soirée */
+body[data-deco] .mine,body[data-deco=arene] .mine{clip-path:none;border-radius:var(--r) var(--r) 0 0;margin:14px 0 0;padding:12px 18px;font-size:clamp(25px,7vw,34px);font-weight:800}
+body[data-deco] .mine .num{font:inherit;font-size:1.700em;line-height:.8}
+.affi{position:relative;margin:0 0 16px;border-radius:0 0 var(--r) var(--r);overflow:hidden;background:linear-gradient(var(--m2) 0 24%,var(--gs1) 24%,var(--gs2))}
+.affi svg{display:block;width:100%;height:auto;max-height:340px}
+body[data-deco] .affi .pion.a .co{fill:var(--a)}body[data-deco] .affi .pion.b .co{fill:var(--b)}
+body[data-deco=arene] .affi .pion.a .co{fill:#8fc0ff}body[data-deco=terrain] .affi .pion.a .co{fill:#f0ea2e}
+.affi .li{stroke-width:2.200}.affi .ba{stroke-width:3}
+.an{position:absolute;left:12px;right:12px;display:flex;justify-content:space-between;gap:12px}
+.an b{font:italic 800 clamp(19px,5.400vw,26px)/1 var(--disp);color:#fff;background:var(--a);padding:5px 12px 6px;border-radius:7px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an.eb b{background:var(--b)}
+body[data-deco=arene] .an.ea b{background:#8fc0ff;color:#0b1430}body[data-deco=terrain] .an.ea b{background:#f0ea2e;color:#1c2405}
+body[data-deco] .an.eb b{background:#c93226}
+body[data-deco] .court,body[data-deco=arene] .court,body[data-deco=terrain] .court{clip-path:none;border:0;border-radius:var(--r);background:var(--surf);color:var(--txt)}
+body[data-deco=arene] .court::after{content:none}
+body[data-deco] .court.me{outline:3px solid var(--acc);outline-offset:0}
+body[data-deco] .court>h3,body[data-deco=arene] .court>h3,body[data-deco=arene] .court.me>h3,body[data-deco=terrain] .court>h3,body[data-deco=epure] .court>h3{background:none;color:var(--txt);font-size:32px;padding:14px 16px 2px;text-transform:none}
+body[data-deco] .chip,body[data-deco=terrain] .chip{background:var(--surf2);color:var(--txt);border:0}
+body[data-deco] .chip small,body[data-deco=terrain] .chip small{color:var(--mute)}
+body[data-deco=terrain] .chip.up::before{color:#b9f5c6}body[data-deco=terrain] .chip.down::before{color:#ffd0c2}
+/* Le tableau de pointage : bleu contre corail, le gagnant plein, le perdant éteint */
+body[data-deco] .tm,body[data-deco=terrain] .tm{background:var(--surf2);background-image:none;color:var(--txt);border-radius:0;min-height:66px;padding:0 0 0 20px;gap:0;align-items:stretch;grid-template-columns:minmax(0,1fr) 92px}
+body[data-deco] .tm::before,body[data-deco] .tm.win::before{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--a)}
+body[data-deco] .vs2+.tm::before,body[data-deco] .vs2+.tm.win::before{background:var(--b)}
+body[data-deco] .tm .nm{align-self:center;padding:8px 0}
+body[data-deco] .tm .pts,body[data-deco=arene] .tm .pts,body[data-deco=terrain] .tm .pts{display:grid;place-items:center;padding:0;font:italic 800 46px/1 var(--disp);background:rgb(0 0 0 /.2);color:var(--mute);text-shadow:none}
+body[data-deco=epure] .tm .pts{background:#e1e4ea}
+body[data-deco] .tm.win .pts,body[data-deco=arene] .tm.win .pts,body[data-deco=terrain] .tm.win .pts,body[data-deco=epure] .tm.win .pts{background:#2057c9;color:#fff}
+body[data-deco] .vs2+.tm.win .pts,body[data-deco=arene] .vs2+.tm.win .pts,body[data-deco=terrain] .vs2+.tm.win .pts,body[data-deco=epure] .vs2+.tm.win .pts{background:#c93226;color:#fff}
+body[data-deco] .tm.win .nm span{font-weight:700}
+body[data-deco=terrain] .tm.lose .nm,body[data-deco=terrain] .tm.lose .pts{color:var(--mute)}
+body[data-deco] .tm input{width:76px;align-self:center;justify-self:center;font:italic 800 34px/1 var(--disp);min-height:52px;background:var(--bg);color:var(--ink);border:2px solid var(--bd);padding:2px 4px}
+body[data-deco] .vs2{background:var(--ground);height:4px}
+body[data-deco=terrain] .vs2,body[data-deco=epure] .vs2{background:var(--surf)}
+body[data-deco=terrain] .mt .act button:not(.go):not(.lnk):not(.pvp){background:var(--surf2);color:#fff}
+body[data-deco=arene] .stand{padding-left:16px}
+
+/* Trophées : du métal, pas un pictogramme */
+body[data-deco] .tcard{grid-template-columns:96px minmax(0,1fr);border:0;padding:16px 16px 16px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 26%,var(--surf)),var(--surf) 62%)}
+body[data-deco] .tcard svg{width:96px;height:104px}
+body[data-deco] .tcard .twho{font-size:34px;line-height:1}
+body[data-deco] .msg h3{font-size:25px}
+body[data-deco] .msg.neuf{box-shadow:inset 0 0 0 2px var(--acc)}
+body[data-deco] .pvc{border:0}
+body[data-deco] .pvc b{font:italic 800 21px/1.1 var(--disp)}
+body[data-deco] nav a.on{font-weight:700}
+body[data-deco] dialog{border:0;box-shadow:0 0 0 100vmax rgb(0 0 0 /.45),0 24px 60px rgb(0 0 0 /.5)}
+body[data-deco] #pmT{font-size:36px}
+body[data-deco] #fx{z-index:60}
+@media(min-width:761px){body[data-deco] .gyms{height:420px;margin-left:calc(50% - 50vw)}body[data-deco] .affi{max-width:620px}body[data-deco] .mine{max-width:620px}body[data-deco] nav a.on{background:var(--acc);color:var(--acci)}}
+
+body[data-deco] .gyms{height:clamp(270px,84vw,470px)}
+body[data-deco] .ctls{padding:0 0 16px}
+body[data-deco] .gyms{margin-top:-8px}
+body[data-deco] .rep{justify-content:stretch;grid-template-columns:minmax(0,1fr)}
+body[data-deco] .fhead{min-height:214px}
+body[data-deco] .fhead .balle{width:150px;height:150px;right:-30px;top:-38px}
+body[data-deco] #app h1{font-size:31px}
+body[data-deco] .tm.win .pts{text-shadow:none!important}
+body[data-deco=terrain] .tabl .hero small{color:#0e2f58}
+@media(min-width:761px){body[data-deco] .gyms{height:470px}}
+body[data-deco=terrain]{--p1:none;--p2:none;--a:#f0ea2e}
+body[data-deco=terrain] .tm.win .pts:not(#z){background:#f0ea2e;color:#1c2405}
+body[data-deco=terrain] .vs2+.tm.win .pts:not(#z){background:#c93226;color:#fff}
+body[data-deco=terrain] .tm.win{background-color:var(--surf2)}
+body[data-deco=terrain] .tm.win,body[data-deco=terrain] .tm.win .nm{color:#fff}
+body[data-deco=epure]{--sig:#cf3717}
+body[data-deco=terrain] .fhead{--f-cu:#2f7f47}
+body[data-deco=terrain] .tname{color:color-mix(in srgb,var(--tc) 40%,#fff)}
+body[data-deco] .mine.seul{border-radius:var(--r);margin:14px 0 16px}
+
+/* Éclairage du plafond */
+body[data-deco] .fa{fill:url(#gL);opacity:1}.ha{fill:url(#gH)}
+.l1{stop-color:var(--lum);stop-opacity:.6}.l2{stop-color:var(--lum);stop-opacity:0}.h1{stop-color:#6f9bff;stop-opacity:.5}
+.rl{stroke:#3a4b94;stroke-width:1.500;fill:none}.bo{fill:#4a5cab}
+body[data-deco] .la{fill:#2a3672;opacity:1}body[data-deco] .la.on{fill:#fff}
+body[data-deco=terrain] .lum,body[data-deco=epure] .lum{display:none}
+body[data-deco=arene] .gyms .tr.plein .su{fill:#3b70f5}body[data-deco=arene] .gyms .tr.plein .so{fill:#1c2f80}
+body[data-deco=arene] .est{opacity:.18}
+body[data-deco] .gyms::after{height:22px}
+.h1{stop-opacity:.26}
+
+/* 3D */
+.gyms::before{content:"";position:absolute;inset:0 0 auto;height:31%;z-index:1;pointer-events:none;opacity:0}.gyms.en3d::before{opacity:1}body[data-deco=arene] .gyms::before{background:linear-gradient(#0a1129 20%,transparent)}body[data-deco=terrain] .gyms::before{background:linear-gradient(#a9dcf7 20%,transparent)}body[data-deco=epure] .gyms::before{background:linear-gradient(#eef0f4 20%,transparent)}
+body[data-deco] .gyms{height:clamp(290px,90vw,500px)}
+.c3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s;touch-action:pan-y;display:block}
+.en3d>.c3d{opacity:1}.en3d>svg{opacity:0}
+.affi{min-height:300px}.affi .c3d{border-radius:inherit}.an{z-index:1;pointer-events:none}
+.tabl{pointer-events:none}.gyms::after{z-index:1}
+.fhead .c3d{z-index:-1}.fhead.en3d>.balle{visibility:hidden}
+.podium{display:none;position:relative;height:clamp(250px,70vw,400px);border-radius:var(--r);overflow:hidden;margin:0 0 12px;background:var(--surf)}
+.g3 .podium{display:block}.pn{position:absolute;left:0;right:0;bottom:10px;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;pointer-events:none;gap:4px;padding:0 6px}
+.pn b{font:italic 800 clamp(18px,5.200vw,26px)/1 var(--disp);color:var(--txt);overflow-wrap:anywhere}
+.cine{position:fixed;inset:0;z-index:70;background:#0b1434;cursor:pointer;animation:cin .25s}.cine.fin{opacity:0;transition:opacity .25s}@keyframes cin{from{opacity:0}}
+.cine .ct{position:absolute;left:max(6vw,20px);right:max(6vw,20px);bottom:calc(104px + env(safe-area-inset-bottom));z-index:1;color:#fff;pointer-events:none}
+.cine .ct div{animation:ct .5s cubic-bezier(.2,.8,.2,1) 1.9s backwards}@keyframes ct{from{opacity:0;transform:translateX(-50px)}}
+.c1{font:600 20px/1.2 Barlow,sans-serif}.cine .c2{font:italic 800 clamp(76px,23vw,150px)/.82 "Barlow Condensed",sans-serif;margin:2px 0 10px;animation-delay:2.05s}.cine .c3{font:600 19px/1.3 Barlow,sans-serif;animation-delay:2.2s}
+.cine::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgb(6 12 34 /.88));pointer-events:none}
+body[data-deco] .cine button:not(.lnk):not(.pvp){position:absolute;right:max(5vw,16px);top:max(16px,env(safe-area-inset-top));z-index:2;background:rgb(6 12 34 /.6);color:#fff}
+.cine .ct{z-index:2}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
-  <h1>Ligue de pickleball du jeudi</h1>
+  <span id="logo"></span><h1>Ligue de pickleball du jeudi</h1>
   <p id="sub">Chargement…</p>
   <p id="fete" hidden></p>
   <nav id="nav">
@@ -671,7 +895,7 @@ body[data-deco] .fhead>div:first-child{min-width:0;flex:1}body[data-deco] .fiche
   </nav>
 </header>
 <main id="app"><p class="note">Chargement…</p></main>
-<footer class="deco"><span>Décor</span><button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><button id="logout" hidden>Changer de code</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 2 janv. 2027</p></footer>
+<footer class="deco"><span>Décor</span><button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><button id="b3d" aria-pressed="true">3D</button><button id="logout" hidden>Changer de code</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 3 janv. 2027</p></footer>
 <dialog id="pushMsg" aria-labelledby="pmT"><p class="note" style="margin:0 0 4px;text-transform:uppercase;letter-spacing:.06em">Message de la ligue</p><h2 id="pmT" style="margin:0 0 10px"></h2><p id="pmB" style="margin:0 0 16px;white-space:pre-wrap;font-size:18px;line-height:1.4"></p><div class="row"><button class="go" id="pmGo" hidden></button><button id="pmOk">OK</button></div></dialog>
 <dialog id="dlg"><p id="dlgTxt"></p><div class="row"><button id="dlgNo">Annuler</button><button class="go" id="dlgYes">Confirmer</button></div></dialog>
 <div class="toast" id="toast"></div>
@@ -842,7 +1066,8 @@ function trophies(nid,st){
     return {...t,who:x,why}});
 }
 function palmares(st){const c={};for(const n of Object.values(S.nights))if(n.status==='fini'){const t=trophies(n.id,st);if(t)for(const x of t){c[x.who]=c[x.who]||{ja:0,lb:0,mr:0};c[x.who][x.k]++}}return c}
-const cup=col=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="${col}"/><path d="M18 12H8v4a10 10 0 0 0 10 10M46 12h10v4a10 10 0 0 1-10 10" fill="none" stroke="${col}" stroke-width="4"/><rect x="28" y="35" width="8" height="10" fill="${col}"/><rect x="20" y="45" width="24" height="6" rx="2" fill="${col}"/><rect x="16" y="51" width="32" height="7" rx="2" fill="${col}" opacity=".8"/><path d="M32 13l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="#fff" opacity=".85"/></svg>`;
+const cup=col=>{const u='c'+col.replace(/\W/g,''),g=(a,b,c,d)=>`<linearGradient id="${u}${a}" x1="0" x2="1"><stop offset="0" stop-color="${d}"/><stop offset=".22" stop-color="${col}"/><stop offset=".4" stop-color="#fff"/><stop offset=".52" stop-color="${col}"/><stop offset="1" stop-color="${d}"/></linearGradient>`,d='#20242e';
+  return `<svg viewBox="0 0 96 104" aria-hidden="true"><defs>${g('a',0,0,d)}</defs><ellipse cx="48" cy="98" rx="30" ry="4" fill="#000" opacity=".3"/><g fill="none" stroke="url(#${u}a)" stroke-width="6"><path d="M25 18H12c0 20 8 29 20 31M71 18h13c0 20-8 29-20 31"/></g><path d="M22 9h52c0 30-7 49-26 51C29 58 22 39 22 9z" fill="url(#${u}a)"/><ellipse cx="48" cy="9" rx="26" ry="5" fill="${col}"/><ellipse cx="48" cy="9.500" rx="22" ry="3.600" fill="#14161c" opacity=".7"/><path d="M43 58h10l2 16H41z" fill="url(#${u}a)"/><path d="M33 74h30l3 8H30z" fill="url(#${u}a)"/><path d="M25 82h46v14H25z" fill="#1d212b"/><path d="M25 82h46v3H25z" fill="#4a5264"/><rect x="36" y="87" width="24" height="5.500" rx="1" fill="${col}"/></svg>`};
 // ---------- Badges, paliers, fiche, faits saillants, pronostics ----------
 const TIERS=[[0,'Bronze','#c07a3e'],[1400,'Argent','#aab7c4'],[1500,'Or','#f2c230'],[1600,'Platine','#4fd1c5'],[1700,'Diamant','#7aa8ff']];
 const tierOf=r=>{let i=0;for(let j=0;j<TIERS.length;j++)if(r>=TIERS[j][0])i=j;return i};
@@ -999,7 +1224,7 @@ function vFiche(){
   if(!id||!S.players[id])return h+`<p class="note">Choisis un joueur pour voir sa fiche.</p>`;
   const o=D[id]||{b:{},hist:[],mates:{},opps:{},best:Number(S.players[id].seed)||0,pts:0}, r=R[id]||1500, lp=ladder().pos[id];
   track('fiche');
-  h+=`<section class="fiche"><div class="fhead"><div><div class="twho">${esc(S.players[id].name)}</div><span class="tier" style="--tc:#c6ff2e">${lp?`Rang ${lp} dans l'échelle`:'Remplaçant'}</span></div><div class="fnum"><span class="big">${Math.round(r)}</span><small>cote · record ${Math.round(Math.max(o.best,r))}</small></div></div>`;
+  h+=`<section class="fiche"><div class="fhead" data-s3="balle">${balle}<div><div class="twho">${esc(S.players[id].name)}</div><span class="tier" style="--tc:#c6ff2e">${lp?`Rang ${lp} dans l'échelle`:'Remplaçant'}</span></div><div class="fnum"><span class="big">${Math.round(r)}</span><small>cote · record ${Math.round(Math.max(o.best,r))}</small></div></div>`;
   {const f=ST[id];if(f&&f.fi<1)h+=`<div class="panel" style="margin:10px 0"><p style="margin:0 0 6px"><b>Fiabilité de la cote : ${Math.round(f.fi*100)} %</b> (${f.nm} match${f.nm>1?'s':''} sur ${N_PROV})</p><div class="tierbar" style="--tc:#8fa3bd"><div style="width:${Math.round(f.fi*100)}%"></div></div><p class="note" style="margin:6px 0 0">${id===ls.get('pbme')?'Comme nouveau joueur, ta cote bouge plus vite pour trouver ton niveau.':'Comme nouveau joueur, sa cote bouge plus vite pour trouver son niveau.'} Elle se stabilise après ${N_PROV} matchs.</p></div>`}
   if(id===ls.get('pbme'))h+=myPayPanel(id);
   h+=bilanPanel(id);
@@ -1029,7 +1254,7 @@ function vFiche(){
 function vTrophies(nid){const t=deep().tro[nid];if(t&&ls.get('trofx')!==nid){ls.set('trofx',nid);setTimeout(()=>playFx('confetti',9000),500)}
   if(!t)return `<div class="panel"><p class="note">Pas assez de pointages pour remettre les trophées de cette soirée.</p></div>`;
   const f=faits(nid); track('trophees');if(f.length)track('faits');
-  return `<section class="troph"><h2>Les trophées de la soirée</h2><div class="tgrid">${t.map(x=>`<div class="tcard" style="--tc:${x.col}">${cup(x.col)}<div><div class="tname">${x.name}</div><div class="twho">${esc(name(x.who))}</div><div class="twhat">${x.what}</div><p class="note">${esc(x.why)}</p></div></div>`).join('')}</div>
+  return `<section class="troph"><h2>Les trophées de la soirée</h2>${(()=>{const o=[t[0],t[2],t[1]].filter(Boolean);return `<div class="podium" data-s3="trophees" data-v="${o.map(x=>x.col).join(",")}"><div class="pn">${o.map(x=>`<b>${esc(name(x.who))}</b>`).join("")}</div></div>`})()}<div class="tgrid">${t.map(x=>`<div class="tcard" style="--tc:${x.col}">${cup(x.col)}<div><div class="tname">${x.name}</div><div class="twho">${esc(name(x.who))}</div><div class="twhat">${x.what}</div><p class="note">${esc(x.why)}</p></div></div>`).join('')}</div>
   ${f.length?`<h2 style="margin-top:18px">Faits saillants</h2><ul class="list faits">${f.map(([a,b])=>`<li><span><b>${a}</b><br>${esc(b)}</span></li>`).join('')}</ul>`:''}
   <div class="row" style="margin-top:12px"><button data-act="shareImg" data-n="${esc(nid)}">📸 Partager l'image de la soirée</button></div>
   ${S.admin?`<div class="row" style="margin-top:12px"><button class="go" data-act="copyRecap" data-n="${esc(nid)}">Copier le résumé pour Messenger</button><button data-act="annTroph" data-n="${esc(nid)}">Annoncer par notification</button></div>`:''}</section>`}
@@ -1445,8 +1670,38 @@ function whoBar(){
   const act=Object.entries(S.players).filter(([,p])=>p.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
   return `<div class="row ctl"><label for="meSel">Je suis</label><select id="meSel"><option value="">Choisis ton nom</option>${act.map(([id,p])=>`<option value="${esc(id)}"${id===ls.get('pbme')?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
 }
-// Le gymnase vu d'en haut : 8 terrains, 4 places chacun, remplis au rythme des confirmations.
-function gym(c){return `<div class="gym" role="img" aria-label="${c} places prises sur ${MAXC*4}">${Array.from({length:MAXC},(_,i)=>{const k=Math.max(0,Math.min(4,c-i*4));return `<i class="${k===4?'plein':k?'part':''}">${[0,1,2,3].map(j=>`<b${j<k?' class="on"':''}></b>`).join('')}</i>`}).join('')}</div>`}
+// ---------- Décor en relief : un même gymnase, trois éclairages (les couleurs viennent du décor choisi) ----------
+// Perspective simple : x = largeur, y = hauteur, z = profondeur, en pieds. Caméra dans les estrades.
+const persp=(f,cx,hy,h,d)=>(x,y,z)=>{const k=f/(z+d);return [cx+x*k,hy+(h-y)*k,k]};
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function pion(P,x,z,cls,t=0){const [a,b,k]=P(x,0,z),s=k*(6.4);return `<g class="pion ${cls}" style="--t:${t}ms"><ellipse class="om" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" rx="${(s*.42).toFixed(1)}" ry="${(s*.15).toFixed(1)}"/><path class="co" d="M${(a-s*.27).toFixed(1)} ${(b-s*.02).toFixed(1)}q${(s*.27).toFixed(1)} ${(s*.13).toFixed(1)} ${(s*.54).toFixed(1)} 0l${(-s*.13).toFixed(1)} ${(-s*.6).toFixed(1)}h${(-s*.28).toFixed(1)}z"/><path class="ov" d="M${a.toFixed(1)} ${(b+s*.03).toFixed(1)}q${(s*.15).toFixed(1)} 0 ${(s*.27).toFixed(1)} ${(-s*.05).toFixed(1)}l${(-s*.13).toFixed(1)} ${(-s*.6).toFixed(1)}h${(-s*.14).toFixed(1)}z"/><circle class="co" cx="${a.toFixed(1)}" cy="${(b-s*.79).toFixed(1)}" r="${(s*.22).toFixed(1)}"/><circle class="hl" cx="${(a-s*.07).toFixed(1)}" cy="${(b-s*.86).toFixed(1)}" r="${(s*.07).toFixed(1)}"/></g>`}
+// Un terrain de 20 × 44 pi, lignes et cuisine comprises, avec son filet.
+function terr(P,x,z,cls,t=0){const q=(a,b,c,d)=>pts([P(a,0,b),P(c,0,b),P(c,0,d),P(a,0,d)]),n=z+22,l=(a,b,c,d)=>{const u=P(a,0,b),v=P(c,0,d);return `M${u[0].toFixed(1)} ${u[1].toFixed(1)}L${v[0].toFixed(1)} ${v[1].toFixed(1)}`};
+  return `<g class="tr ${cls}" style="--t:${t}ms"><polygon class="so" points="${q(x-3,z-4,x+23,z+48)}"/><polygon class="su" points="${q(x,z,x+20,z+44)}"/><polygon class="cu" points="${q(x,z+15,x+20,z+29)}"/><path class="li" d="${l(x,z+15,x+20,z+15)}${l(x,z+29,x+20,z+29)}${l(x+10,z,x+10,z+15)}${l(x+10,z+29,x+10,z+44)}"/><polygon class="li" points="${q(x,z,x+20,z+44)}"/></g>`}
+function filet(P,x,z){const n=z+22,a=P(x-1,0,n),b=P(x+21,0,n),c=P(x+21,3,n),d=P(x-1,3,n);return `<polygon class="fi" points="${pts([a,b,c,d])}"/><path class="ba" d="M${d[0].toFixed(1)} ${d[1].toFixed(1)}L${c[0].toFixed(1)} ${c[1].toFixed(1)}"/>`}
+let gymVu='';
+// Les 8 terrains vus des estrades : chaque confirmation place un joueur, chaque terrain complet allume son projecteur.
+function gym(c){const P=persp(250,200,24,78,64),G=[-50,-23.5,3,29.5],cle=c+'/'+curNight,neuf=gymVu!==cle;gymVu=cle;let sol='',lum='',haut='',halo='';
+  for(let i=MAXC-1;i>=0;i--){const r=i<4?0:1,x=G[i%4],z=r*56,k=Math.max(0,Math.min(4,c-i*4)),t=i*90,cl=k===4?'plein':k?'part':'vide';
+    sol+=terr(P,x,z,cl,t);
+    // Projecteur au plafond, aligné au-dessus du centre de son terrain; la lumière tombe sur le plancher, autour du terrain.
+    {const m=P(x+10,0,z+22),on=k===4,y=r?121:98,w=r?11:17,hh=r?17:30;
+     if(on){const g=P(x+10,0,z+20);halo+=`<ellipse class="ha" style="--t:${t}ms" cx="${g[0].toFixed(1)}" cy="${g[1].toFixed(1)}" rx="${(g[2]*34).toFixed(1)}" ry="${(g[2]*(r?12:16)).toFixed(1)}"/>`;
+       lum+=`<polygon class="fa" style="--t:${t}ms" points="${(m[0]-w*.4).toFixed(1)},${y+2} ${(m[0]+w*.4).toFixed(1)},${y+2} ${(m[0]+w*1.25).toFixed(1)},${y+hh} ${(m[0]-w*1.25).toFixed(1)},${y+hh}"/>`}
+     lum+=`<rect class="bo" x="${(m[0]-w/2-1).toFixed(1)}" y="${y-4}" width="${w+2}" height="5" rx="1.5"/><rect class="la${on?' on':''}" x="${(m[0]-w/2).toFixed(1)}" y="${y+.5}" width="${w}" height="${r?2:3}" rx="1"/>`}
+    const pl=[[x+15,z+39],[x+5,z+39]],pr=[[x+5,z+5],[x+15,z+5]],all=[...pr,...pl],J=(n)=>n<k?pion(P,...all[n],n<2?'a':'b',t+n*40):(()=>{const q=P(all[n][0],0,all[n][1]);return `<ellipse class="li0" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" rx="${(q[2]*1.9).toFixed(1)}" ry="${(q[2]*.8).toFixed(1)}"/>`})();
+    haut+=J(2)+J(3)+filet(P,x,z)+J(0)+J(1)}
+  return `<div class="gyms${neuf?' neuf':''}" data-s3="gym" data-v="${c}" role="img" aria-label="${c} places prises sur ${MAXC*4}"><svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop class="f1" offset="0"/><stop class="f2" offset="1"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop class="m1" offset="0"/><stop class="m2" offset="1"/></linearGradient><linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop class="l1" offset="0"/><stop class="l2" offset="1"/></linearGradient><radialGradient id="gH"><stop class="h1" offset="0"/><stop class="h1" offset=".45"/><stop class="l2" offset="1"/></radialGradient><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient></defs>
+  <rect class="mur" x="-400" width="1200" height="136" fill="url(#gM)"/><path class="est" d="M-400 104H800M-400 114H800M-400 124H800"/><rect x="-400" y="134" width="1200" height="210" fill="url(#gS)"/><g class="lum">${halo}</g>${sol}${haut}<g class="lum"><path class="rl" d="M60 94H340M112 117H288"/>${lum}</g></svg></div>`}
+// L'affiche du match : un seul terrain, les deux équipes de part et d'autre du filet.
+function affiche(a,b){const P=persp(215,200,-34,34,26),moi=ls.get('pbme'),av=b.includes(moi)?'b':'a',ba=av==='a'?'b':'a',N=(ids,y,c)=>`<div class="an ${c}" style="top:${y}%">${ids.map(x=>`<b>${esc(name(x))}</b>`).join('')}</div>`;
+  return `<div class="affi" data-s3="match" data-v="${av}"><svg viewBox="40 0 320 256" aria-hidden="true">${terr(P,-10,0,'plein')}${pion(P,-5,38,ba)}${pion(P,5,38,ba)}${filet(P,-10,0)}${pion(P,-5,5,av)}${pion(P,5,5,av)}</svg>${N(av==='a'?b:a,5,'e'+ba)}${N(av==='a'?a:b,84,'e'+av)}</div>`}
+// La balle X-40 : sphère percée, calculée une fois.
+const balle=(()=>{let s='';const N=46,g=Math.PI*(3-Math.sqrt(5)),H=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=g*i;let p=[Math.cos(t)*r,y,Math.sin(t)*r];const a=.5,b=.35;p=[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];p=[p[0]*Math.cos(b)+p[2]*Math.sin(b),p[1],-p[0]*Math.sin(b)+p[2]*Math.cos(b)];if(p[2]>.12)H.push(p)}
+  for(const [x,y,z] of H){const X=100+x*92,Y=100+y*92,an=Math.atan2(y,x)*180/Math.PI,rr=9.5;s+=`<g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) rotate(${an.toFixed(0)})"><ellipse class="tr1" rx="${(rr*z).toFixed(1)}" ry="${rr}"/><ellipse class="tr2" cx="${(rr*.16).toFixed(1)}" cy="${(rr*.2).toFixed(1)}" rx="${(rr*z*.84).toFixed(1)}" ry="${(rr*.84).toFixed(1)}"/></g>`}
+  return `<svg class="balle" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="bG" cx=".36" cy=".28" r=".85"><stop class="b1" offset="0"/><stop class="b2" offset=".5"/><stop class="b3" offset="1"/></radialGradient><radialGradient id="bH" cx=".32" cy=".22" r=".3"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="96" fill="url(#bG)"/>${s}<circle cx="100" cy="100" r="96" fill="url(#bH)"/></svg>`})();
+// Écusson de rang : or, argent, bronze pour les trois premiers.
+const ecu=n=>n>=1&&n<=3?`<span class="ecu e${n}"><svg viewBox="0 0 40 44" aria-hidden="true"><path class="k1" d="M20 1 38 8v17c0 9-8 15-18 18C10 40 2 34 2 25V8z"/><path class="k2" d="M20 5 34.500 10.500V25c0 7-6 11.500-14.500 14.500z"/><path class="k3" d="M20 5 34.500 10.500V25c0 7-6 11.500-14.500 14.500C11.500 36.500 5.500 32 5.500 25V10.500z"/></svg><i>${n}</i></span>`:n;
 function vSoiree(){
   const ns=nightsSorted(); if(!ns.length)return `<p class="hero">Aucune soirée</p><p>${S.admin?'Crée la première soirée dans l\'onglet Admin.':'L\'organisateur n\'a pas encore créé de soirée.'}</p>`;
   // Soirée affichée par défaut : celle en cours; sinon la dernière terminée pendant 3 jours (trophées); sinon la prochaine.
@@ -1462,11 +1717,12 @@ function vSoiree(){
   h+=`<p class="etat"><span class="pill${n.status==='r1'||n.status==='r2'?' live':''}">${lab}</span></p>`;
   if(n.status==='inscription'){const L=lineup(n.id),c=L.P.length,w=L.order.length-L.play;
     const pl=(x,a,b)=>`${x} ${x>1?b:a}`,me0=ls.get('pbme'),rp=me0&&S.players[me0]?S.rsvp[n.id+'__'+me0]?.status:undefined;
-    return h+`<p class="hero">${pl(c,'confirmé','confirmés')}</p>${gym(Math.min(c,MAXC*4))}<p>${pl(L.play/4,'terrain complet','terrains complets')}${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${pl(L.miss,'joueur','joueurs')} pour compléter un terrain de plus.`:''}${S.admin&&L.Rm.length?` ${pl(L.Rm.length,'remplaçant disponible','remplaçants disponibles')}.`:''}</p><div class="row rep">${me0&&S.players[me0]?`<span>${rp?`Ta réponse : <b>${presLabel(rp)}</b>`:"Tu n'as pas encore répondu."}</span>`:''}<button class="${rp?'':'go'}" data-act="goHash" data-h="presences">${rp?'Modifier':'Donner ma réponse'}</button></div>`+(S.admin?preview(n)+`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
+    return h.replace(/<p class="etat">.*<\/p>$/,'')+`<div class="scene">${gym(Math.min(c,MAXC*4)).replace('<svg',`<div class="tabl"><p class="hero">${c}<small>${c>1?'confirmés':'confirmé'}<br>${c>MAXC*4?'pour':'sur'} ${MAXC*4} places</small></p><span class="pill">${lab}</span></div><svg`)}</div><p>${pl(L.play/4,'terrain complet','terrains complets')}${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${pl(L.miss,'joueur','joueurs')} pour compléter un terrain de plus.`:''}${S.admin&&L.Rm.length?` ${pl(L.Rm.length,'remplaçant disponible','remplaçants disponibles')}.`:''}</p><div class="row rep">${me0&&S.players[me0]?`<span>${rp?`Ta réponse : <b>${presLabel(rp)}</b>`:"Tu n'as pas encore répondu."}</span>`:''}<button class="${rp?'':'go'}" data-act="goHash" data-h="presences">${rp?'Modifier':'Donner ma réponse'}</button></div>`+(S.admin?preview(n)+`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
   const r=curRound&&n['r'+curRound]&&Object.keys(n['r'+curRound]).length?curRound:(n.status==='r1'?1:2); curRound=r;
   const cs=n['r'+r]||{}, last=Object.keys(cs).length, mc=myCourt(n,r);
   if(n.status==='fini')h+=vTrophies(n.id);
   if(mc)h+=`<div class="mine">${mc==='w'?'Tu es en attente ce soir':`Tu joues au terrain <span class="num">${esc(mc)}</span>`}<small>Ronde ${r}</small></div>`;
+  if(mc&&mc!=='w'&&n.status!=='fini'){const P0=pairs(cs[mc]),m0=[1,2,3].find(m=>{const k=skey(n.id,r,mc,m),q=S.scores[k];return !scoreRows().gone.has(k)&&!(q&&valid(q.sa,q.sb))});if(m0)h+=affiche(...P0[m0-1]);else h=h.replace('<div class="mine">','<div class="mine seul">')}else if(mc)h=h.replace('<div class="mine">','<div class="mine seul">');
   h+=`<div class="bar"><button data-act="rd" data-r="1" class="${r===1?'go':''}">Ronde 1</button><button data-act="rd" data-r="2" class="${r===2?'go':''}"${Object.keys(n.r2||{}).length?'':' disabled'}>Ronde 2</button>`;
   if(S.admin&&n.status!=='fini')h+=`<button data-act="swap"${swapMode?' class="go"':''}>${swapMode?'Terminer les échanges':'Déplacer des joueurs'}</button>`;
   h+='</div>';
@@ -1584,7 +1840,7 @@ function vClassement(){
   const tabs=`<div class="seg"><button data-act="clsSort" data-s="echelle" class="${clsSort!=='cote'?'on':''}" aria-pressed="${clsSort!=='cote'}">Échelle</button><button data-act="clsSort" data-s="cote" class="${clsSort==='cote'?'on':''}" aria-pressed="${clsSort==='cote'}">Cote</button></div>`;
   const expl=clsSort==='cote'?`<details class="pq"><summary>Comment marche la cote?</summary><p class="note">Cote Elo : une victoire contre plus fort rapporte plus, et un gros écart ajoute un bonus. La cote change une fois par soirée. Un nouveau joueur bouge plus vite pendant ses 12 premiers matchs. Une absence ne change pas la cote.</p></details>`
     :`<details class="pq"><summary>Comment marche l'échelle?</summary><p class="note">L'échelle décide où chacun commence le jeudi : les présents remplissent les terrains dans l'ordre de leur rang, 4 par terrain. Après chaque soirée, on reprend l'ordre de fin de soirée (le 1er de chaque terrain monte, le 4e descend). Un absent recule de 4 places. Au début de chaque saison, l'échelle est refaite selon la cote.</p></details>`;
-  return saisonPicker()+tabs+expl+`<table class="stack cls"><thead><tr><th>${clsSort==='cote'?'#':'Rang'}</th><th>Joueur</th><th class="r">Cote</th><th class="r">Dernière soirée</th><th class="r">V-D</th><th class="r">Diff.</th><th class="r">Soirées</th><th>Trophées</th></tr></thead><tbody>${rows.map(([id,p],i)=>{const t=st[id],z=D[id]||E,d=Math.round(t.last),df=z.pf-z.pa;return `<tr${id===ls.get('pbme')?' class="meRow"':''}><td>${clsSort==='cote'?i+1:(pos[id]??'R')}</td><td><button class="lnk" data-act="fiche" data-p="${esc(id)}">${esc(p.name)}</button>${fiTag(st[id])}${p.sub_only?' <span class="tier" style="--tc:#c9ced6">Remplaçant</span>':''}${S.admin&&p.blocked?' <span class="tier" style="--tc:#ff7a59">Non placé</span>':''}</td><td class="r big">${Math.round(R[id])}</td><td class="r ${d>0?'plus':d<0?'minus':''}">${t.lastNight?(d>0?'+':'')+d:''}</td><td class="r">${z.wins}-${z.l}</td><td class="r">${df>0?'+':''}${df}</td><td class="r">${z.nset.size}</td><td>${tro(id)}</td></tr>`}).join('')}</tbody></table>`;
+  return saisonPicker()+tabs+expl+`<table class="stack cls"><thead><tr><th>${clsSort==='cote'?'#':'Rang'}</th><th>Joueur</th><th class="r">Cote</th><th class="r">Dernière soirée</th><th class="r">V-D</th><th class="r">Diff.</th><th class="r">Soirées</th><th>Trophées</th></tr></thead><tbody>${rows.map(([id,p],i)=>{const t=st[id],z=D[id]||E,d=Math.round(t.last),df=z.pf-z.pa;return `<tr${id===ls.get('pbme')?' class="meRow"':''}><td>${clsSort==='cote'?ecu(i+1):ecu(pos[id])??'R'}</td><td><button class="lnk" data-act="fiche" data-p="${esc(id)}">${esc(p.name)}</button>${fiTag(st[id])}${p.sub_only?' <span class="tier" style="--tc:#c9ced6">Remplaçant</span>':''}${S.admin&&p.blocked?' <span class="tier" style="--tc:#ff7a59">Non placé</span>':''}</td><td class="r big">${Math.round(R[id])}</td><td class="r ${d>0?'plus':d<0?'minus':''}">${t.lastNight?(d>0?'+':'')+d:''}</td><td class="r">${z.wins}-${z.l}</td><td class="r">${df>0?'+':''}${df}</td><td class="r">${z.nset.size}</td><td>${tro(id)}</td></tr>`}).join('')}</tbody></table>`;
 }
 const RULES_DEFAUT=`## Les soirées
 La ligue joue le jeudi soir, de 19 h 15 à 20 h 45, au Centre sportif du collège Laval, en double, sur un maximum de 8 terrains. Les soirées sont créées automatiquement pendant la saison.
@@ -1636,7 +1892,7 @@ Une règle peut être changée au besoin, sur décision de la majorité des admi
 ## Une question, une idée?
 Écris aux administrateurs avec le formulaire au bas de cette page.`;
 let rulesEdit=false;
-function fmtRules(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('## ')?`<h2>${esc(l.slice(3))}</h2>`:l.startsWith('- ')?`<p>• ${esc(l.slice(2))}</p>`:`<p>${esc(l)}</p>`).join('')}
+function fmtRules(t){return t.replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('## ')?`<h2>${esc(l.slice(3))}</h2>`:l.startsWith('- ')?`<p>• ${esc(l.slice(2))}</p>`:`<p>${esc(l)}</p>`).join('')}
 // ---------- Vérifier mon téléphone ----------
 // Liste de contrôle pour chaque joueur, sur son propre téléphone. Lien à partager : adresse du site + #verif
 let verifSub;
@@ -2005,7 +2261,14 @@ function payPanel(){
 // Champs et menus qu'une actualisation ne doit pas effacer pendant qu'on les remplit.
 const KEEP_SEL=['fixOut','fixIn','leftSel','comWho'];
 function navBadge(v,n,lab){const e=document.querySelector(`nav a[data-v="${v}"] .nb`);if(!e)return;e.hidden=!n;e.textContent=n||'';if(n)e.setAttribute('aria-label',lab);else e.removeAttribute('aria-label')}
-function render(){
+let G3=null;
+function charger3d(){if(G3||ls.get('pb3d')==='0'||!('IntersectionObserver' in window)||!('ResizeObserver' in window)||((navigator.deviceMemory||8)<3)||navigator.connection?.saveData)return;
+  import('./scene3d.js').then(m=>{G3=m;document.documentElement.classList.add('g3');scene()}).catch(()=>{})}
+function scene(){if(!G3)return;if(!G3.actif()){document.documentElement.classList.remove('g3');majBouton3d();return}
+  try{G3.sync();const n=view==='soiree'&&S.nights[curNight],r=curRound;if(n&&(n.status==='r1'&&r===1||n.status==='r2'&&r===2)){const c=myCourt(n,r),k=n.id+':'+r,me=ls.get('pbme');if(c&&c!=='w'&&ls.get('pbcine')!==k&&!document.querySelector('dialog[open]')){const o=n['r'+r][c].filter(x=>x!==me).map(name);if(G3.entree({sur:'Ronde '+r,titre:'Terrain '+c,avec:'avec '+o.slice(0,-1).join(', ')+' et '+o[o.length-1],terrain:Number(c),n:Object.keys(n['r'+r]).length}))ls.set('pbcine',k)}}}catch(e){console.warn(e)}}
+function majBouton3d(){const b=$('b3d');if(!b)return;const on=ls.get('pb3d')!=='0';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+function render(){rendre();scene()}
+function rendre(){
   const f=document.activeElement, fid=f&&f.id, sel=f&&f.selectionStart;
   // On garde ce que la personne a tapé sans l'avoir enregistré, et les panneaux qu'elle a ouverts.
   const keep={}, keepSel={}, openD=new Set();
@@ -2061,6 +2324,7 @@ document.addEventListener('change',async e=>{const t=e.target;
 document.addEventListener('click',async e=>{
   if(e.target.closest('nav a[data-v=fiche]'))ficheId=null;
   if(e.target.id==='logout'){code=null;ls.set('pbcode',null);S.ready=0;S.admin=false;ARCH=null;idb.set('arch',null);render();return}
+  if(e.target.id==='b3d'){ls.set('pb3d',ls.get('pb3d')==='0'?'1':'0');location.reload();return}
   const chip=e.target.closest('[data-sw]');
   if(chip&&swapMode){const [a,b]=chip.dataset.sw.split(':'),p=[a,Number(b)],n=S.nights[curNight];
     if(inPick&&p[0]!=='w'){const g=JSON.parse(JSON.stringify(n)),court=g['r'+curRound][p[0]],old=court[p[1]],nw=inPick;
@@ -2142,7 +2406,7 @@ document.addEventListener('click',async e=>{
     await toRound2(f);return}
   if(a==='fin'&&await ask('Terminer la soirée? Les cotes et les trophées seront calculés.')){await act('advance',{p_night:n.id,p_status:'fini',p_r2:{}},'Soirée terminée');if(S.admin&&S.nights[n.id]?.status==='fini'){await announce(n.id)}}
   if(a==='annTroph'&&await ask('Envoyer une notification à tous avec les gagnants des trophées?'))await announce(b.dataset.n);
-  if(a==='deco'){setDeco(b.dataset.d);return}
+  if(a==='deco'){setDeco(b.dataset.d);scene();return}
   if(a==='fixNight'){const o=$('fixOut').value,w=$('fixIn').value;if(!o||!w){toast('Choisis les deux joueurs');return}
     if(!await ask(`Attribuer à ${name(w)} toute la soirée de ${name(o)} (terrains et pointages)? ${name(o)} sera marqué absent.`))return;
     if(await act('admin_replace_in_night',{p_night:b.dataset.n,p_old:o,p_new:w},'Soirée corrigée')){for(const id of ['fixOut','fixIn']){const e=$(id);if(e)e.value=''}render()}return}
@@ -2237,7 +2501,7 @@ document.addEventListener('click',async e=>{
       toast('Joueurs chargés');const e=$('bulk');if(e)e.value=''}catch(err){toast(err.message)}finally{busy=false}await load()}
   if(a==='delP'&&await ask(`Retirer ${name(b.dataset.id)} de la ligue? Ses pointages passés seront ignorés dans les cotes.`))await act('admin_delete_player',{p_id:b.dataset.id},'Joueur retiré');
 });
-function route(){const h=location.hash.slice(1),v0=view;view=['soiree','presences','classement','fiche','ligue','admin','verif','reglement','ecrire','messages'].includes(h)?h:'soiree';if(view==='messages'){LM.vu0=undefined;LM.at=0}if(view==='ecrire')RP.atMe=0;if(view==='admin')RP.atAdm=0;render();if(view!==v0)scrollTo(0,0)}
+function route(){const h=location.hash.slice(1),v0=view;view=['soiree','presences','classement','fiche','ligue','admin','verif','reglement','ecrire','messages'].includes(h)?h:'soiree';if(view==='messages'){LM.vu0=undefined;LM.at=0}if(view==='ecrire')RP.atMe=0;if(view==='admin')RP.atAdm=0;render();if(view!==v0){scrollTo(0,0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('app').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'})}}
 addEventListener('hashchange',()=>{route();if(Date.now()-lastLoad>30000)load()});
 // Rafraîchit toutes les 8 secondes, sauf pendant qu'on tape un pointage.
 // Rafraîchissement automatique économe (un match dure de 10 à 15 minutes) :
@@ -2247,11 +2511,11 @@ let lastLoad=0;
 setInterval(()=>{if(!code||busy||document.visibilityState!=='visible'||(document.activeElement&&document.activeElement.tagName==='INPUT'))return;
   const live=Object.values(S.nights).some(n=>n.status==='r1'||n.status==='r2');if(Date.now()-lastLoad>=(live?120000:900000))load()},10000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
-function setDeco(d){if(!['arene','terrain','epure'].includes(d))d='arene';document.body.dataset.deco=d;ls.set('pbdeco',d);for(const x of document.querySelectorAll('footer.deco button'))x.classList.toggle('on',x.dataset.d===d);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d==='epure'?'#ffffff':d==='arene'?'#0a1430':'#17457f'}
+function setDeco(d){if(!['arene','terrain','epure'].includes(d))d='arene';document.body.dataset.deco=d;ls.set('pbdeco',d);for(const x of document.querySelectorAll('footer.deco button'))x.classList.toggle('on',x.dataset.d===d);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d==='epure'?'#ffffff':d==='arene'?'#0b1433':'#123c70'}
 setDeco(ls.get('pbdeco')||'arene');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;syncPush()}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncPush();loadMsgs()}});
-code=ls.get('pbcode'); route(); load().then(()=>loadMsgs(),()=>{});
+$('logo').innerHTML=balle;majBouton3d();setTimeout(charger3d,350);code=ls.get('pbcode'); route(); load().then(()=>loadMsgs(),()=>{});
 }
 </script>
 </body>
