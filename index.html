@@ -879,6 +879,9 @@ body[data-deco] .ctls:has(#ficheSel){grid-template-columns:1.350fr 1fr}
 @media(max-width:400px){body[data-deco] .tabl{gap:6px}body[data-deco] .tabl .hero{font-size:17vw;gap:6px}body[data-deco] .tabl .hero small{font-size:15px}body[data-deco] .tabl .pill{font-size:12.500px;padding:3px 9px}body[data-deco] .ctls:has(#ficheSel) select{font-size:14px}}
 @media(max-width:340px){body[data-deco] .tabl{flex-direction:column;gap:8px}body[data-deco] .tabl .pill{order:-1}}
 
+body[data-deco] .avant{box-shadow:inset 0 0 0 2px var(--acc);margin:0 0 12px}.avant p{margin:0 0 10px}
+body[data-deco] .panel .ctls{margin:0;padding:0 0 14px}
+
 /* 3D */
 .gyms::before{content:"";position:absolute;inset:0 0 auto;height:31%;z-index:1;pointer-events:none;opacity:0}.gyms.en3d::before{opacity:1}body[data-deco=arene] .gyms::before{background:linear-gradient(#0a1129 20%,transparent)}body[data-deco=terrain] .gyms::before{background:linear-gradient(#a9dcf7 20%,transparent)}body[data-deco=epure] .gyms::before{background:linear-gradient(#eef0f4 20%,transparent)}
 body[data-deco] .gyms{height:clamp(290px,90vw,500px)}
@@ -897,6 +900,7 @@ body[data-deco] .gyms{height:clamp(290px,90vw,500px)}
 .cine::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgb(6 12 34 /.88));pointer-events:none}
 body[data-deco] .cine button:not(.lnk):not(.pvp){position:absolute;right:max(5vw,16px);top:max(16px,env(safe-area-inset-top));z-index:2;background:rgb(6 12 34 /.6);color:#fff}
 .cine .ct{z-index:2}
+.cine.vite .ct div{animation-delay:.15s}.cine.vite .c2{animation-delay:.25s}.cine.vite .c3{animation-delay:.4s}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -915,7 +919,7 @@ body[data-deco] .cine button:not(.lnk):not(.pvp){position:absolute;right:max(5vw
   </nav>
 </header>
 <main id="app"><p class="note">Chargement…</p></main>
-<footer class="deco"><span>Décor</span><button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><button id="b3d" aria-pressed="true">3D</button><button id="logout" hidden>Changer de code</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 3 janv. 2027 b</p></footer>
+<footer class="deco"><span>Décor</span><button data-act="deco" data-d="arene">Arène</button><button data-act="deco" data-d="terrain">Terrain</button><button data-act="deco" data-d="epure">Épuré</button><button id="b3d" aria-pressed="true">3D</button><button id="logout" hidden>Changer de code</button><p class="note" style="width:100%;text-align:center;margin:8px 0 0;font-size:12px">Version 3 janv. 2027 c</p></footer>
 <dialog id="pushMsg" aria-labelledby="pmT"><p class="note" style="margin:0 0 4px;text-transform:uppercase;letter-spacing:.06em">Message de la ligue</p><h2 id="pmT" style="margin:0 0 10px"></h2><p id="pmB" style="margin:0 0 16px;white-space:pre-wrap;font-size:18px;line-height:1.4"></p><div class="row"><button class="go" id="pmGo" hidden></button><button id="pmOk">OK</button></div></dialog>
 <dialog id="dlg"><p id="dlgTxt"></p><div class="row"><button id="dlgNo">Annuler</button><button class="go" id="dlgYes">Confirmer</button></div></dialog>
 <div class="toast" id="toast"></div>
@@ -1340,6 +1344,9 @@ function lineup(nid){const P0=answers(nid,'present'),blocked=P0.filter(x=>S.play
 const PRES=[['present','Je serai là'],['remplacant','Disponible pour remplacer'],['absent','Je serai absent(e)']];
 const PGRP=[['','?','Sans réponse'],['remplacant','↻','Disponibles pour remplacer'],['absent','✕','Absents'],['present','✓','Présents']];
 let lastCyc=null,lastCycAt=0;const pHold={};
+// Le joueur qui confirme entre en scène et tape dans la main de ceux déjà sur son terrain (groupes de 4, par ordre de réponse).
+function arriver(nid,moi){if(!G3)return;const o=lineup(nid).order;let i=o.indexOf(moi);if(i<0)i=o.length;if(i>=MAXC*4)return;const k=i%4,av=o.slice(i-k,i).map(nomCourt),d=fmtDate(nid),l=av.length>1?av.slice(0,-1).join(', ')+' et '+av[av.length-1]:av[0];
+  try{G3.presence({sur:d.charAt(0).toUpperCase()+d.slice(1),titre:'Tu es là!',avec:k===3?'Terrain complet avec '+l+'. On joue!':l?'Tu rejoins '+l+'. Il manque '+(3-k)+(k<2?' joueurs.':' joueur.'):'Premier sur ce terrain. Il manque 3 joueurs.',place:k,total:i+1})}catch(e){console.warn(e)}}
 const presLabel=s=>({present:'Présent',remplacant:'Remplaçant',absent:'Absent'}[s]||'Sans réponse');
 const saveNight=(n,ok)=>act('admin_save_night',{p_night:n},ok);
 
@@ -1724,7 +1731,7 @@ function gym(c){const P=persp(250,200,24,78,64),G=[-50,-23.5,3,29.5],cle=c+'/'+c
      lum+=`<rect class="bo" x="${(m[0]-w/2-1).toFixed(1)}" y="${y-4}" width="${w+2}" height="5" rx="1.5"/><rect class="la${on?' on':''}" x="${(m[0]-w/2).toFixed(1)}" y="${y+.5}" width="${w}" height="${r?2:3}" rx="1"/>`}
     const pl=[[x+15,z+39],[x+5,z+39]],pr=[[x+5,z+5],[x+15,z+5]],all=[...pr,...pl],J=(n)=>n<k?pion(P,...all[n],n<2?'a':'b',t+n*40):(()=>{const q=P(all[n][0],0,all[n][1]);return `<ellipse class="li0" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" rx="${(q[2]*1.9).toFixed(1)}" ry="${(q[2]*.8).toFixed(1)}"/>`})();
     haut+=J(2)+J(3)+filet(P,x,z)+J(0)+J(1)}
-  return `<div class="gyms${neuf?' neuf':''}" data-s3="gym" data-v="${c}" role="img" aria-label="${c} places prises sur ${MAXC*4}"><svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop class="f1" offset="0"/><stop class="f2" offset="1"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop class="m1" offset="0"/><stop class="m2" offset="1"/></linearGradient><linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop class="l1" offset="0"/><stop class="l2" offset="1"/></linearGradient><radialGradient id="gH"><stop class="h1" offset="0"/><stop class="h1" offset=".45"/><stop class="l2" offset="1"/></radialGradient><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient></defs>
+  return `<div class="gyms${neuf?' neuf':''}" data-s3="gym" data-v="${c}" data-n="${esc(curNight)}" role="img" aria-label="${c} places prises sur ${MAXC*4}"><svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop class="f1" offset="0"/><stop class="f2" offset="1"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop class="m1" offset="0"/><stop class="m2" offset="1"/></linearGradient><linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop class="l1" offset="0"/><stop class="l2" offset="1"/></linearGradient><radialGradient id="gH"><stop class="h1" offset="0"/><stop class="h1" offset=".45"/><stop class="l2" offset="1"/></radialGradient><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient></defs>
   <rect class="mur" x="-400" width="1200" height="136" fill="url(#gM)"/><path class="est" d="M-400 104H800M-400 114H800M-400 124H800"/><rect x="-400" y="134" width="1200" height="210" fill="url(#gS)"/><g class="lum">${halo}</g>${sol}${haut}<g class="lum"><path class="rl" d="M60 94H340M112 117H288"/>${lum}</g></svg></div>`}
 // L'affiche du match : un seul terrain, les deux équipes de part et d'autre du filet.
 function affiche(a,b){const P=persp(215,200,-34,34,26),moi=ls.get('pbme'),av=b.includes(moi)?'b':'a',ba=av==='a'?'b':'a',N=(ids,y,c)=>`<div class="an ${c}" style="top:${y}%">${ids.map(x=>`<b>${esc(nomCourt(x))}</b>`).join('')}</div>`;
@@ -1750,7 +1757,7 @@ function vSoiree(){
   h+=`<p class="etat"><span class="pill${n.status==='r1'||n.status==='r2'?' live':''}">${lab}</span></p>`;
   if(n.status==='inscription'){const L=lineup(n.id),c=L.P.length,w=L.order.length-L.play;
     const pl=(x,a,b)=>`${x} ${x>1?b:a}`,me0=ls.get('pbme'),rp=me0&&S.players[me0]?S.rsvp[n.id+'__'+me0]?.status:undefined;
-    return h.replace(/<p class="etat">.*<\/p>$/,'')+`<div class="scene">${gym(Math.min(c,MAXC*4)).replace('<svg',`<div class="tabl"><p class="hero">${c}<small>${c>1?'confirmés':'confirmé'}<br>${c>MAXC*4?'pour':'sur'} ${MAXC*4} places</small></p><span class="pill">${lab}</span></div><svg`)}</div><p>${pl(L.play/4,'terrain complet','terrains complets')}${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${pl(L.miss,'joueur','joueurs')} pour compléter un terrain de plus.`:''}${S.admin&&L.Rm.length?` ${pl(L.Rm.length,'remplaçant disponible','remplaçants disponibles')}.`:''}</p><div class="row rep">${me0&&S.players[me0]?`<span>${rp?`Ta réponse : <b>${presLabel(rp)}</b>`:"Tu n'as pas encore répondu."}</span>`:''}<button class="${rp?'':'go'}" data-act="goHash" data-h="presences">${rp?'Modifier':'Donner ma réponse'}</button></div>`+(S.admin?preview(n)+`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
+    return h.replace(/<p class="etat">.*<\/p>$/,'')+`<div class="scene">${gym(Math.min(c,MAXC*4)).replace('<svg',`<div class="tabl"><p class="hero">${c}<small>${c>1?'confirmés':'confirmé'}<br>${c>MAXC*4?'pour':'sur'} ${MAXC*4} places</small></p><span class="pill">${lab}</span></div><svg`)}</div><p>${pl(L.play/4,'terrain complet','terrains complets')}${w?`, ${w} en attente`:''}.${L.miss?` Il manque ${pl(L.miss,'joueur','joueurs')} pour compléter un terrain de plus.`:''}${S.admin&&L.Rm.length?` ${pl(L.Rm.length,'remplaçant disponible','remplaçants disponibles')}.`:''}</p><div class="row rep">${me0&&S.players[me0]?`<span>${rp?`Ta réponse : <b>${presLabel(rp)}</b>`:"Tu n'as pas encore répondu."}</span>`:''}<button class="${rp?'':'go'}" data-act="goHash" data-h="presences" data-n="${esc(n.id)}">${rp?'Modifier':'Donner ma réponse'}</button></div>`+(S.admin?preview(n)+`<button class="go" data-act="gen">Générer les terrains</button>`:`<p class="note">Ton terrain s'affichera ici quand l'organisateur lancera la soirée.</p>`)}
   const r=curRound&&n['r'+curRound]&&Object.keys(n['r'+curRound]).length?curRound:(n.status==='r1'?1:2); curRound=r;
   const cs=n['r'+r]||{}, last=Object.keys(cs).length, mc=myCourt(n,r);
   if(n.status==='fini')h+=vTrophies(n.id);
@@ -1826,26 +1833,31 @@ function downloadIcs(nid){
   a.href=u;a.download=`pickleball-${nid}.ics`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
 // Places libres pour la soirée : complète le dernier terrain (32 joueurs au maximum).
+// Écran Présences : la soirée choisie si elle est encore ouverte, sinon la prochaine.
+let presSel=null;
+const ouverte=id=>{const x=S.nights[id];return !!x&&x.status==='inscription'&&x.id>=todayIso()};
+const presPage=()=>presSel&&ouverte(presSel)?S.nights[presSel]:presNight();
+const choisir=id=>{presSel=ouverte(id)?id:null;for(const k in pHold){clearTimeout(pHold[k].t);delete pHold[k]}};
 const presNight=()=>{const t0=todayIso();return [...nightsSorted()].reverse().find(x=>x.status==='inscription'&&x.id>=t0)||[...nightsSorted()].reverse().find(x=>x.status==='inscription')};
 const openSpots=nid=>{if(S.spots&&nid in S.spots)return Number(S.spots[nid])||0;const P=lineup(nid).P.length;return P>=MAXC*4?0:(4-P%4)%4};
 const fmtHeure=ms=>new Date(ms).toLocaleString('fr-CA',{weekday:'long',hour:'numeric',minute:'2-digit'});
 function vPresences(){
-  const n=presNight();
+  const n=presPage(), nx=presNight(), ouv=nightsSorted().filter(x=>ouverte(x.id)).reverse();
   if(!n)return `<p class="hero">Pas d'inscription ouverte</p><p class="note">Les présences ouvrent quand la prochaine soirée est créée.</p>`+whoBar()+remindPanel();
   const act=Object.entries(S.players).filter(([,p])=>p.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
   const mine=ls.get('pbme'), L=lineup(n.id), st=mine&&S.rsvp[n.id+'__'+mine]?.status, now=Date.now(), dl=deadlineMs(n.id), cl=callMs(n.id), closed=now>=dl, call=now>=cl, open=openSpots(n.id);
   const ab=answers(n.id,'absent'), none=act.filter(([id,p])=>!p.sub_only&&!S.rsvp[n.id+'__'+id]);
-  let h=`<h2 class="vt">${esc(fmtDate(n.id).replace(/^./,x=>x.toUpperCase()))}</h2><div class="panel">`+whoBar();
+  let h=`<h2 class="vt">${esc(fmtDate(n.id).replace(/^./,x=>x.toUpperCase()))}</h2>${n&&nx&&n.id!==nx.id&&mine&&S.players[mine]&&!S.rsvp[nx.id+'__'+mine]&&Date.now()<deadlineMs(nx.id)?`<div class="panel avant"><p>Tu n'as pas encore répondu pour le <b>${esc(fmtDate(nx.id))}</b>, qui vient avant.</p><button data-act="presGo" data-n="${esc(nx.id)}">Répondre pour le ${esc(fmtDate(nx.id))}</button></div>`:''}<div class="panel">`+(ouv.length>1&&ouv.some(x=>x.id===n.id)?`<div class="ctls">${whoBar()}<div class="row ctl"><label for="presSel">Soirée</label><select id="presSel">${ouv.map(x=>`<option value="${esc(x.id)}"${x.id===n.id?' selected':''}>${esc(fmtDate(x.id))}</option>`).join('')}</select></div></div>`:whoBar());
   const so=mine&&S.players[mine]?.sub_only;
-  h+=closed?`<p class="pill" style="margin:0 0 10px">Présences fermées depuis mercredi midi</p>`:`<p class="note" style="margin:0 0 10px">Réponds avant <b>mercredi midi</b>. Sans réponse à ce moment-là, tu es considéré absent.</p>`;
+  h+=closed?`<p class="pill" style="margin:0 0 10px">Présences fermées depuis mercredi midi</p>`:`<p class="note" style="margin:0 0 10px">Réponds avant le <b>${esc(fmtDate(addD(n.id,-1)))} à midi</b>. Sans réponse à ce moment-là, tu es considéré absent.</p>`;
   if(mine&&S.players[mine]){
     if(!closed){
       if(so)h+=`<p style="margin:0 0 10px"><b>Tu es inscrit comme remplaçant.</b> Indique si tu es disponible : si une place se libère, un administrateur peut te l'offrir${S.autoOffer?', puis les places libres sont offertes à tous le jeudi midi':''}.</p>`;
-      h+=`<div class="choix">${PRES.filter(([k])=>!(so&&k==='present')).map(([k,l])=>`<button data-act="pres" data-s="${k}" data-p="${esc(mine)}" class="${st===k?'go':''}">${st===k?'✓ ':''}${l}</button>`).join('')}</div>${st?`<p style="margin:10px 0 0"><button data-act="pres" data-s="" data-p="${esc(mine)}">Effacer ma réponse</button></p>`:''}`;
+      h+=`<div class="choix">${PRES.filter(([k])=>!(so&&k==='present')).map(([k,l])=>`<button data-act="pres" data-n="${esc(n.id)}" aria-pressed="${st===k}" data-s="${k}" data-p="${esc(mine)}" class="${st===k?'go':''}">${l}</button>`).join('')}</div>${st?`<p style="margin:10px 0 0"><button data-act="pres" data-n="${esc(n.id)}" data-s="" data-p="${esc(mine)}">Effacer ma réponse</button></p>`:''}`;
     }else{
       h+=`<p style="margin:0 0 10px">Ta réponse : <b>${st?presLabel(st):'Sans réponse (considéré absent)'}</b></p>`;
-      if(st==='present')h+=`<button class="warn" data-act="late" data-p="${esc(mine)}">Je dois annuler</button>`;
-      else if(S.autoOffer&&call&&open>0&&st!=='absent')h+=`<p class="pill live" style="margin:0 0 10px">${open} place${open>1?'s':''} libre${open>1?'s':''} ce soir!</p><div class="row"><button class="go" data-act="claim" data-p="${esc(mine)}">Je prends la place</button></div><p class="note">Le premier qui confirme joue.</p>`;
+      if(st==='present')h+=`<button class="warn" data-act="late" data-n="${esc(n.id)}" data-p="${esc(mine)}">Je dois annuler</button>`;
+      else if(S.autoOffer&&call&&open>0&&st!=='absent')h+=`<p class="pill live" style="margin:0 0 10px">${open} place${open>1?'s':''} libre${open>1?'s':''} ce soir!</p><div class="row"><button class="go" data-act="claim" data-n="${esc(n.id)}" data-p="${esc(mine)}">Je prends la place</button></div><p class="note">Le premier qui confirme joue.</p>`;
       else if(S.autoOffer&&!call)h+=`<p class="note">S'il reste des places libres, elles seront offertes ${esc(fmtHeure(cl))}, au premier qui confirme.</p>`;
     }
   }
@@ -1860,7 +1872,7 @@ function vPresences(){
   }
   if(ab.length)h+=`<h2>${ab.length} absent(s)</h2><p>${ab.map(x=>esc(name(x.player))).join(', ')}</p>`;
   if(S.admin&&none.length)h+=`<h2>${none.length} sans réponse${closed?' (considérés absents)':''}</h2><p>${none.map(([,p])=>esc(p.name)).join(', ')}</p>`;
-  if(S.admin)h+=`<div class="panel" style="margin-top:16px"><h2>Pointer pour un joueur</h2><p class="note">Touche un nom pour passer de Sans réponse à Présent, Remplaçant, Absent, puis Sans réponse. Les administrateurs peuvent le faire en tout temps.</p>${PGRP.map(([k,ic,lab])=>{const g=act.filter(([id])=>(id in pHold?pHold[id].k:(S.rsvp[n.id+'__'+id]?.status||''))===k);return g.length?`<h3 class="pgh pg-${k||'none'}"><span class="pic">${ic}</span>${lab} (${g.length})</h3><div class="ppl" style="padding:0">${g.map(([id,p])=>{const r=S.rsvp[n.id+'__'+id]?.status||'',ri=PGRP.find(x=>x[0]===r)||PGRP[0],fl=lastCyc===id&&Date.now()-lastCycAt<3000;return `<button data-act="cyc" data-p="${esc(id)}" class="pst pg-${r||'none'}${r==='present'?' go':''}${fl?' flash':''}"${fl?` style="animation-delay:-${Date.now()-lastCycAt}ms"`:''}><span class="pic">${ri[1]}</span><span class="pnm">${esc(p.name)}</span><small>${presLabel(r)}</small></button>`}).join('')}</div>`:''}).join('')}</div>`;
+  if(S.admin)h+=`<div class="panel" style="margin-top:16px"><h2>Pointer pour un joueur</h2><p class="note">Touche un nom pour passer de Sans réponse à Présent, Remplaçant, Absent, puis Sans réponse. Les administrateurs peuvent le faire en tout temps.</p>${PGRP.map(([k,ic,lab])=>{const g=act.filter(([id])=>(id in pHold?pHold[id].k:(S.rsvp[n.id+'__'+id]?.status||''))===k);return g.length?`<h3 class="pgh pg-${k||'none'}"><span class="pic">${ic}</span>${lab} (${g.length})</h3><div class="ppl" style="padding:0">${g.map(([id,p])=>{const r=S.rsvp[n.id+'__'+id]?.status||'',ri=PGRP.find(x=>x[0]===r)||PGRP[0],fl=lastCyc===id&&Date.now()-lastCycAt<3000;return `<button data-act="cyc" data-n="${esc(n.id)}" data-p="${esc(id)}" class="pst pg-${r||'none'}${r==='present'?' go':''}${fl?' flash':''}"${fl?` style="animation-delay:-${Date.now()-lastCycAt}ms"`:''}><span class="pic">${ri[1]}</span><span class="pnm">${esc(p.name)}</span><small>${presLabel(r)}</small></button>`}).join('')}</div>`:''}).join('')}</div>`;
   return h;
 }
 let clsSort=ls.get('pbcls')||'echelle';
@@ -1950,7 +1962,7 @@ function vVerif(){
     }
   }
   const n=presNight();
-  if(p&&n){const r=S.rsvp[n.id+'__'+me];it(r?true:'warn',`Ta réponse pour ${fmtDate(n.id)}`,r?`Réponse donnée : <b>${esc(presLabel(r.status))}</b>.`:`Tu n'as pas encore répondu.<div class="row" style="margin-top:8px"><button class="go" data-act="goHash" data-h="presences">Aller aux présences</button></div>`)}
+  if(p&&n){const r=S.rsvp[n.id+'__'+me];it(r?true:'warn',`Ta réponse pour ${fmtDate(n.id)}`,r?`Réponse donnée : <b>${esc(presLabel(r.status))}</b>.`:`Tu n'as pas encore répondu.<div class="row" style="margin-top:8px"><button class="go" data-act="goHash" data-h="presences" data-n="${esc(n.id)}">Aller aux présences</button></div>`)}
   const bad=items.filter(x=>x.ok===false).length, warn=items.filter(x=>x.ok==='warn').length;
   const ic=o=>o===true?'✅':o===false?'❌':o==='warn'?'⚠️':'ℹ️';
   return `<h2 style="margin-top:0">Vérifier mon téléphone</h2>
@@ -2326,7 +2338,8 @@ function rendre(){
 document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const v=$('codeIn').value.trim();if(!v)return;code=v;ls.set('pbcode',v);S.ready=0;render();await load();loadMsgs(true)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&t.dataset.f){drafts[t.dataset.k]={...(drafts[t.dataset.k]||{}),[t.dataset.f]:t.value,open:true}}});
 document.addEventListener('change',async e=>{const t=e.target;
-  if(t.id==='nightSel'){curNight=t.value;nightManual=true;curRound=null;swapMode=false;render()}
+  if(t.id==='presSel'){choisir(t.value);curNight=t.value;nightManual=true;curRound=null;render();return}
+  if(t.id==='nightSel'){curNight=t.value;nightManual=true;choisir(t.value);curRound=null;swapMode=false;render()}
   if(t.id==='meSel'||t.id==='bnMe'){ls.set('pbme',t.value||null);render();if(!S.admin)load()}
   if(t.id==='ficheSel'){ficheId=t.value||null;render()}
   if(t.id==='saisonSel'){saisonSel=t.value;ls.set('pbsaison',t.value);render()}
@@ -2374,7 +2387,8 @@ document.addEventListener('click',async e=>{
   if(a==='regQ'){regAns[b.dataset.i]=b.dataset.v==='1';render();return}
   if(a==='regQreset'){regAns={};render();return}
   if(a==='verifTest'){try{const r=swReg||await navigator.serviceWorker.ready;await r.showNotification('Pickleball jeudi',{body:'Ça fonctionne! Tes rappels arriveront ici.',icon:'icon-192.png',badge:'icon-192.png',data:{url:'./#verif'}});toast('Notification envoyée. Si rien n\'apparaît, vérifie les réglages de notifications du téléphone.')}catch(x){toast('Impossible d\'afficher une notification : '+x.message)}return}
-  if(a==='goVerif'||a==='goHash'){location.hash='#'+(b.dataset.h||'verif');return}
+  if(a==='presGo'){choisir(b.dataset.n);render();scrollTo(0,0);return}
+  if(a==='goVerif'||a==='goHash'){if(b.dataset.n)choisir(b.dataset.n);location.hash='#'+(b.dataset.h||'verif');return}
   if(a==='ics'){downloadIcs(b.dataset.n);return}
   if(a==='shareImg'){await shareImage(b.dataset.n);return}
   if(a==='exportXlsx'){await exportExcel();return}
@@ -2486,10 +2500,10 @@ document.addEventListener('click',async e=>{
   if(a==='confSub'){const p=b.dataset.p;if(!await ask(`Confirmer la place de ${name(p)}? Une notification lui sera envoyée.`))return;
     if(busy)return;busy=true;let ok=false;try{await rpc('confirm_sub',{p_code:code,p_night:b.dataset.n,p_player:p});ok=true}catch(e){toast(e.message)}finally{busy=false}
     if(ok){const sent=await callReminders('remplacant',p);toast(sent?`Place confirmée, ${name(p)} a été avisé(e)`:`Place confirmée. ${name(p)} n'a pas activé les rappels : avise-le par Messenger.`);await load()}}
-  if(a==='late'||a==='claim'){const ni=presNight();if(!ni)return;
+  if(a==='late'||a==='claim'){const ni=S.nights[b.dataset.n];if(!ni)return;
     if(a==='late'&&!await ask(`Annuler ta présence de jeudi? Les présences sont fermées : tu recules de 4 places dans l'échelle, comme pour toute absence.`,'Annuler ma présence'))return;
     await act('set_presence',{p_night:ni.id,p_player:b.dataset.p,p_status:a==='late'?'absent':'present'},a==='late'?'Présence annulée':'Place confirmée : tu joues ce soir!');return}
-  if(a==='pres'||a==='cyc'){const ni=presNight();if(!ni)return;const cur=S.rsvp[ni.id+'__'+b.dataset.p]?.status||'';
+  if(a==='pres'||a==='cyc'){const ni=S.nights[b.dataset.n];if(!ni)return;const cur=S.rsvp[ni.id+'__'+b.dataset.p]?.status||'';
     const s=a==='pres'?b.dataset.s:(S.players[b.dataset.p]?.sub_only?{'':'remplacant',present:'absent',remplacant:'absent',absent:''}:{'':'present',present:'remplacant',remplacant:'absent',absent:''})[cur];if(a==='pres'&&s===cur)return;
     if(a==='cyc'){
       // La couleur change tout de suite; le nom reste à sa place et ne change de groupe que 3 s après le dernier toucher, puis clignote 3 s.
@@ -2498,7 +2512,7 @@ document.addEventListener('click',async e=>{
       if(s)S.rsvp[k]={...(S.rsvp[k]||{}),night:ni.id,player:id,status:s,ts:S.rsvp[k]?.ts||Date.now()};else delete S.rsvp[k];
       render();
     }
-    await act('set_presence',{p_night:ni.id,p_player:b.dataset.p,p_status:s||null},s?presLabel(s)+' : réponse enregistrée':'Réponse effacée')}
+    const ok=await act('set_presence',{p_night:ni.id,p_player:b.dataset.p,p_status:s||null},s?presLabel(s)+' : réponse enregistrée':'Réponse effacée');if(ok&&a==='pres'&&s==='present'&&b.dataset.p===ls.get('pbme'))arriver(ni.id,b.dataset.p);return}
   if(a==='newNight'){const d=$('newDate').value;if(!d){toast('Choisis une date');return}if(S.nights[d]){toast('Cette soirée existe déjà');return}curNight=d;nightManual=true;if(await saveNight({id:d,status:'inscription',r1:{},r2:{},wait:[],courts:0},'Soirée spéciale ajoutée')){const e=$('newDate');if(e)e.value=''}}
   if(a==='delNight'){const id=b.dataset.n,nb=Object.values(S.scores).filter(x=>x.night===id).length,auto=id>=todayIso()&&isThu(id)&&BLOCS.some(x=>id>=x.first&&id<=x.last)&&!FERMES.includes(id);
     const tip=auto?' Note : c\'est un jeudi de la saison, il sera recréé automatiquement. Pour annuler ce jeudi, ferme-le plutôt dans le Calendrier.':'';
